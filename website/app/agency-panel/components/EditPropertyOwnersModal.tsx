@@ -348,11 +348,31 @@ export default function EditPropertyOwnersModal({
             .eq("status", "pending");
         }
 
-        // 2b. Auto-create invitation & send email when owner email is saved and not yet linked/invited
-        const shouldAutoInvite = Boolean(
-          !isDemoMode && nextPrimaryEmail && (!property.landlord_id || primaryEmailChanged)
-        );
-        if (shouldAutoInvite) {
+        // 2b. Auto-create invitation & send email for owners with email (works for both real agencies and authenticated sandbox demos)
+        const apiLang =
+          language === "SR_CYR"
+            ? "sr-cyrl"
+            : language === "SR_LAT"
+              ? "sr"
+              : (language || "sr").toLowerCase();
+        const effectiveAgencyName = agencyName?.trim() || "Stanomer";
+        const effectiveAgencyEmail = agencyEmail?.trim() || "info@stanomer.online";
+
+        const ownersToInvite = owners.filter((o) => {
+          const email = o.email?.trim().toLowerCase() || "";
+          if (!email || !email.includes("@")) return false;
+          if (o.is_primary) {
+            return !property.landlord_id || primaryEmailChanged;
+          }
+          return true;
+        });
+
+        for (const ownerItem of ownersToInvite) {
+          const ownerEmail = ownerItem.email!.trim().toLowerCase();
+          const ownerDisplayName =
+            ownerItem.owner_type === "company"
+              ? ownerItem.company_name?.trim() || ownerEmail
+              : `${ownerItem.first_name?.trim() || ""} ${ownerItem.last_name?.trim() || ""}`.trim() || ownerEmail;
           try {
             const { data: existingInv } = await supabase
               .from("invitations")
@@ -360,15 +380,13 @@ export default function EditPropertyOwnersModal({
               .eq("property_id", property.id)
               .eq("target_role", "landlord")
               .eq("status", "pending")
-              .ilike("invitee_email", nextPrimaryEmail)
+              .ilike("invitee_email", ownerEmail)
               .order("created_at", { ascending: false })
               .limit(1)
               .maybeSingle();
 
             if (!existingInv?.id) {
               const generatedToken = `landlord_${Date.now()}_${Math.floor(Math.random() * 99999)}`;
-              const effectiveAgencyName = agencyName?.trim() || "Stanomer";
-              const effectiveAgencyEmail = agencyEmail?.trim() || "info@stanomer.online";
               let invitationCreatedByClient = false;
 
               const { error: invErr } = await supabase.from("invitations").insert({
@@ -376,7 +394,7 @@ export default function EditPropertyOwnersModal({
                 inviter_id: userId,
                 agency_id: userId,
                 inviter_name: effectiveAgencyName,
-                invitee_email: nextPrimaryEmail,
+                invitee_email: ownerEmail,
                 token: generatedToken,
                 target_role: "landlord",
                 status: "pending",
@@ -388,21 +406,14 @@ export default function EditPropertyOwnersModal({
                 console.warn("Auto-invite client insert failed, delegating to API:", invErr.message);
               }
 
-              const apiLang =
-                language === "SR_CYR"
-                  ? "sr-cyrl"
-                  : language === "SR_LAT"
-                    ? "sr"
-                    : (language || "sr").toLowerCase();
-
               await fetch("/api/send-landlord-invite", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   propertyId: property.id,
                   propertyAddress: property.address || property.title || "",
-                  landlordEmail: nextPrimaryEmail,
-                  landlordName: primaryDisplayName || nextPrimaryEmail,
+                  landlordEmail: ownerEmail,
+                  landlordName: ownerDisplayName,
                   agencyName: effectiveAgencyName,
                   agencyEmail: effectiveAgencyEmail,
                   language: apiLang,
@@ -412,7 +423,7 @@ export default function EditPropertyOwnersModal({
                 }),
               });
 
-              onInviteSent?.(property.id, nextPrimaryEmail);
+              onInviteSent?.(property.id, ownerEmail);
             }
           } catch (autoInvErr) {
             console.warn("Auto landlord invite dispatch failed after owner save:", autoInvErr);

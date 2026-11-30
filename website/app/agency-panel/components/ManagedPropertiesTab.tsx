@@ -1991,7 +1991,7 @@ export default function ManagedPropertiesTab({
           .eq("status", "pending");
 
         const normalizedEmail = email.toLowerCase();
-        if (normalizedEmail && !isDemoMode && userId && userId !== "demo") {
+        if (normalizedEmail && userId && userId !== "demo") {
           try {
             const generatedToken = `landlord_${Date.now()}_${Math.floor(Math.random() * 99999)}`;
             const effectiveAgencyName = agencyName?.trim() || "Stanomer";
