@@ -338,6 +338,8 @@ export async function handler(req: Request): Promise<Response> {
       agencyEmail = "info@stanomer.online",
       language = "sr",
       inviterId,
+      token: clientToken,
+      invitationCreatedByClient = false,
     } = body || {};
 
     if (!landlordEmail || !String(landlordEmail).includes("@")) {
@@ -359,7 +361,10 @@ export async function handler(req: Request): Promise<Response> {
 
     const trimmedEmail = String(landlordEmail).trim().toLowerCase();
     const trimmedName = landlordName ? String(landlordName).trim() : trimmedEmail;
-    const token = `landlord_${Date.now()}_${Math.floor(Math.random() * 99999)}`;
+    let token =
+      typeof clientToken === "string" && clientToken.trim()
+        ? clientToken.trim()
+        : `landlord_${Date.now()}_${Math.floor(Math.random() * 99999)}`;
 
     const supabaseHeaders = {
       apikey: supabaseKey,
@@ -367,36 +372,75 @@ export async function handler(req: Request): Promise<Response> {
       "Content-Type": "application/json",
     };
 
-    // 1. Cancel previous pending invites & create fresh pending invitation in Supabase
-    try {
-      await fetch(
-        `${supabaseUrl}/rest/v1/invitations?property_id=eq.${encodeURIComponent(
-          String(propertyId)
-        )}&invitee_email=eq.${encodeURIComponent(trimmedEmail)}&status=eq.pending`,
-        {
-          method: "PATCH",
-          headers: supabaseHeaders,
-          body: JSON.stringify({ status: "cancelled" }),
-        }
-      );
+    // 1. Ensure invitation record exists in Supabase (idempotent: reuse existing pending invite for same email, never duplicate)
+    if (!invitationCreatedByClient) {
+      try {
+        const existingRes = await fetch(
+          `${supabaseUrl}/rest/v1/invitations?select=id,token&property_id=eq.${encodeURIComponent(
+            String(propertyId)
+          )}&target_role=eq.landlord&status=eq.pending&invitee_email=ilike.${encodeURIComponent(
+            trimmedEmail
+          )}&order=created_at.desc&limit=1`,
+          {
+            method: "GET",
+            headers: supabaseHeaders,
+          }
+        );
+        const existingRows = existingRes.ok ? await existingRes.json().catch(() => []) : [];
+        const existingInv = Array.isArray(existingRows) && existingRows.length > 0 ? existingRows[0] : null;
 
-      await fetch(`${supabaseUrl}/rest/v1/invitations`, {
-        method: "POST",
-        headers: supabaseHeaders,
-        body: JSON.stringify({
-          property_id: propertyId,
-          inviter_id: inviterId || null,
-          agency_id: inviterId || null,
-          inviter_name: agencyName,
-          invitee_email: trimmedEmail,
-          token,
-          target_role: "landlord",
-          status: "pending",
-          expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        }),
-      });
-    } catch (dbErr) {
-      console.warn("Could not insert invitation into DB (continuing email dispatch):", dbErr);
+        if (existingInv?.id) {
+          if (existingInv.token) token = existingInv.token;
+        } else {
+          await fetch(
+            `${supabaseUrl}/rest/v1/invitations?property_id=eq.${encodeURIComponent(
+              String(propertyId)
+            )}&target_role=eq.landlord&status=eq.pending`,
+            {
+              method: "PATCH",
+              headers: supabaseHeaders,
+              body: JSON.stringify({ status: "cancelled" }),
+            }
+          );
+
+          const insertRes = await fetch(`${supabaseUrl}/rest/v1/invitations`, {
+            method: "POST",
+            headers: supabaseHeaders,
+            body: JSON.stringify({
+              property_id: propertyId,
+              inviter_id: inviterId || null,
+              agency_id: inviterId || null,
+              inviter_name: agencyName,
+              invitee_email: trimmedEmail,
+              token,
+              target_role: "landlord",
+              status: "pending",
+              expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+            }),
+          });
+
+          if (!insertRes.ok) {
+            const errBody = await insertRes.text().catch(() => "");
+            console.error("Failed to create landlord invitation in Supabase:", errBody);
+            return jsonResponse(
+              {
+                success: false,
+                error: `Could not persist invitation record (${errBody || insertRes.status})`,
+              },
+              500
+            );
+          }
+        }
+      } catch (dbErr: any) {
+        console.error("Could not persist landlord invitation in Supabase:", dbErr);
+        return jsonResponse(
+          {
+            success: false,
+            error: `Could not persist invitation record (${dbErr?.message || "unknown error"})`,
+          },
+          500
+        );
+      }
     }
 
     // 2. Prepare email content

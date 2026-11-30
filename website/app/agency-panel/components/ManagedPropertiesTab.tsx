@@ -451,9 +451,12 @@ export default function ManagedPropertiesTab({
   const [newContractDeposit, setNewContractDeposit] = useState("");
   const [newContractCurrency, setNewContractCurrency] = useState("EUR");
   const [newContractDepositCurrency, setNewContractDepositCurrency] = useState("EUR");
-  const [newContractDueDay, setNewContractDueDay] = useState("1");
+  const [newContractDueDay, setNewContractDueDay] = useState("");
+  const [missingPropertyDefaultTerms, setMissingPropertyDefaultTerms] = useState(false);
+  const [contractFormError, setContractFormError] = useState<string | null>(null);
   const [newContractStartDate, setNewContractStartDate] = useState("");
   const [newContractEndDate, setNewContractEndDate] = useState("");
+  const [endDateAutoHighlighted, setEndDateAutoHighlighted] = useState(false);
   const [newContractExpenses, setNewContractExpenses] = useState<ContractExpenseItem[]>([]);
   const [customExpenseNameInput, setCustomExpenseNameInput] = useState("");
   const [newContractMainDocUrl, setNewContractMainDocUrl] = useState<string | null>(null);
@@ -1798,19 +1801,25 @@ export default function ManagedPropertiesTab({
       ? existingContract.tenant_secondary_contacts.map((c) => ({ ...c }))
       : [];
 
+    const hasPropDefaultRent =
+      p.default_monthly_rent != null && Number(p.default_monthly_rent) > 0;
+    const hasPropDefaultDeposit = p.default_deposit_amount != null;
+    const hasPropDefaultDueDay =
+      p.default_due_day != null && Number(p.default_due_day) >= 1 && Number(p.default_due_day) <= 31;
+
     const defaultRent =
-      existingContract?.monthly_rent != null
+      existingContract?.monthly_rent != null && Number(existingContract.monthly_rent) > 0
         ? existingContract.monthly_rent.toString()
-        : p.default_monthly_rent
-          ? p.default_monthly_rent.toString()
-          : "600";
+        : hasPropDefaultRent
+          ? p.default_monthly_rent!.toString()
+          : "";
 
     const defaultDeposit =
       existingContract?.deposit_amount != null
         ? existingContract.deposit_amount.toString()
-        : p.default_deposit_amount != null
-          ? p.default_deposit_amount.toString()
-          : defaultRent;
+        : hasPropDefaultDeposit
+          ? p.default_deposit_amount!.toString()
+          : "";
 
     const defaultCurrency = existingContract?.currency || p.currency || "EUR";
     const defaultDepCurrency =
@@ -1820,24 +1829,23 @@ export default function ManagedPropertiesTab({
     const defaultDueDay =
       existingContract?.due_day != null
         ? existingContract.due_day.toString()
-        : p.default_due_day != null
-          ? p.default_due_day.toString()
-          : "1";
+        : hasPropDefaultDueDay
+          ? p.default_due_day!.toString()
+          : "";
 
-    const today = new Date().toISOString().split("T")[0];
+    setMissingPropertyDefaultTerms(
+      !existingContract && (!hasPropDefaultRent || !hasPropDefaultDeposit || !hasPropDefaultDueDay)
+    );
+    setContractFormError(null);
+    setEndDateAutoHighlighted(false);
+
     const defaultStartDate = existingContract?.start_date
       ? existingContract.start_date.split("T")[0]
-      : today;
+      : "";
 
-    let defaultEndDate = existingContract?.end_date
+    const defaultEndDate = existingContract?.end_date
       ? existingContract.end_date.split("T")[0]
       : "";
-    if (!defaultEndDate) {
-      const endD = new Date();
-      endD.setFullYear(endD.getFullYear() + 1);
-      endD.setDate(endD.getDate() - 1);
-      defaultEndDate = endD.toISOString().split("T")[0];
-    }
 
     const initialExpenses: ContractExpenseItem[] =
       Array.isArray(existingContract?.expenses_config) && existingContract.expenses_config.length > 0
@@ -1981,6 +1989,62 @@ export default function ManagedPropertiesTab({
           .eq("property_id", changeLandlordProp.id)
           .eq("target_role", "landlord")
           .eq("status", "pending");
+
+        const normalizedEmail = email.toLowerCase();
+        if (normalizedEmail && !isDemoMode && userId && userId !== "demo") {
+          try {
+            const generatedToken = `landlord_${Date.now()}_${Math.floor(Math.random() * 99999)}`;
+            const effectiveAgencyName = agencyName?.trim() || "Stanomer";
+            const effectiveAgencyEmail = agencyEmail?.trim() || "info@stanomer.online";
+            let invitationCreatedByClient = false;
+
+            const { error: invErr } = await supabase.from("invitations").insert({
+              property_id: changeLandlordProp.id,
+              inviter_id: userId,
+              agency_id: userId,
+              inviter_name: effectiveAgencyName,
+              invitee_email: normalizedEmail,
+              token: generatedToken,
+              target_role: "landlord",
+              status: "pending",
+              expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+            });
+            if (!invErr) {
+              invitationCreatedByClient = true;
+            }
+
+            const apiLang =
+              lang === "SR_CYR"
+                ? "sr-cyrl"
+                : lang === "SR_LAT"
+                  ? "sr"
+                  : (lang || "sr").toLowerCase();
+
+            await fetch("/api/send-landlord-invite", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                propertyId: changeLandlordProp.id,
+                propertyAddress: changeLandlordProp.address || changeLandlordProp.title || "",
+                landlordEmail: normalizedEmail,
+                landlordName: name || normalizedEmail,
+                agencyName: effectiveAgencyName,
+                agencyEmail: effectiveAgencyEmail,
+                language: apiLang,
+                inviterId: userId,
+                token: generatedToken,
+                invitationCreatedByClient,
+              }),
+            });
+
+            setDrawerLandlordInvites((prev) => [
+              ...prev.filter((inv) => inv.invitee_email?.toLowerCase() !== normalizedEmail),
+              { id: `inv_${Date.now()}`, invitee_email: normalizedEmail, status: "pending" },
+            ]);
+          } catch (autoInvErr) {
+            console.warn("Auto landlord invite dispatch failed in handleSaveChangeLandlord:", autoInvErr);
+          }
+        }
       }
 
       setManagedProperties((prev) =>
@@ -2534,20 +2598,49 @@ export default function ManagedPropertiesTab({
       onRequestVerification?.();
       return;
     }
-    const rentNum = parseFloat(newContractRent.replace(",", ".")) || 0;
-    const depNum = parseFloat(newContractDeposit.replace(",", ".")) || rentNum;
-    const dueDayNum = parseInt(newContractDueDay) || 1;
+    setContractFormError(null);
+    const rentStr = newContractRent.trim();
+    const depStr = newContractDeposit.trim();
+    const dueStr = newContractDueDay.trim();
+
+    const rentNum = rentStr ? parseFloat(rentStr.replace(",", ".")) : NaN;
+    const depNum = depStr ? parseFloat(depStr.replace(",", ".")) : NaN;
+    const dueDayNum = dueStr ? parseInt(dueStr, 10) : NaN;
 
     if (!newContractTenantName.trim()) {
-      setStatusMessage({ type: "error", text: t("fieldRequired") });
+      const msg = t("fieldRequired");
+      setContractFormError(msg);
+      setStatusMessage({ type: "error", text: msg });
       return;
     }
-    if (rentNum <= 0) {
-      setStatusMessage({ type: "error", text: t("agency_rent_payment_amount_invalid") });
+    if (!rentStr || Number.isNaN(rentNum) || rentNum <= 0) {
+      const msg = t("agency_rent_payment_amount_invalid");
+      setContractFormError(msg);
+      setStatusMessage({ type: "error", text: msg });
+      return;
+    }
+    if (!depStr || Number.isNaN(depNum) || depNum < 0) {
+      const msg = t("agency_contract_val_deposit_required");
+      setContractFormError(msg);
+      setStatusMessage({ type: "error", text: msg });
+      return;
+    }
+    if (!dueStr || Number.isNaN(dueDayNum) || dueDayNum < 1 || dueDayNum > 31) {
+      const msg = t("agency_contract_val_due_day_required");
+      setContractFormError(msg);
+      setStatusMessage({ type: "error", text: msg });
       return;
     }
     if (!newContractStartDate || !newContractEndDate) {
-      setStatusMessage({ type: "error", text: t("fieldRequired") });
+      const msg = t("fieldRequired");
+      setContractFormError(msg);
+      setStatusMessage({ type: "error", text: msg });
+      return;
+    }
+    if (newContractEndDate <= newContractStartDate) {
+      const msg = t("agency_contract_val_end_after_start");
+      setContractFormError(msg);
+      setStatusMessage({ type: "error", text: msg });
       return;
     }
 
@@ -3712,23 +3805,23 @@ export default function ManagedPropertiesTab({
           item.id === disputePayment.id
             ? isInvoiceApproval
               ? {
-                  ...item,
-                  amount: 0,
-                  invoice_url: null,
-                  status: "pending",
-                  declared_at: null,
-                  dispute_reason: disputeReason.trim(),
-                  owner_note: undefined,
-                  is_pending_approval: false,
-                  is_unentered_bill: true,
-                }
+                ...item,
+                amount: 0,
+                invoice_url: null,
+                status: "pending",
+                declared_at: null,
+                dispute_reason: disputeReason.trim(),
+                owner_note: undefined,
+                is_pending_approval: false,
+                is_unentered_bill: true,
+              }
               : {
-                  ...item,
-                  status: "pending",
-                  declared_at: null,
-                  dispute_reason: disputeReason.trim(),
-                  is_pending_approval: false,
-                }
+                ...item,
+                status: "pending",
+                declared_at: null,
+                dispute_reason: disputeReason.trim(),
+                is_pending_approval: false,
+              }
             : item
         )
       );
@@ -10148,8 +10241,23 @@ export default function ManagedPropertiesTab({
           property={editingOwnersProperty}
           isDemoMode={isDemoMode}
           userId={userId}
+          agencyName={agencyName}
+          agencyEmail={agencyEmail}
+          language={lang}
           agencyClients={agencyClients}
           t={t}
+          onInviteSent={(_propId, email) => {
+            setDrawerLandlordInvites((prev) => [
+              ...prev.filter((inv) => inv.invitee_email?.toLowerCase() !== email.toLowerCase()),
+              { id: `inv_${Date.now()}`, invitee_email: email, status: "pending" },
+            ]);
+            if (setStatusMessage) {
+              setStatusMessage({
+                type: "success",
+                text: t("landlordInviteSentSuccess", { email }),
+              });
+            }
+          }}
           onOwnersSaved={(updatedProperty) => {
             setManagedProperties((prev) =>
               prev.map((item) =>
@@ -10496,6 +10604,14 @@ export default function ManagedPropertiesTab({
 
               {/* SECTION 2: FINANCIAL TERMS & DATES */}
               <div className="pt-3 border-t border-slate-100 space-y-3">
+                {missingPropertyDefaultTerms && (
+                  <div className="flex items-start gap-2.5 rounded-[10px] border border-[#1B5888]/25 bg-[#E5EEF6] px-3 py-2.5 text-xs text-[#1B5888]">
+                    <Info className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span className="leading-relaxed font-medium">
+                      {t("agency_contract_missing_defaults_info")}
+                    </span>
+                  </div>
+                )}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                   <div className="col-span-1 sm:col-span-2">
                     <label className="text-xs font-bold text-[#4A4A4A] block mb-1">
@@ -10504,8 +10620,13 @@ export default function ManagedPropertiesTab({
                     <div className="flex gap-1.5">
                       <input
                         type="number"
+                        min="1"
+                        required
                         value={newContractRent}
-                        onChange={(e) => setNewContractRent(e.target.value)}
+                        onChange={(e) => {
+                          setNewContractRent(e.target.value);
+                          if (contractFormError) setContractFormError(null);
+                        }}
                         placeholder="600"
                         className="w-full text-xs font-semibold rounded-[10px] border border-[#E5E3DF] px-3 py-2 text-[#1A1A1A] focus:outline-hidden focus:border-[#1B5888]"
                       />
@@ -10524,13 +10645,18 @@ export default function ManagedPropertiesTab({
                   </div>
                   <div className="col-span-1 sm:col-span-2">
                     <label className="text-xs font-bold text-[#4A4A4A] block mb-1">
-                      {t("agency_prop_drawer_deposit")}
+                      {t("agency_prop_drawer_deposit")} *
                     </label>
                     <div className="flex gap-1.5">
                       <input
                         type="number"
+                        min="0"
+                        required
                         value={newContractDeposit}
-                        onChange={(e) => setNewContractDeposit(e.target.value)}
+                        onChange={(e) => {
+                          setNewContractDeposit(e.target.value);
+                          if (contractFormError) setContractFormError(null);
+                        }}
                         placeholder="600"
                         className="w-full text-xs font-semibold rounded-[10px] border border-[#E5E3DF] px-3 py-2 text-[#1A1A1A] focus:outline-hidden focus:border-[#1B5888]"
                       />
@@ -10546,14 +10672,19 @@ export default function ManagedPropertiesTab({
                   </div>
                   <div className="col-span-2 sm:col-span-1">
                     <label className="text-xs font-bold text-[#4A4A4A] block mb-1">
-                      {t("agency_prop_drawer_due_day")}
+                      {t("agency_prop_drawer_due_day")} *
                     </label>
                     <input
                       type="number"
                       min="1"
                       max="31"
+                      required
                       value={newContractDueDay}
-                      onChange={(e) => setNewContractDueDay(e.target.value)}
+                      onChange={(e) => {
+                        setNewContractDueDay(e.target.value);
+                        if (contractFormError) setContractFormError(null);
+                      }}
+                      placeholder="1"
                       className="w-full text-xs font-semibold rounded-[10px] border border-[#E5E3DF] px-3 py-2 text-[#1A1A1A] focus:outline-hidden focus:border-[#1B5888]"
                     />
                   </div>
@@ -10566,8 +10697,24 @@ export default function ManagedPropertiesTab({
                     </label>
                     <input
                       type="date"
+                      required
                       value={newContractStartDate}
-                      onChange={(e) => setNewContractStartDate(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setNewContractStartDate(val);
+                        if (contractFormError) setContractFormError(null);
+                        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val);
+                        if (match) {
+                          const y = parseInt(match[1], 10);
+                          const m = parseInt(match[2], 10);
+                          const d = parseInt(match[3], 10);
+                          const oneYearEnd = new Date(Date.UTC(y + 1, m - 1, d - 1));
+                          setNewContractEndDate(oneYearEnd.toISOString().split("T")[0]);
+                          setEndDateAutoHighlighted(true);
+                        } else {
+                          setEndDateAutoHighlighted(false);
+                        }
+                      }}
                       className="w-full text-xs font-semibold rounded-[10px] border border-[#E5E3DF] px-3 py-2 text-[#1A1A1A] focus:outline-hidden focus:border-[#1B5888]"
                     />
                   </div>
@@ -10577,10 +10724,25 @@ export default function ManagedPropertiesTab({
                     </label>
                     <input
                       type="date"
+                      required
+                      min={newContractStartDate || undefined}
                       value={newContractEndDate}
-                      onChange={(e) => setNewContractEndDate(e.target.value)}
-                      className="w-full text-xs font-semibold rounded-[10px] border border-[#E5E3DF] px-3 py-2 text-[#1A1A1A] focus:outline-hidden focus:border-[#1B5888]"
+                      onChange={(e) => {
+                        setNewContractEndDate(e.target.value);
+                        setEndDateAutoHighlighted(false);
+                        if (contractFormError) setContractFormError(null);
+                      }}
+                      className={`w-full text-xs font-semibold rounded-[10px] px-3 py-2 text-[#1A1A1A] focus:outline-hidden transition-all ${
+                        endDateAutoHighlighted
+                          ? "border-2 border-[#1B5888] bg-[#E5EEF6]/50 ring-2 ring-[#1B5888]/20"
+                          : "border border-[#E5E3DF] focus:border-[#1B5888]"
+                      }`}
                     />
+                    {endDateAutoHighlighted && (
+                      <p className="mt-1 text-xs font-medium text-[#1B5888]">
+                        {t("agency_contract_end_date_auto_hint")}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -10878,6 +11040,13 @@ export default function ManagedPropertiesTab({
                 </div>
               </div>
             </div>
+
+            {contractFormError && (
+              <div className="flex items-start gap-2 rounded-[10px] border border-[#A33C29]/25 bg-[#FBEAE6] px-3 py-2 text-xs font-semibold text-[#A33C29]">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{contractFormError}</span>
+              </div>
+            )}
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
               <button

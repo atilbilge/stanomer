@@ -241,6 +241,49 @@ Bu doküman, Stanomer sistemindeki (Bireysel Mobil/Web + Emlak Acentesi Paneli) 
   3. `/find-agency` (ve `/acente-bul`) rehberinde şehir filtresiyle acente vitrin bağlantısına geçişi test edin.
 - **Beklenen Sonuç:** Seçilen modüllere göre demo oturumu açılır, acente rehberi doğru vitrin sayfasına yönlendirir.
 
+### TC-26: Agency Dashboard, Dinamik Kurulum Çubuğu ve Kokpit Kartları
+- **Kapsam:** Tüm Acente Paketleri (Modüle Göre Dinamik)
+- **İlgili Makale:** `/support/agency-dashboard-cockpit`
+- **Test Adımları:**
+  1. `Home` (Ana Sayfa) sekmesinde kurulum ilerleme çubuğunun yalnızca aktif modüllere göre adım gösterdiğini doğrulayın.
+  2. `Portföy & Dağıtım` kokpit kartına tıklayıp filtrelenmiş CRM ekranına geçişi test edin.
+  3. `Mülk & Kira Yönetimi` 7 aksiyon kartından `Geciken Ödemeler`, `Girilmemiş Faturalar`, `Bekleyen Onaylar` ve `Boş Mülkler` kartlarına tıklayarak ilgili ekrana ön-filtrelenmiş geçişi doğrulayın.
+- **Beklenen Sonuç:** Sayaçlar Finans ve Yönetilen Mülkler ekranlarıyla 1:1 eşleşir, her kart doğru filtreyle açılır.
+
+### TC-27: Finans > Aksiyon Alınacaklar vs. Raporlar, Gelişmiş Filtreler ve Dışa Aktarma
+- **Kapsam:** `Mülk & Kira Yönetimi` (`PaymentsTab`)
+- **İlgili Makale:** `/support/agency-finance-reports-filters`
+- **Test Adımları:**
+  1. `Aksiyon Alınacaklar` altındaki 5 segmenti (`Pending Approvals`, `Unentered Bills`, `Overdue`, `Unpaid Maintenance`, `Tenant Offsets`) sırayla doğrulayın.
+  2. `Raporlar` sekmesinde `Rent Collected`, `Bills Paid to Institutions`, `Maintenance Paid` ve `Maintenance Owed` toplamlarını doğrulayın.
+  3. Mal sahibi, mülk, ödeme türü, dönem filtresi ile `Table / Grid` görünüm geçişini ve `Export / Share Report` çıktısını test edin.
+- **Beklenen Sonuç:** Tüm segmentler ve filtreler tutarlı sonuç verir; dışa aktarılan rapor aktif filtreleri yansıtır.
+
+### TC-28: Ev Detayında Toplu Ödendi İşaretleme (`Bulk Mark as Paid`)
+- **Kapsam:** `Mülk & Kira Yönetimi` (`ManagedPropertiesTab`)
+- **İlgili Makale:** `/support/property-detail-bulk-audit-relist`
+- **Test Adımları:**
+  1. Bir mülkün `Rent & Receipt History` sekmesinde aynı aydan 3 ödenmemiş kalem (örn. kira + Infostan + elektrik) seçin.
+  2. Toplu Ödendi modalında ödeme yöntemi (`Bank Transfer` / `Cash` / `Card`), tarih, not ve tek ortak dekont yükleyip onaylayın.
+- **Beklenen Sonuç:** Seçilen tüm kalemler tek işlemde `Paid` olur ve aynı dekont/not her kayda bağlanır.
+
+### TC-29: Ev Detayında Aktivite Logları (`All / System / Manual`) ve Manuel Not Ekleme
+- **Kapsam:** `Mülk & Kira Yönetimi` (`ManagedPropertiesTab`)
+- **İlgili Makale:** `/support/property-detail-bulk-audit-relist`
+- **Test Adımları:**
+  1. Mülk detay çekmecesinde `Activity / Audit Log` sekmesini açın.
+  2. Yeni bir manuel not (örn. anahtar teslimi / görüşme notu) ekleyip kaydedin.
+  3. `All`, `System` ve `Manual` filtreleri arasında geçiş yaparak yalnızca ilgili kayıtların listelendiğini doğrulayın.
+- **Beklenen Sonuç:** Manuel not tarih damgasıyla kaydedilir ve sistem olaylarından ayrıştırılarak filtrelenebilir.
+
+### TC-30: Sözleşme Feshi, Tek Tıkla Yeniden İlana Çıkarma (`Re-List`) ve İkincil İletişim Kişileri
+- **Kapsam:** `Mülk & Kira Yönetimi` (+ `Re-List` için `Portföy & Dağıtım`)
+- **İlgili Makale:** `/support/property-detail-bulk-audit-relist`
+- **Test Adımları:**
+  1. Kiracı veya mal sahibi formuna bir **İkincil İletişim Kişisi** (`Secondary Contact`) ekleyip kaydedin.
+  2. Aktif sözleşmede `Terminate Contract` akışını açıp `Re-List After Terminate` seçeneğini işaretleyin (veya işlem menüsünden `Re-List / Update in Portfolio` kullanın), yeni başlık/fiyat girip onaylayın.
+- **Beklenen Sonuç:** Sözleşme sonlanır, mülk `Vacant` olur ve güncellenmiş fiyat/başlıkla doğrudan `Listings` modülünde yayınlanır.
+
 ---
 
 ## 3. Karşılaştırma & Kapatılan Boşluklar (Audit Özeti)

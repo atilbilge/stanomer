@@ -364,7 +364,13 @@ final pendingInvitesForUserProvider = StreamProvider.autoDispose<List<Map<String
           .map((c) => (c['id'] as String?) ?? '')
           .where((id) => id.isNotEmpty)
           .toSet();
-      final filteredInvites = invites.where((inv) {
+      final sortedInvites = [...invites]..sort((a, b) {
+        final aTime = (a['created_at'] as String?) ?? '';
+        final bTime = (b['created_at'] as String?) ?? '';
+        return bTime.compareTo(aTime);
+      });
+      final seenPropertyRoles = <String>{};
+      final filteredInvites = sortedInvites.where((inv) {
         final invToken = (inv['token'] as String?) ?? '';
         final invContractId = (inv['contract_id'] as String?) ?? '';
         final targetRole = (inv['target_role'] as String?) ?? 'tenant';
@@ -372,6 +378,10 @@ final pendingInvitesForUserProvider = StreamProvider.autoDispose<List<Map<String
             ((invToken.isNotEmpty && contractTokens.contains(invToken)) ||
                 (invContractId.isNotEmpty && contractIds.contains(invContractId)))) {
           return false;
+        }
+        final propId = (inv['property_id'] as String?) ?? '';
+        if (propId.isNotEmpty) {
+          return seenPropertyRoles.add('$propId::$targetRole');
         }
         return true;
       }).toList();

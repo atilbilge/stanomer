@@ -61,7 +61,10 @@ export type HelpMockupId =
   | "notifications-security"
   | "lease-renewal-close"
   | "agency-billing-invoices"
-  | "agency-recommendation-qr";
+  | "agency-recommendation-qr"
+  | "agency-dashboard-cockpit"
+  | "agency-finance-action-report"
+  | "property-bulk-paid-audit";
 
 function AppWindowFrame({
   title,
@@ -1354,6 +1357,114 @@ export function HelpScreenSimulation({
               </div>
             </div>
           </AppWindowFrame>
+        );
+
+      case "agency-dashboard-cockpit":
+        return (
+          <AppWindowFrame
+            title={t("help_sim_dash_title")}
+            badge={t("help_sim_dash_onboarding")}
+          >
+            <div className="space-y-3 text-xs">
+              <div className="w-full h-2 rounded-full bg-[#F8F7F5] border border-[#E5E3DF] overflow-hidden">
+                <div className="w-3/4 h-full bg-[#1B5888] rounded-full" />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="p-3 rounded-[8px] bg-[#FBEAE6]/60 border border-[#A33C29]/25">
+                  <p className="font-mono text-base font-semibold text-[#A33C29]">2 · 1.000 EUR</p>
+                  <p className="font-bold text-[#A33C29]">{t("help_sim_dash_overdue")}</p>
+                </div>
+                <div className="p-3 rounded-[8px] bg-[#FBF1DC]/60 border border-[#8A5206]/25">
+                  <p className="font-mono text-base font-semibold text-[#8A5206]">3</p>
+                  <p className="font-bold text-[#4A4A4A]">{t("help_sim_pending_approvals")}</p>
+                </div>
+                <div className="p-3 rounded-[8px] bg-[#E5EEF6]/60 border border-[#1B5888]/25">
+                  <p className="font-mono text-base font-semibold text-[#1B5888]">2</p>
+                  <p className="font-bold text-[#4A4A4A]">{t("help_sim_dash_expiring")}</p>
+                </div>
+              </div>
+            </div>
+          </AppWindowFrame>
+        );
+
+      case "agency-finance-action-report":
+        return (
+          <AppWindowFrame title="Finance & Payments">
+            <div className="space-y-3.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E5E3DF]">
+                <div className="flex items-center gap-1.5">
+                  <span className="px-3 py-1.5 rounded-[8px] bg-[#1B5888] text-white font-bold">
+                    {t("help_sim_fin_action_tab")}
+                  </span>
+                  <span className="px-3 py-1.5 rounded-[8px] bg-[#F8F7F5] border border-[#E5E3DF] text-[#4A4A4A] font-bold">
+                    {t("help_sim_fin_report_tab")}
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[8px] bg-[#E5EEF6] text-[#1B5888] font-bold">
+                  <FileText className="w-3.5 h-3.5" />
+                  {t("help_sim_fin_export")}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-[8px] bg-[#E6F3EA]/60 border border-[#2A6E43]/25">
+                  <p className="text-[#2A6E43] font-bold">{t("help_sim_collected_rent")}</p>
+                  <p className="font-mono text-base font-semibold text-[#1A1A1A] mt-0.5">
+                    3.250,00 EUR
+                  </p>
+                </div>
+                <div className="p-3 rounded-[8px] bg-[#F8F7F5] border border-[#E5E3DF]">
+                  <p className="text-[#4A4A4A] font-bold">{t("help_sim_fin_inst_bills")}</p>
+                  <p className="font-mono text-base font-semibold text-[#1A1A1A] mt-0.5">
+                    24.800 RSD
+                  </p>
+                </div>
+              </div>
+            </div>
+          </AppWindowFrame>
+        );
+
+      case "property-bulk-paid-audit":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <AppWindowFrame title={t("help_sim_bulk_title")}>
+              <div className="space-y-3">
+                <div className="p-3 rounded-[8px] bg-[#F8F7F5] border border-[#E5E3DF] flex items-center justify-between">
+                  <span className="font-bold text-[#1A1A1A]">{t("help_sim_bulk_methods")}</span>
+                  <span className="font-mono font-semibold text-[#1B5888]">29.11.2026</span>
+                </div>
+                <div className="w-full py-2 rounded-[8px] bg-[#1B5888] text-white text-center font-bold">
+                  {t("help_sim_bulk_btn")}
+                </div>
+                <div className="p-2.5 rounded-[8px] bg-[#E5EEF6]/55 border border-[#1B5888]/20 text-[#1B5888] font-bold text-center">
+                  {t("help_sim_relist_badge")}
+                </div>
+              </div>
+            </AppWindowFrame>
+
+            <AppWindowFrame title={t("help_sim_audit_title")}>
+              <div className="space-y-2.5">
+                <div className="flex gap-1.5">
+                  <span className="px-2.5 py-1 rounded-[6px] bg-[#1B5888] text-white font-bold">
+                    {t("help_sim_audit_all")}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-[6px] bg-[#F8F7F5] border border-[#E5E3DF] text-[#4A4A4A] font-semibold">
+                    {t("help_sim_audit_sys")}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-[6px] bg-[#F8F7F5] border border-[#E5E3DF] text-[#4A4A4A] font-semibold">
+                    {t("help_sim_audit_manual")}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-[8px] bg-[#F8F7F5] border border-[#E5E3DF] font-semibold text-[#1A1A1A]">
+                  {t("help_sim_audit_manual_sample")}
+                </div>
+                <div className="p-2.5 rounded-[8px] bg-white border border-[#E5E3DF] text-[#666666]">
+                  {t("help_sim_audit_signed")} · 27.11.2026
+                </div>
+              </div>
+            </AppWindowFrame>
+          </div>
         );
     }
   };

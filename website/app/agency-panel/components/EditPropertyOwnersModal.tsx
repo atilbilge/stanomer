@@ -59,9 +59,13 @@ interface EditPropertyOwnersModalProps {
   property: AgencyManagedProperty | null;
   isDemoMode?: boolean;
   userId?: string | null;
+  agencyName?: string;
+  agencyEmail?: string;
+  language?: string;
   agencyClients?: AgencyClient[];
   t: (key: string, params?: Record<string, any>) => string;
   onOwnersSaved: (updatedProperty: AgencyManagedProperty, owners: PropertyOwnerItem[]) => void;
+  onInviteSent?: (propertyId: string, email: string) => void;
 }
 
 export default function EditPropertyOwnersModal({
@@ -70,9 +74,13 @@ export default function EditPropertyOwnersModal({
   property,
   isDemoMode = false,
   userId,
+  agencyName,
+  agencyEmail,
+  language = "sr",
   agencyClients = [],
   t,
   onOwnersSaved,
+  onInviteSent,
 }: EditPropertyOwnersModalProps) {
   const [owners, setOwners] = useState<PropertyOwnerItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -338,6 +346,77 @@ export default function EditPropertyOwnersModal({
             .eq("property_id", property.id)
             .eq("target_role", "landlord")
             .eq("status", "pending");
+        }
+
+        // 2b. Auto-create invitation & send email when owner email is saved and not yet linked/invited
+        const shouldAutoInvite = Boolean(
+          !isDemoMode && nextPrimaryEmail && (!property.landlord_id || primaryEmailChanged)
+        );
+        if (shouldAutoInvite) {
+          try {
+            const { data: existingInv } = await supabase
+              .from("invitations")
+              .select("id, token")
+              .eq("property_id", property.id)
+              .eq("target_role", "landlord")
+              .eq("status", "pending")
+              .ilike("invitee_email", nextPrimaryEmail)
+              .order("created_at", { ascending: false })
+              .limit(1)
+              .maybeSingle();
+
+            if (!existingInv?.id) {
+              const generatedToken = `landlord_${Date.now()}_${Math.floor(Math.random() * 99999)}`;
+              const effectiveAgencyName = agencyName?.trim() || "Stanomer";
+              const effectiveAgencyEmail = agencyEmail?.trim() || "info@stanomer.online";
+              let invitationCreatedByClient = false;
+
+              const { error: invErr } = await supabase.from("invitations").insert({
+                property_id: property.id,
+                inviter_id: userId,
+                agency_id: userId,
+                inviter_name: effectiveAgencyName,
+                invitee_email: nextPrimaryEmail,
+                token: generatedToken,
+                target_role: "landlord",
+                status: "pending",
+                expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+              });
+              if (!invErr) {
+                invitationCreatedByClient = true;
+              } else {
+                console.warn("Auto-invite client insert failed, delegating to API:", invErr.message);
+              }
+
+              const apiLang =
+                language === "SR_CYR"
+                  ? "sr-cyrl"
+                  : language === "SR_LAT"
+                    ? "sr"
+                    : (language || "sr").toLowerCase();
+
+              await fetch("/api/send-landlord-invite", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  propertyId: property.id,
+                  propertyAddress: property.address || property.title || "",
+                  landlordEmail: nextPrimaryEmail,
+                  landlordName: primaryDisplayName || nextPrimaryEmail,
+                  agencyName: effectiveAgencyName,
+                  agencyEmail: effectiveAgencyEmail,
+                  language: apiLang,
+                  inviterId: userId,
+                  token: generatedToken,
+                  invitationCreatedByClient,
+                }),
+              });
+
+              onInviteSent?.(property.id, nextPrimaryEmail);
+            }
+          } catch (autoInvErr) {
+            console.warn("Auto landlord invite dispatch failed after owner save:", autoInvErr);
+          }
         }
 
         // 3. Log activity
