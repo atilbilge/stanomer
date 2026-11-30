@@ -258,8 +258,9 @@ export function SupportContent() {
                   <span>{t("help_badge")}</span>
                 </div>
 
-                <h1 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-4xl font-bold tracking-tight text-[#1A1A1A] mb-2.5 leading-[1.15]">
-                  {t("help_hero_title")}
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1A1A1A] mb-2.5 leading-[1.15]">
+                  {t("help_hero_title_line1")}{" "}
+                  <span className="text-[#1B5888] italic">{t("help_hero_title_accent")}</span>
                 </h1>
 
                 <p className="text-sm sm:text-base text-[#4A4A4A] max-w-2xl leading-relaxed mb-6">

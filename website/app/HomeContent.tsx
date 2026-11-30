@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useLanguage } from "../components/LanguageProvider";
+import { ProductTourSlideshow } from "../components/ProductTourSlideshow";
 import {
   ArrowRight,
   Building2,
@@ -26,6 +27,17 @@ type ApartmentStep = "listing" | "lease" | "ledger";
 
 export function HomeContent() {
   const { t } = useLanguage();
+
+  const renderAccentHeading = (raw: string) => {
+    const idx = raw.indexOf("|");
+    if (idx === -1) return raw;
+    return (
+      <>
+        {raw.slice(0, idx)}
+        <span className="text-[#1B5888] italic">{raw.slice(idx + 1)}</span>
+      </>
+    );
+  };
   const [step, setStep] = useState<ApartmentStep>("ledger");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const heroDemoBtnRef = useRef<HTMLAnchorElement | null>(null);
@@ -81,8 +93,10 @@ export function HomeContent() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Copy & CTAs */}
           <div className="lg:col-span-6 space-y-6">
-            <h1 className="font-[family-name:var(--font-outfit)] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1A1A1A] tracking-tight leading-[1.12]">
-              {t("lp_hero_title")}
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+              {t("lp_hero_title_line1")}
+              <br />
+              <span className="text-[#1B5888] italic">{t("lp_hero_title_accent")}</span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
@@ -114,134 +128,9 @@ export function HomeContent() {
             </p>
           </div>
 
-          {/* Right Interactive Live Apartment Ledger Card */}
+          {/* Right Interactive Product Tour Slideshow */}
           <div className="lg:col-span-6">
-            <div className="rounded-[12px] bg-white border border-[#E5E3DF] shadow-[0_8px_28px_rgba(18,64,106,0.06)] overflow-hidden">
-              {/* Apartment Header */}
-              <div className="px-5 py-4 border-b border-[#E5E3DF] flex items-center justify-between gap-3 bg-[#F8F7F5]/60">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-[#1B5888] shrink-0" />
-                    <span className="font-[family-name:var(--font-outfit)] font-bold text-sm sm:text-base text-[#1A1A1A] truncate">
-                      Njegoševa 24, Novi Sad
-                    </span>
-                  </div>
-                  <p className="font-mono text-xs text-[#666666] mt-0.5">
-                    2.0 · 54 m² · 3F
-                  </p>
-                </div>
-                <span className="font-mono text-sm font-bold text-[#1B5888] bg-[#E5EEF6] px-2.5 py-1 rounded-[6px] shrink-0">
-                  €650/mo
-                </span>
-              </div>
-
-              {/* 3 Interactive Lifecycle Step Tabs */}
-              <div className="grid grid-cols-3 border-b border-[#E5E3DF] bg-white">
-                {steps.map((s) => {
-                  const active = step === s.id;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setStep(s.id)}
-                      className={`py-3 px-2 sm:px-3 text-xs font-bold transition-colors cursor-pointer border-b-2 text-center truncate ${active
-                          ? "border-[#1B5888] text-[#1B5888] bg-[#E5EEF6]/35"
-                          : "border-transparent text-[#666666] hover:text-[#1A1A1A] hover:bg-[#F8F7F5]"
-                        }`}
-                    >
-                      {s.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Structured Ledger Rows (changes by active step) */}
-              <div className="divide-y divide-[#E5E3DF] text-xs sm:text-sm">
-                {step === "listing" && (
-                  <>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-                      <span className="font-semibold text-[#1A1A1A]">4zida.rs</span>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#2A6E43] bg-[#E6F3EA] px-2.5 py-1 rounded-[6px]">
-                        <Check className="w-3.5 h-3.5" />
-                        {t("lp_card_xml_synced")}
-                      </span>
-                    </div>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-                      <span className="font-semibold text-[#1A1A1A]">Halo Oglasi</span>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#2A6E43] bg-[#E6F3EA] px-2.5 py-1 rounded-[6px]">
-                        <Check className="w-3.5 h-3.5" />
-                        {t("lp_card_xml_synced")}
-                      </span>
-                    </div>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-                      <span className="font-semibold text-[#1A1A1A]">{t("lp_card_showcase_live")}</span>
-                      <span className="font-mono text-xs text-[#1B5888]">/agencija/demo</span>
-                    </div>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3 bg-[#F8F7F5]/60">
-                      <span className="text-[#4A4A4A]">{t("lp_mod_tab_crm")}</span>
-                      <span className="font-mono text-xs font-bold text-[#1A1A1A]">
-                        {t("lp_card_inquiries_count")}
-                      </span>
-                    </div>
-                  </>
-                )}
-
-                {step === "lease" && (
-                  <>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-                      <span className="font-semibold text-[#1A1A1A]">{t("lp_card_lease_active")}</span>
-                      <span className="font-mono text-xs font-semibold text-[#1B5888] bg-[#E5EEF6] px-2.5 py-1 rounded-[6px]">
-                        01.11.2026 – 01.11.2027
-                      </span>
-                    </div>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-                      <span className="font-semibold text-[#1A1A1A]">{t("lp_card_deposit_held")}</span>
-                      <span className="font-mono text-xs font-bold text-[#1A1A1A]">€650.00</span>
-                    </div>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-                      <span className="font-semibold text-[#1A1A1A]">{t("lp_card_invites_sent")}</span>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2A6E43]">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        iOS · Android
-                      </span>
-                    </div>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3 bg-[#F8F7F5]/60">
-                      <span className="text-[#4A4A4A]">Infostan · Struja · Internet</span>
-                      <span className="font-mono text-xs font-bold text-[#1A1A1A]">EUR / RSD</span>
-                    </div>
-                  </>
-                )}
-
-                {step === "ledger" && (
-                  <>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-                      <span className="font-semibold text-[#1A1A1A]">{t("lp_card_rent_paid")}</span>
-                      <span className="font-mono text-xs font-bold text-[#2A6E43] bg-[#E6F3EA] px-2.5 py-1 rounded-[6px]">
-                        €650.00
-                      </span>
-                    </div>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-                      <span className="font-semibold text-[#1A1A1A]">{t("lp_card_infostan_approved")}</span>
-                      <span className="font-mono text-xs font-bold text-[#1A1A1A]">14,200 RSD</span>
-                    </div>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3">
-                      <span className="font-semibold text-[#1A1A1A]">4zida.rs · Halo Oglasi</span>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#2A6E43]">
-                        <Check className="w-3.5 h-3.5" />
-                        {t("lp_card_xml_synced")}
-                      </span>
-                    </div>
-                    <div className="px-5 py-3.5 flex items-center justify-between gap-3 bg-[#F8F7F5]/60">
-                      <span className="text-[#4A4A4A]">{t("lp_card_mobile_synced")}</span>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B5888]">
-                        <Smartphone className="w-3.5 h-3.5" />
-                        iOS · Android
-                      </span>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
+            <ProductTourSlideshow tone="light" />
           </div>
         </div>
       </section>
@@ -253,8 +142,8 @@ export function HomeContent() {
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
-              <h2 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] tracking-tight">
-                {t("lp_grid_title")}
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+                {renderAccentHeading(t("lp_grid_title"))}
               </h2>
               <p className="text-sm sm:text-base text-[#4A4A4A] leading-relaxed">
                 {t("lp_grid_subtitle")}
@@ -425,8 +314,8 @@ export function HomeContent() {
       {/* ===================================================================== */}
       <section className="py-16 lg:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-8">
         <div className="max-w-2xl space-y-2">
-          <h2 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] tracking-tight">
-            {t("lp_split_title")}
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+            {renderAccentHeading(t("lp_split_title"))}
           </h2>
           <p className="text-sm sm:text-base text-[#4A4A4A] leading-relaxed">
             {t("lp_split_desc")}
@@ -568,8 +457,8 @@ export function HomeContent() {
       {/* ===================================================================== */}
       <section className="py-14 px-4 sm:px-6 lg:px-8 bg-white border-t border-[#E5E3DF]">
         <div className="max-w-4xl mx-auto space-y-6">
-          <h2 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl font-bold text-[#1A1A1A] tracking-tight">
-            {t("lp_faq_title")}
+          <h2 className="text-2xl sm:text-3xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+            {renderAccentHeading(t("lp_faq_title"))}
           </h2>
 
           <div className="divide-y divide-[#E5E3DF] border border-[#E5E3DF] rounded-[12px] overflow-hidden">
@@ -606,8 +495,8 @@ export function HomeContent() {
       <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-[#E5E3DF] bg-[#F8F7F5]">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-xl">
-            <h2 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl font-bold text-[#1A1A1A] tracking-tight">
-              {t("lp_cta_title")}
+            <h2 className="text-2xl sm:text-3xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+              {renderAccentHeading(t("lp_cta_title"))}
             </h2>
             <p className="text-sm text-[#4A4A4A] leading-relaxed">
               {t("lp_cta_desc")}

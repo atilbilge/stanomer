@@ -148,7 +148,7 @@ export async function POST(request: Request) {
             </div>
 
             <div style="background-color: #f1f5f9; padding: 14px 24px; text-align: center; font-size: 11px; color: #64748b;">
-              Stanomer Agency Hub &bull; Otomatik Bildirim Sistemi
+              Stanomer Agency Panel &bull; Otomatik Bildirim Sistemi
             </div>
           </div>
         </body>

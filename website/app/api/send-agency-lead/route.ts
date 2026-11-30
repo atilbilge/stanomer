@@ -301,7 +301,7 @@ export async function POST(request: Request) {
             </div>
           </div>
           <div style="background-color: #f1f5f9; padding: 16px 32px; text-align: center; font-size: 12px; color: #64748b;">
-            &copy; ${new Date().getFullYear()} ${safeAgencyName} • Powered by Stanomer Agency Hub
+            &copy; ${new Date().getFullYear()} ${safeAgencyName} • Powered by Stanomer Agency Panel
           </div>
         </div>
       </body>
@@ -310,7 +310,7 @@ export async function POST(request: Request) {
 
     const apiKey = process.env.BREVO_API_KEY || "";
     const senderEmail = process.env.BREVO_SENDER_EMAIL || "atilbilge@gmail.com";
-    const senderName = process.env.BREVO_SENDER_NAME || "Stanomer Agency Hub";
+    const senderName = process.env.BREVO_SENDER_NAME || "Stanomer Agency Panel";
 
     if (!apiKey) {
       return NextResponse.json({

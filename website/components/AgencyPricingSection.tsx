@@ -90,7 +90,7 @@ interface TranslationBundle {
 const T: Record<string, TranslationBundle> = {
   en: {
     badge: "Transparent Agency Pricing",
-    h1: "Pay only for the modules and units you use",
+    h1: "Pay only for the modules |and units you use",
     lead: "Pick Portfolio & Distribution, Property & Lease Management, or both. Pricing is calculated in progressive brackets — and combining both modules pools your units with an extra 20% bundle discount.",
     selectModules: "Choose your modules",
     modPortfolio: "Portfolio & Distribution",
@@ -159,7 +159,7 @@ const T: Record<string, TranslationBundle> = {
   },
   sr_lat: {
     badge: "Transparentan cenovnik za agencije",
-    h1: "Plaćate samo module i jedinice koje koristite",
+    h1: "Plaćate samo module |i jedinice koje koristite",
     lead: "Izaberite Portfelj i distribuciju, Upravljanje nekretninama i zakupom ili oba modula. Cena se računa po stepenima — a uz oba modula zajedno dobijate zbirni obračun i dodatnih 20% paketnog popusta.",
     selectModules: "Izaberite module",
     modPortfolio: "Portfelj i distribucija",
@@ -228,7 +228,7 @@ const T: Record<string, TranslationBundle> = {
   },
   sr_cyr: {
     badge: "Транспарентан ценовник за агенције",
-    h1: "Плаћате само модуле и јединице које користите",
+    h1: "Плаћате само модуле |и јединице које користите",
     lead: "Изаберите Портфељ и дистрибуцију, Управљање некретнинама и закупом или оба модула. Цена се рачуна по степенима — а уз оба модула заједно добијате збирни обрачун и додатних 20% пакетног попуста.",
     selectModules: "Изаберите модуле",
     modPortfolio: "Портфељ и дистрибуција",
@@ -297,7 +297,7 @@ const T: Record<string, TranslationBundle> = {
   },
   tr: {
     badge: "Şeffaf Acente Fiyatlandırması",
-    h1: "Yalnızca kullandığınız modül ve hacim için ödeyin",
+    h1: "Yalnızca kullandığınız |modül ve hacim için ödeyin",
     lead: "Portföy & Dağıtım, Mülk & Kira Yönetimi veya her ikisini birden seçin. Fiyat kademeli dilimlerle hesaplanır — iki modülü birlikte aldığınızda hacimleriniz birleşir ve toplam tutara ekstra %20 paket indirimi uygulanır.",
     selectModules: "Modüllerinizi seçin",
     modPortfolio: "Portföy & Dağıtım",
@@ -366,7 +366,7 @@ const T: Record<string, TranslationBundle> = {
   },
   ru: {
     badge: "Прозрачные тарифы для агентств",
-    h1: "Платите только за нужные модули и объём",
+    h1: "Платите только за |нужные модули и объём",
     lead: "Выберите «Портфель и дистрибуция», «Управление объектами и арендой» или оба модуля сразу. При выборе обоих модулей объём суммируется, а к итоговой сумме применяется дополнительная скидка 20%.",
     selectModules: "Выберите модули",
     modPortfolio: "Портфель и дистрибуция",
@@ -533,8 +533,15 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
             <span>{texts.badge}</span>
           </div>
 
-          <h2 className="font-[family-name:var(--font-outfit)] text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#1A1A1A] tracking-tight leading-[1.15]">
-            {texts.h1}
+          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+            {texts.h1.includes("|") ? (
+              <>
+                {texts.h1.slice(0, texts.h1.indexOf("|"))}
+                <span className="text-[#1B5888] italic">{texts.h1.slice(texts.h1.indexOf("|") + 1)}</span>
+              </>
+            ) : (
+              texts.h1
+            )}
           </h2>
 
           <p className="text-base sm:text-lg text-[#4A4A4A] leading-relaxed max-w-2xl mx-auto">

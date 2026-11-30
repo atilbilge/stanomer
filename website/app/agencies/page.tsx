@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Navbar } from "../../components/Navbar";
+import { ProductTourSlideshow } from "../../components/ProductTourSlideshow";
 import { useLanguage } from "../../components/LanguageProvider";
 import { AgencyPricingSection } from "../../components/AgencyPricingSection";
 import {
@@ -28,6 +29,17 @@ import {
 
 export default function AgenciesPage() {
   const { t } = useLanguage();
+
+  const renderAccentHeading = (raw: string) => {
+    const idx = raw.indexOf("|");
+    if (idx === -1) return raw;
+    return (
+      <>
+        {raw.slice(0, idx)}
+        <span className="text-[#1B5888] italic">{raw.slice(idx + 1)}</span>
+      </>
+    );
+  };
   const router = useRouter();
   const demoBtnRef = useRef<HTMLAnchorElement | null>(null);
 
@@ -143,8 +155,10 @@ export default function AgenciesPage() {
         <div className="rounded-[12px] overflow-hidden border border-[#1B5888]/20 bg-[#12406A] text-white p-7 sm:p-10 lg:p-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <h1 className="font-[family-name:var(--font-outfit)] text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.12]">
-                {t("lp_hero_title")}
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white tracking-tight leading-[1.15]">
+                {t("lp_hero_title_line1")}
+                <br />
+                <span className="text-[#93C5FD] italic">{t("lp_hero_title_accent")}</span>
               </h1>
 
               <p className="text-base sm:text-lg text-[#D8E7F5] leading-relaxed max-w-2xl">
@@ -177,27 +191,8 @@ export default function AgenciesPage() {
               </p>
             </div>
 
-            <div className="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
-              {[
-                { icon: Globe, title: t("agency_panel_demo_feat1_title"), desc: t("agency_panel_demo_feat1_desc") },
-                { icon: Home, title: t("agency_panel_demo_feat2_title"), desc: t("agency_panel_demo_feat2_desc") },
-                { icon: Wallet, title: t("agency_panel_demo_feat3_title"), desc: t("agency_panel_demo_feat3_desc") },
-                { icon: CheckSquare, title: t("agency_panel_demo_feat4_title"), desc: t("agency_panel_demo_feat4_desc") },
-              ].map((card) => {
-                const Icon = card.icon;
-                return (
-                  <div
-                    key={card.title}
-                    className="rounded-[12px] bg-white/10 backdrop-blur-xs border border-white/15 p-4 space-y-2"
-                  >
-                    <div className="w-8 h-8 rounded-[8px] bg-white/15 flex items-center justify-center">
-                      <Icon className="w-4 h-4 text-[#E5EEF6]" />
-                    </div>
-                    <p className="font-bold text-white text-xs leading-snug">{card.title}</p>
-                    <p className="text-[#D8E7F5]/85 text-[11px] leading-relaxed">{card.desc}</p>
-                  </div>
-                );
-              })}
+            <div className="lg:col-span-5">
+              <ProductTourSlideshow tone="dark" />
             </div>
           </div>
         </div>
@@ -220,8 +215,8 @@ export default function AgenciesPage() {
               {t("nav_agency_optional_badge")}
             </span>
           </div>
-          <h2 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] tracking-tight">
-            {t("agencies_sec_portfolio_title")}
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+            {renderAccentHeading(t("agencies_sec_portfolio_title"))}
           </h2>
           <p className="text-sm sm:text-base text-[#4A4A4A] leading-relaxed">
             {t("agencies_anchor_portfolio_desc")}
@@ -280,8 +275,8 @@ export default function AgenciesPage() {
                 {t("nav_agency_optional_badge")}
               </span>
             </div>
-            <h2 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] tracking-tight">
-              {t("agencies_sec_property_title")}
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+              {renderAccentHeading(t("agencies_sec_property_title"))}
             </h2>
             <p className="text-sm sm:text-base text-[#4A4A4A] leading-relaxed">
               {t("agencies_anchor_property_desc")}
@@ -400,8 +395,8 @@ export default function AgenciesPage() {
               {t("nav_agency_included_badge")}
             </span>
           </div>
-          <h2 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] tracking-tight">
-            {t("agencies_sec_tasks_title")}
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+            {renderAccentHeading(t("agencies_sec_tasks_title"))}
           </h2>
           <p className="text-sm sm:text-base text-[#4A4A4A] leading-relaxed">
             {t("agencies_anchor_tasks_desc")}
@@ -419,6 +414,109 @@ export default function AgenciesPage() {
                 {tasksCard.title}
               </h3>
               <p className="text-xs sm:text-sm text-[#4A4A4A] leading-relaxed">{tasksCard.desc}</p>
+              {/* Populated 3-Column Kanban UI Preview */}
+              <div className="rounded-[10px] border border-[#E5E3DF] bg-[#F8F7F5] p-3 grid grid-cols-3 gap-2">
+                {/* Column 1: To Do */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between px-1">
+                    <span className="text-xs font-bold text-[#4A4A4A] truncate">
+                      {t("agencies_kanban_col_todo")}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-[#1B5888] bg-[#E5EEF6] px-1.5 rounded-[4px]">
+                      2
+                    </span>
+                  </div>
+                  <div className="rounded-[8px] bg-white border border-[#E5E3DF] p-2 space-y-1.5 shadow-2xs">
+                    <p className="text-xs font-bold text-[#1A1A1A] leading-snug">
+                      {t("agencies_kanban_t1")}
+                    </p>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-mono text-xs font-semibold text-[#1B5888] bg-[#E5EEF6] px-1.5 py-0.5 rounded-[4px]">
+                        XML
+                      </span>
+                      <span className="w-5 h-5 rounded-full bg-[#12406A] text-white font-mono text-[10px] font-bold inline-flex items-center justify-center">
+                        MP
+                      </span>
+                    </div>
+                  </div>
+                  <div className="rounded-[8px] bg-white border border-[#E5E3DF] p-2 space-y-1.5 shadow-2xs">
+                    <p className="text-xs font-bold text-[#1A1A1A] leading-snug">
+                      {t("agencies_kanban_t2")}
+                    </p>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-mono text-xs font-semibold text-[#8A5206] bg-[#FBF1DC] px-1.5 py-0.5 rounded-[4px]">
+                        EOP
+                      </span>
+                      <span className="w-5 h-5 rounded-full bg-[#1B5888] text-white font-mono text-[10px] font-bold inline-flex items-center justify-center">
+                        JD
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Column 2: In Progress */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between px-1">
+                    <span className="text-xs font-bold text-[#1B5888] truncate">
+                      {t("agencies_kanban_col_progress")}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-[#8A5206] bg-[#FBF1DC] px-1.5 rounded-[4px]">
+                      2
+                    </span>
+                  </div>
+                  <div className="rounded-[8px] bg-white border border-[#1B5888]/30 p-2 space-y-1.5 shadow-2xs">
+                    <p className="text-xs font-bold text-[#1A1A1A] leading-snug">
+                      {t("agencies_kanban_t3")}
+                    </p>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-mono text-xs font-semibold text-[#A33C29] bg-[#FBEAE6] px-1.5 py-0.5 rounded-[4px]">
+                        -€85
+                      </span>
+                      <span className="w-5 h-5 rounded-full bg-[#2A6E43] text-white font-mono text-[10px] font-bold inline-flex items-center justify-center">
+                        AN
+                      </span>
+                    </div>
+                  </div>
+                  <div className="rounded-[8px] bg-white border border-[#E5E3DF] p-2 space-y-1.5 shadow-2xs">
+                    <p className="text-xs font-bold text-[#1A1A1A] leading-snug">
+                      {t("agencies_kanban_t4")}
+                    </p>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-mono text-xs font-semibold text-[#4A4A4A] bg-[#F8F7F5] border border-[#E5E3DF] px-1.5 py-0.5 rounded-[4px]">
+                        RSD
+                      </span>
+                      <span className="w-5 h-5 rounded-full bg-[#12406A] text-white font-mono text-[10px] font-bold inline-flex items-center justify-center">
+                        MP
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Column 3: Done */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between px-1">
+                    <span className="text-xs font-bold text-[#2A6E43] truncate">
+                      {t("agencies_kanban_col_done")}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-[#2A6E43] bg-[#E6F3EA] px-1.5 rounded-[4px]">
+                      1
+                    </span>
+                  </div>
+                  <div className="rounded-[8px] bg-white border border-[#2A6E43]/30 p-2 space-y-1.5 shadow-2xs">
+                    <p className="text-xs font-bold text-[#1A1A1A] leading-snug">
+                      {t("agencies_kanban_t5")}
+                    </p>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-mono text-xs font-semibold text-[#2A6E43] bg-[#E6F3EA] px-1.5 py-0.5 rounded-[4px]">
+                        €650
+                      </span>
+                      <span className="w-5 h-5 rounded-full bg-[#1B5888] text-white font-mono text-[10px] font-bold inline-flex items-center justify-center">
+                        JD
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             <ul className="space-y-2 pt-3 border-t border-[#E5E3DF] text-xs text-[#1A1A1A] font-medium">
               {tasksCard.bullets.map((b) => (
@@ -442,6 +540,67 @@ export default function AgenciesPage() {
               <p className="text-xs sm:text-sm text-[#4A4A4A] leading-relaxed">
                 {t("lp_region_desc")}
               </p>
+              {/* Serbia Market Native Stack UI Preview */}
+              <div className="rounded-[10px] border border-[#1B5888]/20 bg-white divide-y divide-[#E5E3DF] overflow-hidden">
+                <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#1A1A1A]">
+                      {t("agencies_serbia_ui_xml_label")}
+                    </p>
+                    <p className="font-mono text-xs text-[#666666]">4zida.rs · Halo Oglasi</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#E6F3EA] text-[#2A6E43] text-xs font-bold px-2 py-0.5 shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {t("agencies_serbia_ui_xml_ok")}
+                  </span>
+                </div>
+
+                <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-[#1A1A1A]">
+                    {t("agencies_serbia_ui_currency_label")}
+                  </p>
+                  <div className="flex items-center gap-1.5 font-mono text-xs font-bold shrink-0">
+                    <span className="px-2 py-0.5 rounded-[5px] bg-[#E5EEF6] text-[#1B5888]">
+                      €650 EUR
+                    </span>
+                    <span className="px-2 py-0.5 rounded-[5px] bg-[#F8F7F5] border border-[#E5E3DF] text-[#1A1A1A]">
+                      14,200 RSD
+                    </span>
+                  </div>
+                </div>
+
+                <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-[#1A1A1A]">
+                    {t("agencies_serbia_ui_bills_label")}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {["Infostan", "Struja", "Internet", "Upravnik"].map((bill) => (
+                      <span
+                        key={bill}
+                        className="px-2 py-0.5 rounded-[5px] bg-[#F8F7F5] border border-[#E5E3DF] text-xs font-semibold text-[#4A4A4A]"
+                      >
+                        {bill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-[#F8F7F5]/60">
+                  <p className="text-xs font-bold text-[#1A1A1A]">
+                    {t("agencies_serbia_ui_lang_label")}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1 font-mono text-xs font-bold">
+                    {["SR", "СР", "EN", "RU", "TR"].map((code) => (
+                      <span
+                        key={code}
+                        className="px-1.5 py-0.5 rounded-[5px] bg-white border border-[#1B5888]/25 text-[#1B5888]"
+                      >
+                        {code}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
             <ul className="space-y-2 pt-3 border-t border-[#1B5888]/15 text-xs text-[#1A1A1A] font-medium">
               {[t("lp_region_p1"), t("lp_region_p2"), t("lp_region_p3"), t("lp_region_p4")].map((pt) => (
@@ -473,8 +632,8 @@ export default function AgenciesPage() {
                 {t("nav_agency_included_badge")}
               </span>
             </div>
-            <h2 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1A1A1A] tracking-tight">
-              {t("agencies_sec_compliance_title")}
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+              {renderAccentHeading(t("agencies_sec_compliance_title"))}
             </h2>
             <p className="text-sm sm:text-base text-[#4A4A4A] leading-relaxed">
               {t("agencies_anchor_compliance_desc")}
@@ -578,8 +737,8 @@ export default function AgenciesPage() {
       <section className="py-14 px-4 sm:px-6 lg:px-8 border-t border-[#E5E3DF] bg-[#F8F7F5]">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-xl">
-            <h2 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl font-bold text-[#1A1A1A] tracking-tight">
-              {t("lp_cta_title")}
+            <h2 className="text-2xl sm:text-3xl font-semibold text-[#1A1A1A] tracking-tight leading-[1.15]">
+              {renderAccentHeading(t("lp_cta_title"))}
             </h2>
             <p className="text-sm text-[#4A4A4A] leading-relaxed">
               {t("lp_cta_desc")}

@@ -6675,7 +6675,7 @@ export default function AgencyPanelPage() {
                   </div>
                 )}
 
-                {/* Agency Name & Stanomer Hub Breadcrumb */}
+                {/* Agency Name & Stanomer Agency Panel Breadcrumb */}
                 <div className="flex flex-col flex-1 min-w-0 text-left notranslate" translate="no" suppressHydrationWarning>
                   <div className="flex items-center gap-1.5 leading-tight min-w-0">
                     <span
@@ -6691,7 +6691,7 @@ export default function AgencyPanelPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-1 text-[10px] font-semibold text-[#666666] leading-tight min-w-0">
-                    <span className="shrink-0">Stanomer Hub</span>
+                    <span className="shrink-0">Stanomer Agency Panel</span>
                     <span className="hidden sm:inline shrink-0">/</span>
                     <span
                       className="hidden sm:inline text-[#4A4A4A] truncate"
@@ -6709,7 +6709,7 @@ export default function AgencyPanelPage() {
                   href="/"
                   className="flex items-center gap-2.5 group notranslate"
                   translate="no"
-                  title="Stanomer Hub"
+                  title="Stanomer Agency Panel"
                   suppressHydrationWarning
                 >
                   <img
@@ -6726,7 +6726,7 @@ export default function AgencyPanelPage() {
                         translate="no"
                         suppressHydrationWarning
                       >
-                        Stanomer Hub
+                        Stanomer Agency Panel
                       </span>
                     </div>
                     <span className="text-[10px] font-semibold text-[#666666] leading-tight">

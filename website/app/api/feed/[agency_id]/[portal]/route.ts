@@ -599,7 +599,7 @@ ${imagesXml}
     .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<${rootTag} generator="Stanomer Agency Hub" generatedAt="${escapeXml(generatedAt)}">
+<${rootTag} generator="Stanomer Agency Panel" generatedAt="${escapeXml(generatedAt)}">
 ${itemsXml}
 </${rootTag}>`;
 }
