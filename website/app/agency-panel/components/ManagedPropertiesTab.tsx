@@ -1024,7 +1024,9 @@ export default function ManagedPropertiesTab({
         title: newPropTitle.trim(),
         address: newPropAddress.trim(),
         city: newPropCity.trim() || "Beograd",
-        default_monthly_rent: newPropRent ? parseFloat(newPropRent) : 0,
+        default_monthly_rent: newPropRent.trim() ? parseFloat(newPropRent) : null,
+        default_deposit_amount: null,
+        default_due_day: null,
         currency: newPropCurrency,
         room_count: newPropRooms.trim() || undefined,
         area_sqm: newPropArea ? parseFloat(newPropArea) : undefined,
@@ -1046,6 +1048,8 @@ export default function ManagedPropertiesTab({
           address: newPropObj.address,
           city: newPropObj.city,
           default_monthly_rent: newPropObj.default_monthly_rent,
+          default_deposit_amount: null,
+          default_due_day: null,
           currency: newPropObj.currency,
           room_count: newPropObj.room_count,
           area_sqm: newPropObj.area_sqm,
@@ -3238,14 +3242,21 @@ export default function ManagedPropertiesTab({
     setSpecHeatingType(p.heating_type || "cg");
     setSpecAmenities(Array.isArray(p.amenities) ? [...p.amenities] : []);
     setSpecDescription(p.description || "");
-    const rentStr = p.default_monthly_rent != null ? String(p.default_monthly_rent) : "600";
+    const rentStr =
+      p.default_monthly_rent != null && Number(p.default_monthly_rent) > 0
+        ? String(p.default_monthly_rent)
+        : "";
     setSpecDefaultRent(rentStr);
     setSpecDefaultDeposit(
-      p.default_deposit_amount != null ? String(p.default_deposit_amount) : rentStr
+      p.default_deposit_amount != null ? String(p.default_deposit_amount) : ""
     );
     setSpecCurrency(p.currency || "EUR");
     setSpecDefaultDepositCurrency(p.default_deposit_currency || p.currency || "EUR");
-    setSpecDefaultDueDay(p.default_due_day != null ? String(p.default_due_day) : "1");
+    setSpecDefaultDueDay(
+      p.default_due_day != null && Number(p.default_due_day) >= 1 && Number(p.default_due_day) <= 31
+        ? String(p.default_due_day)
+        : ""
+    );
     setSpecExpensesTemplate(
       Array.isArray(p.expenses_template) && p.expenses_template.length > 0
         ? p.expenses_template.map((e) => ({
@@ -3267,9 +3278,23 @@ export default function ManagedPropertiesTab({
     }
     setIsSavingPropertySpecs(true);
     try {
-      const rentNum = parseFloat(specDefaultRent.replace(",", ".")) || 0;
-      const depNum = parseFloat(specDefaultDeposit.replace(",", ".")) || rentNum;
-      const dueDayNum = parseInt(specDefaultDueDay) || 1;
+      const parsedRent = specDefaultRent.trim()
+        ? parseFloat(specDefaultRent.replace(",", "."))
+        : NaN;
+      const rentNum = !Number.isNaN(parsedRent) && parsedRent > 0 ? parsedRent : null;
+
+      const parsedDep = specDefaultDeposit.trim()
+        ? parseFloat(specDefaultDeposit.replace(",", "."))
+        : NaN;
+      const depNum = !Number.isNaN(parsedDep) && parsedDep >= 0 ? parsedDep : null;
+
+      const parsedDueDay = specDefaultDueDay.trim()
+        ? parseInt(specDefaultDueDay, 10)
+        : NaN;
+      const dueDayNum =
+        !Number.isNaN(parsedDueDay) && parsedDueDay >= 1 && parsedDueDay <= 31
+          ? parsedDueDay
+          : null;
       const areaNum = specAreaSqm.trim() ? parseFloat(specAreaSqm.replace(",", ".")) || null : null;
       const totalFloorsNum = specTotalFloors.trim() ? parseInt(specTotalFloors) || null : null;
 

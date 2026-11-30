@@ -636,7 +636,7 @@ export default function AgenciesPage() {
             <a href="/changelog" className="hover:text-[#1B5888] transition-colors">
               {t("footer_changelog")}
             </a>
-            <a href="/support" className="hover:text-[#1B5888] transition-colors">
+            <a href="/support?audience=agencies" className="hover:text-[#1B5888] transition-colors">
               {t("footer_support")}
             </a>
           </div>

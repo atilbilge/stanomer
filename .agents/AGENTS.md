@@ -28,4 +28,9 @@
 - **HEDEF PAZAR BİLİNCİ:**
   - Stanomer'in ana pazarı Sırbistan'dır (Sırpça Latin & Kiril, İngilizce birincil dillerdir). Kod içine doğrudan Türkçe statik metin bırakmak mimari bir hatadır.
 
+## 5. Official Brand Domain Rule (Resmi Alan Adı Kuralı)
+- Stanomer'in tek resmi web adresi **`stanomer.online`** (`https://stanomer.online`) olarak sabittir.
+- Kod, dokümantasyon, e-posta şablonları, tanıtım videoları, görseller, paylaşım metinleri ve tüm pazarlama materyallerinde **ASLA** `stanomer.com` veya başka bir uydurma domain KULLANILAMAZ. Her zaman **`stanomer.online`** yazılacaktır.
+
+
 

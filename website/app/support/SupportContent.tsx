@@ -29,6 +29,9 @@ import {
   BookOpen,
   Sparkles,
   ListChecks,
+  Layers,
+  PlayCircle,
+  CheckCircle2,
 } from "lucide-react";
 
 export function SupportContent() {
@@ -286,6 +289,127 @@ export function SupportContent() {
                 </div>
               </div>
             </section>
+
+            {/* Agency First-15-Minutes Quick-Start + Two Modules Overview */}
+            {audience === "agencies" && (
+              <section className="space-y-4">
+                <div className="st-card p-6 sm:p-7 bg-white space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-xs font-bold bg-[#E5EEF6] text-[#1B5888] border border-[#1B5888]/20 mb-2.5">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>{t("help_agency_start_badge")}</span>
+                      </div>
+                      <h2 className="font-[family-name:var(--font-outfit)] text-xl font-bold text-[#1A1A1A] mb-1">
+                        {t("help_agency_start_title")}
+                      </h2>
+                      <p className="text-sm text-[#4A4A4A] max-w-2xl leading-relaxed">
+                        {t("help_agency_start_subtitle")}
+                      </p>
+                    </div>
+                    <Link
+                      href="/agency-panel?launch_demo=1"
+                      className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#1B5888] hover:bg-[#12406A] text-white text-xs font-bold px-4 py-2.5 transition-colors shrink-0"
+                    >
+                      <PlayCircle className="w-4 h-4" />
+                      <span>{t("help_agency_start_demo_cta")}</span>
+                    </Link>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {[
+                      {
+                        step: "01",
+                        slug: "agency-onboarding-team",
+                        titleKey: "help_agency_start_s1_title",
+                        descKey: "help_agency_start_s1_desc",
+                      },
+                      {
+                        step: "02",
+                        slug: "agency-listings-xml-leads",
+                        titleKey: "help_agency_start_s2_title",
+                        descKey: "help_agency_start_s2_desc",
+                      },
+                      {
+                        step: "03",
+                        slug: "managed-properties-owners",
+                        titleKey: "help_agency_start_s3_title",
+                        descKey: "help_agency_start_s3_desc",
+                      },
+                      {
+                        step: "04",
+                        slug: "agency-dashboard-cockpit",
+                        titleKey: "help_agency_start_s4_title",
+                        descKey: "help_agency_start_s4_desc",
+                      },
+                    ].map((item) => (
+                      <Link
+                        key={item.slug}
+                        href={`/support/${item.slug}`}
+                        className="group rounded-[10px] border border-[#E5E3DF] bg-[#F8F7F5]/60 hover:bg-white hover:border-[#1B5888] p-4 transition-all flex flex-col justify-between gap-3"
+                      >
+                        <div>
+                          <span className="inline-flex items-center justify-center rounded-[6px] bg-[#E5EEF6] text-[#1B5888] font-mono text-xs font-bold px-2 py-0.5 mb-2.5">
+                            {item.step}
+                          </span>
+                          <h3 className="text-sm font-bold text-[#1A1A1A] group-hover:text-[#1B5888] transition-colors mb-1 leading-snug">
+                            {t(item.titleKey)}
+                          </h3>
+                          <p className="text-xs text-[#4A4A4A] leading-relaxed">
+                            {t(item.descKey)}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1B5888]">
+                          <span>{t("help_read_article")}</span>
+                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Two Modules at a Glance */}
+                <div className="st-card p-6 bg-white space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="font-[family-name:var(--font-outfit)] text-lg font-bold text-[#1A1A1A] inline-flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-[#1B5888]" />
+                      <span>{t("help_agency_mod_overview_title")}</span>
+                    </h2>
+                    <Link
+                      href="/support/agency-packages-modules"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#1B5888] hover:underline"
+                    >
+                      <span>{t("help_agency_mod_overview_link")}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="rounded-[10px] border border-[#E5E3DF] bg-[#F8F7F5]/70 p-4">
+                      <h3 className="text-sm font-bold text-[#1A1A1A] mb-1.5">
+                        {t("help_agency_mod1_title")}
+                      </h3>
+                      <p className="text-xs text-[#4A4A4A] leading-relaxed">
+                        {t("help_agency_mod1_items")}
+                      </p>
+                    </div>
+                    <div className="rounded-[10px] border border-[#E5E3DF] bg-[#F8F7F5]/70 p-4">
+                      <h3 className="text-sm font-bold text-[#1A1A1A] mb-1.5">
+                        {t("help_agency_mod2_title")}
+                      </h3>
+                      <p className="text-xs text-[#4A4A4A] leading-relaxed">
+                        {t("help_agency_mod2_items")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2 rounded-[10px] border border-[#1B5888]/20 bg-[#E5EEF6]/60 px-3.5 py-2.5 text-xs font-medium text-[#1B5888]">
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span className="leading-relaxed">{t("help_agency_mod_shared")}</span>
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* Categories Grid (Editorial Ledger Cards with Nested Guide Links) */}
             <section>
