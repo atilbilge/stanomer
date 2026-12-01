@@ -126,7 +126,7 @@ const T: Record<string, TranslationBundle> = {
     ex: "Example (single module): 20 listings = (10 × 1.00) + (10 × 0.60) = 16.00 EUR per month. 20 managed properties = (10 × 6.00) + (10 × 3.50) = 95.00 EUR per month.",
     exBundle: "Example (both modules): 15 listings (13.00 EUR) + 15 managed properties (77.50 EUR) = 90.50 EUR − 20% bundle discount = 72.40 EUR per month.",
     h2f: "Founding feedback partners",
-    fintro: "Agencies that sign up by December 31, 2026 receive:",
+    fintro: "Agencies that sign up by March 31, 2027 receive:",
     get: "What you get",
     ask: "What we ask in return",
     g1: "A free pilot month with no obligations",
@@ -194,7 +194,7 @@ const T: Record<string, TranslationBundle> = {
     ex: "Primer (jedan modul): 20 oglasa = (10 × 1,00) + (10 × 0,60) = 16,00 EUR mesečno. 20 upravljanih nekretnina = (10 × 6,00) + (10 × 3,50) = 95,00 EUR mesečno.",
     exBundle: "Primer (oba modula): 15 oglasa (13,00 EUR) + 15 upravljanih nekretnina (77,50 EUR) = 90,50 EUR − 20% popusta = 72,40 EUR mesečno.",
     h2f: "Osnivači partneri (povratne informacije)",
-    fintro: "Agencije koje se pridruže do 31. decembra 2026. dobijaju:",
+    fintro: "Agencije koje se pridruže do 31. marta 2027. dobijaju:",
     get: "Šta dobijate",
     ask: "Šta tražimo zauzvrat",
     g1: "Besplatan probni mesec bez obaveza",
@@ -262,7 +262,7 @@ const T: Record<string, TranslationBundle> = {
     ex: "Пример (један модул): 20 огласа = (10 × 1,00) + (10 × 0,60) = 16,00 EUR месечно. 20 управљаних некретнина = (10 × 6,00) + (10 × 3,50) = 95,00 EUR месечно.",
     exBundle: "Пример (оба модула): 15 огласа (13,00 EUR) + 15 управљаних некретнина (77,50 EUR) = 90,50 EUR − 20% попуста = 72,40 EUR месечно.",
     h2f: "Оснивачи партнери (повратне информације)",
-    fintro: "Агенције које се придруже до 31. децембра 2026. добијају:",
+    fintro: "Агенције које се придруже до 31. марта 2027. добијају:",
     get: "Шта добијате",
     ask: "Шта тражимо заузврат",
     g1: "Бесплатан пробни месец без обавеза",
@@ -330,7 +330,7 @@ const T: Record<string, TranslationBundle> = {
     ex: "Örnek (tek modül): 20 ilan = (10 × 1,00) + (10 × 0,60) = 16,00 EUR / ay. 20 yönetilen mülk = (10 × 6,00) + (10 × 3,50) = 95,00 EUR / ay.",
     exBundle: "Örnek (iki modül birlikte): 15 ilan (13,00 EUR) + 15 yönetilen mülk (77,50 EUR) = 90,50 EUR − %20 paket indirimi = 72,40 EUR / ay.",
     h2f: "Kurucu geri bildirim ortaklığı",
-    fintro: "31 Aralık 2026 tarihine kadar kaydolan acentelerin kazandıkları:",
+    fintro: "31 Mart 2027 tarihine kadar kaydolan acentelerin kazandıkları:",
     get: "Ne kazanıyorsunuz?",
     ask: "Karşılığında ne rica ediyoruz?",
     g1: "Hiçbir taahhüt içermeyen 1 aylık ücretsiz pilot kullanım",
@@ -398,7 +398,7 @@ const T: Record<string, TranslationBundle> = {
     ex: "Пример (один модуль): 20 объявлений = (10 × 1,00) + (10 × 0,60) = 16,00 EUR в месяц. 20 управляемых объектов = (10 × 6,00) + (10 × 3,50) = 95,00 EUR в месяц.",
     exBundle: "Пример (оба модуля): 15 объявлений (13,00 EUR) + 15 объектов (77,50 EUR) = 90,50 EUR − скидка 20% = 72,40 EUR в месяц.",
     h2f: "Партнёры-основатели (обратная связь)",
-    fintro: "Агентства, подключившиеся до 31 декабря 2026 года, получают:",
+    fintro: "Агентства, подключившиеся до 31 марта 2027 года, получают:",
     get: "Что вы получаете",
     ask: "Что мы просим взамен",
     g1: "Бесплатный пилотный месяц без обязательств",
@@ -508,7 +508,7 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
   }, [hasPortfolio, hasProperty, listingCount, propertyCount, isBundle, texts.listingsLabel, texts.propertiesLabel]);
 
   const isFoundingActive = useMemo(() => {
-    return new Date() < new Date("2027-01-01T00:00:00");
+    return new Date() < new Date("2027-04-01T00:00:00");
   }, []);
 
   const handleSimulate = (e: React.MouseEvent) => {
@@ -851,7 +851,7 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold tracking-wide">
                   <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>31.12.2026</span>
+                  <span>31.03.2027</span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-semibold text-slate-900">
                   {texts.h2f}
