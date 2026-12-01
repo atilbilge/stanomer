@@ -706,11 +706,11 @@ export async function handler(req: Request): Promise<Response> {
 
     switch (action) {
       case "domain-verify":
-        return handleDomainVerify(req);
+        return await handleDomainVerify(req);
       case "lookup-referral-agency":
-        return handleLookupReferral(req);
+        return await handleLookupReferral(req);
       case "register-referral-agency":
-        return handleRegisterReferral(req);
+        return await handleRegisterReferral(req);
       case "send-referral-qr": {
         const body = await req.json();
         if (!body?.email || !body?.slug) {
@@ -720,13 +720,13 @@ export async function handler(req: Request): Promise<Response> {
         return jsonResponse({ success: ok });
       }
       case "stats-request-otp":
-        return handleStatsRequestOtp(req);
+        return await handleStatsRequestOtp(req);
       case "stats-verify-otp":
-        return handleStatsVerifyOtp(req);
+        return await handleStatsVerifyOtp(req);
       case "stats-dashboard":
-        return handleStatsDashboard(req);
+        return await handleStatsDashboard(req);
       case "stats-logout":
-        return handleStatsLogout();
+        return await handleStatsLogout();
       default:
         return jsonResponse({ success: false, error: "Unknown platform action" }, 404);
     }
