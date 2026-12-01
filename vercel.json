@@ -11,6 +11,30 @@
       "destination": "/api/track?id=:id"
     },
     {
+      "source": "/api/send-landlord-invite",
+      "destination": "/api/mail?action=send-landlord-invite"
+    },
+    {
+      "source": "/api/send-tenant-invite",
+      "destination": "/api/mail?action=send-tenant-invite"
+    },
+    {
+      "source": "/api/send-password-reset",
+      "destination": "/api/mail?action=send-password-reset"
+    },
+    {
+      "source": "/api/send-demo-verification",
+      "destination": "/api/mail?action=send-demo-verification"
+    },
+    {
+      "source": "/api/send-agency-lead",
+      "destination": "/api/mail?action=send-agency-lead"
+    },
+    {
+      "source": "/api/portal-integration-request",
+      "destination": "/api/mail?action=portal-integration-request"
+    },
+    {
       "source": "/api/domain/verify",
       "destination": "/api/platform?action=domain-verify"
     },
