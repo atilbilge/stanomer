@@ -578,7 +578,7 @@ export default function AgencyPanelPage() {
         ? customPortalName.trim()
         : requestingPortal.name;
     try {
-      await fetch("/api/portal-integration-request", {
+      const res = await fetch("/api/portal-integration-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -591,10 +591,11 @@ export default function AgencyPanelPage() {
           notes: portalNotes || "",
         }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setPortalRequestSubmitted(true);
     } catch (err) {
       console.error("Portal integration request error:", err);
-      setPortalRequestSubmitted(true);
+      setStatusMessage({ type: "error", text: t("agency_panel_msg_save_error") });
     } finally {
       setSubmittingPortalRequest(false);
     }
@@ -684,7 +685,7 @@ export default function AgencyPanelPage() {
       console.error("Upgrade request error:", err);
       setStatusMessage({
         type: "error",
-        text: err?.message || t("agency_panel_msg_save_error"),
+        text: t("agency_panel_msg_save_error"),
       });
     } finally {
       setIsRequestingModuleUpgrade(false);

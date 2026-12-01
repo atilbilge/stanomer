@@ -80,7 +80,7 @@ export async function handler(req: Request): Promise<Response> {
           Prefer: "return=representation",
         },
         body: JSON.stringify({
-          agency_id: agencyId || null,
+          agency_id: agencyId || "demo",
           agency_name: cleanAgencyName,
           portal_name: cleanPortalName,
           contact_phone: cleanPhone || null,
@@ -96,11 +96,13 @@ export async function handler(req: Request): Promise<Response> {
           insertedId = rows[0].id;
         }
       } else {
-        const errTxt = await insertRes.text().catch(() => "");
-        console.warn("Could not insert to portal_integration_requests:", errTxt);
+        console.error("Could not insert to portal_integration_requests:", await insertRes.text().catch(() => ""));
       }
     } catch (dbErr) {
-      console.warn("DB error in portal-integration-request:", dbErr);
+      console.error("DB error in portal-integration-request:", dbErr);
+    }
+    if (!insertedId) {
+      return jsonResponse({ success: false, error: "Could not save request." }, 500);
     }
 
     // 2. Dispatch notification emails via Brevo SMTP API

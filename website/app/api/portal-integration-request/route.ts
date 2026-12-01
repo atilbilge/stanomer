@@ -53,7 +53,7 @@ export async function POST(request: Request) {
         .from("portal_integration_requests")
         .insert([
           {
-            agency_id: agencyId || null,
+            agency_id: agencyId || "demo",
             agency_name: cleanAgencyName,
             portal_name: cleanPortalName,
             contact_phone: cleanPhone || null,
@@ -67,12 +67,15 @@ export async function POST(request: Request) {
         .single();
 
       if (error) {
-        console.warn("Could not insert to portal_integration_requests:", error.message);
+        console.error("Could not insert to portal_integration_requests:", error.message);
       } else if (data) {
         insertedId = data.id;
       }
     } catch (dbErr) {
-      console.warn("DB error in portal-integration-request:", dbErr);
+      console.error("DB error in portal-integration-request:", dbErr);
+    }
+    if (!insertedId) {
+      return NextResponse.json({ success: false, error: "Could not save request." }, { status: 500 });
     }
 
     // 2. Send Email via Brevo API
