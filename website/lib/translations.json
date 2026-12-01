@@ -3459,7 +3459,15 @@
     "agencies_ref_title": "Kendi QR tavsiye kodunuzla Stanomer partneri olun",
     "agencies_ref_subtitle": "Müşterilerinize ve sektördeki diğer acentelere Stanomer tavsiye linkinizi paylaşın; tüm yönlendirmelerinizi ve avantajlarınızı tek panelden takip edin.",
     "cockpitExpiredContracts": "Süresi Dolan Kontratlar",
-    "loading": "Yükleniyor..."
+    "loading": "Yükleniyor...",
+    "nav_agency_mod_portfolio_sub": "4zida.rs, Halo Oglasi XML yayını, ajans vitrini ve CRM",
+    "nav_agency_mod_property_sub": "Aktif kontratlar, EUR/RSD kira, fatura ve bakım takibi",
+    "nav_agency_mod_tasks_sub": "İlan, mülk ve ekiplere bağlı Kanban görev panosu",
+    "nav_agency_mod_compliance_sub": "Sırbistan EOP defteri ve 10 yıllık ZSPNFT AML arşivi",
+    "nav_agency_pricing_sub": "Modül ve birim sayısına göre şeffaf fiyat hesaplayıcı",
+    "floating_contact_title": "Hızlı İletişim",
+    "floating_contact_status": "WhatsApp ve Viber üzerinden bize ulaşabilirsiniz.",
+    "floating_contact_aria": "İletişim seçeneklerini aç"
   },
   "EN": {
     "privacy_title": "Privacy Policy",
@@ -6921,7 +6929,15 @@
     "agencies_ref_title": "Become a Stanomer partner with your own QR recommendation code",
     "agencies_ref_subtitle": "Share your Stanomer recommendation link with clients and fellow agencies, and track every referral and partner benefit from one dashboard.",
     "cockpitExpiredContracts": "Expired Contracts",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "nav_agency_mod_portfolio_sub": "4zida.rs & Halo Oglasi XML sync, agency storefront & CRM",
+    "nav_agency_mod_property_sub": "Active leases, EUR/RSD rent, utility bills & repairs",
+    "nav_agency_mod_tasks_sub": "Kanban task board linked to listings, units & team",
+    "nav_agency_mod_compliance_sub": "Serbian EOP registry & 10-year ZSPNFT AML archive",
+    "nav_agency_pricing_sub": "Transparent calculator by active modules & unit count",
+    "floating_contact_title": "Quick Contact",
+    "floating_contact_status": "Reach our team directly on WhatsApp & Viber.",
+    "floating_contact_aria": "Open contact options"
   },
   "SR_LAT": {
     "privacy_title": "Politika privatnosti",
@@ -10383,7 +10399,15 @@
     "agencies_ref_title": "Postanite Stanomer partner sa sopstvenim QR kodom za preporuku",
     "agencies_ref_subtitle": "Podelite svoj Stanomer link za preporuku sa klijentima i partnerskim agencijama i pratite sve preporuke i pogodnosti na jednom mestu.",
     "cockpitExpiredContracts": "Istekli ugovori",
-    "loading": "Učitavanje..."
+    "loading": "Učitavanje...",
+    "nav_agency_mod_portfolio_sub": "4zida.rs i Halo Oglasi XML sinhronizacija, izlog i CRM",
+    "nav_agency_mod_property_sub": "Aktivni ugovori, EUR/RSD kirije, računi i popravke",
+    "nav_agency_mod_tasks_sub": "Kanban tabla zadataka povezana sa oglasima i timom",
+    "nav_agency_mod_compliance_sub": "Srpski EOP registar i 10-godišnja ZSPNFT AML arhiva",
+    "nav_agency_pricing_sub": "Transparentan kalkulator po modulima i broju jedinica",
+    "floating_contact_title": "Brzi kontakt",
+    "floating_contact_status": "Dostupni smo na WhatsApp-u i Viber-u.",
+    "floating_contact_aria": "Otvori opcije kontakta"
   },
   "SR_CYR": {
     "privacy_title": "Политика приватности",
@@ -13845,7 +13869,15 @@
     "agencies_ref_title": "Постаните Станомер партнер са сопственим QR кодом за препоруку",
     "agencies_ref_subtitle": "Поделите свој Станомер линк за препоруку са клијентима и партнерским агенцијама и пратите све препоруке и погодности на једном месту.",
     "cockpitExpiredContracts": "Истекли уговори",
-    "loading": "Учитавање..."
+    "loading": "Учитавање...",
+    "nav_agency_mod_portfolio_sub": "4zida.rs и Halo Oglasi XML синхронизација, излог и CRM",
+    "nav_agency_mod_property_sub": "Активни уговори, EUR/RSD кирије, рачуни и поправке",
+    "nav_agency_mod_tasks_sub": "Канбан табла задатака повезана са огласима и тимом",
+    "nav_agency_mod_compliance_sub": "Српски ЕОП регистар и 10-годишња ЗСПНФТ АМЛ архива",
+    "nav_agency_pricing_sub": "Транспарентан калкулатор по модулима и броју јединица",
+    "floating_contact_title": "Брзи контакт",
+    "floating_contact_status": "Доступни смо на WhatsApp-у и Viber-у.",
+    "floating_contact_aria": "Отвори опције контакта"
   },
   "RU": {
     "privacy_title": "Политика приватности",
@@ -17307,6 +17339,14 @@
     "agencies_ref_title": "Станьте партнером Stanomer со своим QR-кодом рекомендации",
     "agencies_ref_subtitle": "Делитесь своей ссылкой рекомендации Stanomer с клиентами и партнерскими агентствами и отслеживайте все переходы и бонусы в одной панели.",
     "cockpitExpiredContracts": "Истекшие договоры",
-    "loading": "Загрузка..."
+    "loading": "Загрузка...",
+    "nav_agency_mod_portfolio_sub": "XML-фиды 4zida.rs и Halo Oglasi, витрина агентства и CRM",
+    "nav_agency_mod_property_sub": "Активные договоры, аренда EUR/RSD, счета и ремонты",
+    "nav_agency_mod_tasks_sub": "Канбан-доска задач, связанная с объектами и командой",
+    "nav_agency_mod_compliance_sub": "Реестр EOP Сербии и 10-летний архив ZSPNFT AML",
+    "nav_agency_pricing_sub": "Прозрачный калькулятор по модулям и числу объектов",
+    "floating_contact_title": "Быстрая связь",
+    "floating_contact_status": "Мы на связи в WhatsApp и Viber.",
+    "floating_contact_aria": "Открыть способы связи"
   }
 }

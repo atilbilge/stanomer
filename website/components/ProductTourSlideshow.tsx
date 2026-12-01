@@ -158,8 +158,14 @@ export function ProductTourSlideshow({ tone = "light" }: ProductTourSlideshowPro
       </div>
 
       {/* Compact 16:9 Visual Stage */}
-      <div className={isDark ? "p-2.5 bg-[#0E3152]/60" : "p-2.5 bg-[#F8F7F5]"}>
-        <div className="relative aspect-[16/9] w-full rounded-[8px] overflow-hidden border border-black/10 bg-[#12406A]">
+      <div className={isDark ? "p-2.5 bg-white/10" : "p-2.5 bg-[#F8F7F5]"}>
+        <div
+          className={`relative aspect-[16/9] w-full rounded-[8px] overflow-hidden border ${
+            isDark
+              ? "border-white/25 bg-[#F8F7F5]"
+              : "border-[#E5E3DF] bg-[#F8F7F5]"
+          }`}
+        >
           {TOUR_SLIDES.map((slide, idx) => {
             const isActive = idx === activeIndex;
             return (

@@ -92,7 +92,7 @@ const beliKartonGuideRoutes: Record<Language, string> = {
 
 const IOS_APP_URL = "https://apps.apple.com/us/app/stanomer/id6762311157";
 const ANDROID_APP_URL = "https://play.google.com/store/apps/details?id=com.aboptima.stanomer";
-const WEB_APP_URL = "/app";
+const WEB_APP_URL = "/agency-panel";
 
 const languages: { code: Language; codeLabel: string; nativeLabel: string; flag: string }[] = [
   { code: "EN", codeLabel: "EN", nativeLabel: "English", flag: "🇬🇧" },
@@ -240,11 +240,11 @@ export function Navbar() {
     ]
   };
   const agencyAnchorLinks = [
-    { href: "/agencies#section-portfolio", icon: Globe, color: "text-[#1B5888]", label: t("nav_agency_mod_portfolio"), badge: t("nav_agency_optional_badge") },
-    { href: "/agencies#section-property-lease", icon: Home, color: "text-[#2A6E43]", label: t("nav_agency_mod_property"), badge: t("nav_agency_optional_badge") },
-    { href: "/agencies#section-tasks", icon: CheckSquare, color: "text-indigo-600", label: t("nav_agency_mod_tasks") },
-    { href: "/agencies#section-compliance", icon: ShieldCheck, color: "text-[#1B5888]", label: t("nav_agency_mod_compliance") },
-    { href: "/agencies#section-pricing", icon: Calculator, color: "text-amber-600", label: t("nav_agency_pricing") }
+    { href: "/agencies#section-portfolio", icon: Globe, color: "text-[#1B5888]", label: t("nav_agency_mod_portfolio"), desc: t("nav_agency_mod_portfolio_sub"), badge: t("nav_agency_optional_badge") },
+    { href: "/agencies#section-property-lease", icon: Home, color: "text-[#2A6E43]", label: t("nav_agency_mod_property"), desc: t("nav_agency_mod_property_sub"), badge: t("nav_agency_optional_badge") },
+    { href: "/agencies#section-tasks", icon: CheckSquare, color: "text-indigo-600", label: t("nav_agency_mod_tasks"), desc: t("nav_agency_mod_tasks_sub") },
+    { href: "/agencies#section-compliance", icon: ShieldCheck, color: "text-[#1B5888]", label: t("nav_agency_mod_compliance"), desc: t("nav_agency_mod_compliance_sub") },
+    { href: "/agencies#section-pricing", icon: Calculator, color: "text-amber-600", label: t("nav_agency_pricing"), desc: t("nav_agency_pricing_sub") }
   ];
   const guideLinks = [
     { href: belgradeGuideRoutes[lang] || belgradeGuideRoutes.EN, icon: MapPin, color: "text-rose-500", label: guideLabels.belgrade },
@@ -279,7 +279,15 @@ export function Navbar() {
             <Link
               key={m.href}
               href={m.href}
-              onClick={() => setOpenDropdown(null)}
+              onClick={() => {
+                setOpenDropdown(null);
+                if (pathname === m.href && typeof window !== "undefined") {
+                  if (window.location.hash) {
+                    window.history.replaceState(null, "", m.href);
+                  }
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
               aria-current={pathname === m.href ? "page" : undefined}
               className={`${itemCls} flex items-start gap-3`}
             >
@@ -304,16 +312,21 @@ export function Navbar() {
                       if (el) el.scrollIntoView({ behavior: "smooth" });
                     }
                   }}
-                  className={`${itemCls} text-sm text-slate-700 hover:text-slate-900 py-1.5 flex items-center gap-2.5`}
+                  className={`${itemCls} flex items-start gap-3`}
                 >
-                  <item.icon className={`w-4 h-4 flex-shrink-0 ${item.color}`} aria-hidden="true" />
-                  <span className="min-w-0 leading-snug">
-                    <span className="font-medium">{item.label}</span>
-                    {item.badge && (
-                      <span className="ml-1.5 inline-block text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-                        {item.badge}
-                      </span>
-                    )}
+                  <item.icon className={`w-4 h-4 mt-0.5 flex-shrink-0 ${item.color}`} aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-slate-900 leading-snug">
+                      {item.label}
+                      {item.badge && (
+                        <span className="ml-1.5 inline-block text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded align-middle">
+                          {item.badge}
+                        </span>
+                      )}
+                    </span>
+                    <span className="block text-xs text-slate-500 mt-0.5 leading-snug">
+                      {item.desc}
+                    </span>
                   </span>
                 </Link>
               ))}
@@ -353,7 +366,7 @@ export function Navbar() {
             <Link
               href="/real-estate-agencies"
               aria-current={isDirectoryActive ? "page" : undefined}
-              className={`${topCls(!!isDirectoryActive)} group text-blue-700 hover:text-blue-800 hover:bg-blue-50 active:bg-blue-100 transition-colors`}
+              className={`${topCls(!!isDirectoryActive)} group text-[#1B5888] hover:text-[#12406A] hover:bg-[#E5EEF6]/70 active:bg-[#E5EEF6] transition-colors`}
             >
               <span className="underline-offset-4 group-hover:underline">{t("nav_ind_agencies_title")}</span>
               <ArrowUpRight className="w-3.5 h-3.5 opacity-60 transition group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
@@ -412,31 +425,59 @@ export function Navbar() {
               aria-expanded={openDropdown === "app"}
               aria-controls="nav-app-menu"
               onClick={() => setOpenDropdown(openDropdown === "app" ? null : "app")}
-              className={`inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-md cursor-pointer ${focus}`}
+              className={`inline-flex items-center gap-1.5 bg-[#1B5888] hover:bg-[#12406A] text-white text-sm font-semibold px-4 py-2 rounded-[10px] transition-colors cursor-pointer ${focus}`}
             >
               {t("nav_btn_get_app")}
               <ChevronDown className="w-4 h-4" />
             </button>
             {openDropdown === "app" && (
-              <div id="nav-app-menu" className={`${panel} right-0 w-64`}>
-                <Link href={WEB_APP_URL} className={`${itemCls} flex items-start gap-3`}>
-                  <Globe className="w-4 h-4 mt-0.5 text-sky-600 flex-shrink-0" aria-hidden="true" />
-                  <span>
+              <div id="nav-app-menu" className={`${panel} right-0 w-72`}>
+                <Link
+                  href={WEB_APP_URL}
+                  onClick={() => setOpenDropdown(null)}
+                  className={`${itemCls} flex items-start gap-3`}
+                >
+                  <Globe className="w-4 h-4 mt-0.5 text-[#1B5888] flex-shrink-0" aria-hidden="true" />
+                  <span className="flex-1 min-w-0">
                     <span className="block text-sm font-medium text-slate-900">{t("nav_web_app_title")}</span>
                     <span className="block text-xs text-slate-500 mt-0.5">{t("nav_web_app_sub")}</span>
                   </span>
                 </Link>
-                <a href={IOS_APP_URL} target="_blank" rel="noopener noreferrer" className={itemCls}>
-                  <span className="flex items-center justify-between text-sm font-medium text-slate-900">
-                    App Store <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                <a
+                  href={IOS_APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpenDropdown(null)}
+                  className={`${itemCls} flex items-start gap-3`}
+                >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 mt-0.5 text-[#1A1A1A] flex-shrink-0" fill="currentColor" aria-hidden="true">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-1.01 2.96 1.07.08 2.16-.52 2.83-1.33z" />
+                  </svg>
+                  <span className="flex-1 min-w-0">
+                    <span className="flex items-center justify-between text-sm font-medium text-slate-900">
+                      <span>App Store</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                    </span>
+                    <span className="block text-xs text-slate-500 mt-0.5">{t("nav_app_store_sub")}</span>
                   </span>
-                  <span className="block text-xs text-slate-500 mt-0.5">{t("nav_app_store_sub")}</span>
                 </a>
-                <a href={ANDROID_APP_URL} target="_blank" rel="noopener noreferrer" className={itemCls}>
-                  <span className="flex items-center justify-between text-sm font-medium text-slate-900">
-                    Google Play <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                <a
+                  href={ANDROID_APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpenDropdown(null)}
+                  className={`${itemCls} flex items-start gap-3`}
+                >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 mt-0.5 text-[#1B5888] flex-shrink-0" fill="currentColor" aria-hidden="true">
+                    <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z" />
+                  </svg>
+                  <span className="flex-1 min-w-0">
+                    <span className="flex items-center justify-between text-sm font-medium text-slate-900">
+                      <span>Google Play</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                    </span>
+                    <span className="block text-xs text-slate-500 mt-0.5">{t("nav_google_play_sub")}</span>
                   </span>
-                  <span className="block text-xs text-slate-500 mt-0.5">{t("nav_google_play_sub")}</span>
                 </a>
               </div>
             )}
@@ -463,8 +504,22 @@ export function Navbar() {
                 {key === "individuals" ? t("nav_for_individuals") : t("nav_for_agencies")}
               </h2>
               {menus[key].map((m) => (
-                <Link key={m.href} href={m.href} onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-slate-900">
-                  {m.title}
+                <Link
+                  key={m.href}
+                  href={m.href}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    if (pathname === m.href && typeof window !== "undefined") {
+                      if (window.location.hash) {
+                        window.history.replaceState(null, "", m.href);
+                      }
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  }}
+                  className="block py-2"
+                >
+                  <span className="block text-sm font-medium text-slate-900">{m.title}</span>
+                  {m.desc && <span className="block text-xs text-slate-500 mt-0.5">{m.desc}</span>}
                 </Link>
               ))}
               {key === "agencies" &&
@@ -473,14 +528,17 @@ export function Navbar() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-2 py-1.5 pl-3 text-sm text-slate-600"
+                    className="block py-2 pl-3"
                   >
-                    <span>{item.label}</span>
-                    {item.badge && (
-                      <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-                        {item.badge}
-                      </span>
-                    )}
+                    <span className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                      <span>{item.label}</span>
+                      {item.badge && (
+                        <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                          {item.badge}
+                        </span>
+                      )}
+                    </span>
+                    <span className="block text-xs text-slate-500 mt-0.5">{item.desc}</span>
                   </Link>
                 ))}
               {key === "individuals" &&

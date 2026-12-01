@@ -513,15 +513,13 @@ export function HomeContent() {
               <span>{t("lp_hero_cta_demo")}</span>
               <ArrowRight className="w-4 h-4 text-[#1B5888]" />
             </Link>
-            <a
-              href="https://wa.me/381616036556"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-[10px] bg-white hover:bg-[#E5EEF6]/50 border border-[#E5E3DF] text-[#1A1A1A] font-bold text-sm transition-colors"
+            <Link
+              href="/support?audience=agencies#contact"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-[10px] bg-white hover:bg-[#E5EEF6]/60 border border-[#E5E3DF] hover:border-[#1B5888]/40 text-[#1A1A1A] font-bold text-sm transition-colors"
             >
-              <MessageCircle className="w-4 h-4 text-[#2A6E43]" />
-              <span>{t("lp_cta_whatsapp")}</span>
-            </a>
+              <MessageCircle className="w-4 h-4 text-[#1B5888]" />
+              <span>{t("agency_panel_footer_support_contact")}</span>
+            </Link>
           </div>
         </div>
       </section>
