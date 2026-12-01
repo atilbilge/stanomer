@@ -8,14 +8,25 @@ interface AgencyPricingSectionProps {
   onOpenSimulation?: () => void;
 }
 
-const BRACKETS = [
-  { max: 10, price: 6.0 },
-  { max: 20, price: 3.5 },
-  { max: 45, price: 2.5 },
-  { max: 1e9, price: 1.5 },
-];
+const BRACKET_SIZES = [10, 20, 45, 1e9];
+const LISTING_PRICES = [1.0, 0.6, 0.4, 0.25];
+const PROPERTY_PRICES = [6.0, 3.5, 2.5, 1.5];
+
+function calcTier(units: number, prices: number[]) {
+  let remainder = units;
+  let sum = 0;
+  const counts = BRACKET_SIZES.map((size, i) => {
+    const c = Math.min(remainder, size);
+    sum += c * prices[i];
+    remainder -= c;
+    return c;
+  });
+  return { sum, counts };
+}
 
 const BUNDLE_DISCOUNT_RATE = 0.2;
+const LISTING_BAR_COLORS = ["bg-[#7fa8dc]", "bg-[#4d83cb]", "bg-[#1B5888]", "bg-[#12406A]"];
+const PROPERTY_BAR_COLORS = ["bg-[#86c59c]", "bg-[#4e9d6b]", "bg-[#2A6E43]", "bg-[#1b4d2e]"];
 
 interface TranslationBundle {
   badge: string;
@@ -33,8 +44,6 @@ interface TranslationBundle {
   propertiesLabel: string;
   listingsUnit: string;
   propertiesUnit: string;
-  totalUnitsLabel: string;
-  totalUnitsUnit: string;
   beforeBundle: string;
   bundleSavings: string;
   std: string;
@@ -43,6 +52,7 @@ interface TranslationBundle {
   h2std: string;
   th1: string;
   th2: string;
+  th3: string;
   ex: string;
   exBundle: string;
   h2f: string;
@@ -91,31 +101,30 @@ const T: Record<string, TranslationBundle> = {
   en: {
     badge: "Transparent Agency Pricing",
     h1: "Pay only for the modules |and units you use",
-    lead: "Pick Portfolio & Distribution, Property & Lease Management, or both. Pricing is calculated in progressive brackets — and combining both modules pools your units with an extra 20% bundle discount.",
+    lead: "Pick Portfolio & Distribution, Property & Lease Management, or both. Each module is priced in its own progressive brackets, and combining both modules adds an extra 20% bundle discount.",
     selectModules: "Choose your modules",
     modPortfolio: "Portfolio & Distribution",
     modPortfolioSub: "Billed by active listings",
     modProperty: "Property & Lease Management",
     modPropertySub: "Billed by managed properties",
     bundleBadge: "-20% Bundle",
-    bundleActiveNote: "Both modules active: listings + managed properties are combined into one bracket total with an extra 20% bundle discount applied.",
-    bundleUpsellNote: "Select both modules together to pool your units and unlock 20% off your total.",
+    bundleActiveNote: "Both modules active: listings and managed properties are calculated on their own brackets, then an extra 20% bundle discount is applied to the total.",
+    bundleUpsellNote: "Select both modules together to unlock 20% off your total.",
     listingsLabel: "Active listings",
     propertiesLabel: "Managed properties",
     listingsUnit: "listings",
     propertiesUnit: "properties",
-    totalUnitsLabel: "Combined billable volume",
-    totalUnitsUnit: "total units",
     beforeBundle: "Before 20% bundle discount",
     bundleSavings: "20% bundle savings",
     std: "Standard price",
     fnd: "Founding partner, months 2 to 12",
     pm: "EUR per month",
     h2std: "Standard progressive brackets",
-    th1: "Units (Listings / Managed Properties)",
-    th2: "Price per unit per month (EUR)",
-    ex: "Example (single module): 20 units = (10 × 6.00) + (10 × 3.50) = 95.00 EUR per month.",
-    exBundle: "Example (both modules): 15 listings + 15 managed properties = 30 combined units (130.00 EUR) − 20% bundle discount = 104.00 EUR per month.",
+    th1: "Units",
+    th2: "Per listing / month (EUR)",
+    th3: "Per managed property / month (EUR)",
+    ex: "Example (single module): 20 listings = (10 × 1.00) + (10 × 0.60) = 16.00 EUR per month. 20 managed properties = (10 × 6.00) + (10 × 3.50) = 95.00 EUR per month.",
+    exBundle: "Example (both modules): 15 listings (13.00 EUR) + 15 managed properties (77.50 EUR) = 90.50 EUR − 20% bundle discount = 72.40 EUR per month.",
     h2f: "Founding feedback partners",
     fintro: "Agencies that sign up by December 31, 2026 receive:",
     get: "What you get",
@@ -160,31 +169,30 @@ const T: Record<string, TranslationBundle> = {
   sr_lat: {
     badge: "Transparentan cenovnik za agencije",
     h1: "Plaćate samo module |i jedinice koje koristite",
-    lead: "Izaberite Portfelj i distribuciju, Upravljanje nekretninama i zakupom ili oba modula. Cena se računa po stepenima — a uz oba modula zajedno dobijate zbirni obračun i dodatnih 20% paketnog popusta.",
+    lead: "Izaberite Portfelj i distribuciju, Upravljanje nekretninama i zakupom ili oba modula. Svaki modul ima sopstvene cenovne stepene, a uz oba modula zajedno dobijate dodatnih 20% paketnog popusta.",
     selectModules: "Izaberite module",
     modPortfolio: "Portfelj i distribucija",
     modPortfolioSub: "Obračun po broju aktivnih oglasa",
     modProperty: "Upravljanje nekretninama i zakupom",
     modPropertySub: "Obračun po broju upravljanih nekretnina",
     bundleBadge: "-20% Paket",
-    bundleActiveNote: "Oba modula aktivna: oglasi + upravljane nekretnine se sabiraju u jedinstven stepenasti obračun uz dodatnih 20% popusta.",
-    bundleUpsellNote: "Izaberite oba modula zajedno za zbirni obračun i 20% paketnog popusta na ukupan iznos.",
+    bundleActiveNote: "Oba modula aktivna: oglasi i upravljane nekretnine se obračunavaju po sopstvenim stepenima, a na ukupan iznos se primenjuje dodatnih 20% popusta.",
+    bundleUpsellNote: "Izaberite oba modula zajedno i ostvarite 20% paketnog popusta na ukupan iznos.",
     listingsLabel: "Aktivni oglasi",
     propertiesLabel: "Upravljane nekretnine",
     listingsUnit: "oglasa",
     propertiesUnit: "nekretnina",
-    totalUnitsLabel: "Ukupan obim za obračun",
-    totalUnitsUnit: "jedinica ukupno",
     beforeBundle: "Pre 20% paketnog popusta",
     bundleSavings: "Ušteda paketom (20%)",
     std: "Standardna cena",
     fnd: "Osnivač partner, 2. do 12. meseca",
     pm: "EUR mesečno",
     h2std: "Standardna stepenasta tarifa",
-    th1: "Jedinice (Oglasi / Upravljane nekretnine)",
-    th2: "Cena po jedinici mesečno (EUR)",
-    ex: "Primer (jedan modul): 20 jedinica = (10 × 6,00) + (10 × 3,50) = 95,00 EUR mesečno.",
-    exBundle: "Primer (oba modula): 15 oglasa + 15 upravljanih nekretnina = 30 jedinica (130,00 EUR) − 20% popusta = 104,00 EUR mesečno.",
+    th1: "Jedinice",
+    th2: "Po oglasu mesečno (EUR)",
+    th3: "Po upravljanoj nekretnini mesečno (EUR)",
+    ex: "Primer (jedan modul): 20 oglasa = (10 × 1,00) + (10 × 0,60) = 16,00 EUR mesečno. 20 upravljanih nekretnina = (10 × 6,00) + (10 × 3,50) = 95,00 EUR mesečno.",
+    exBundle: "Primer (oba modula): 15 oglasa (13,00 EUR) + 15 upravljanih nekretnina (77,50 EUR) = 90,50 EUR − 20% popusta = 72,40 EUR mesečno.",
     h2f: "Osnivači partneri (povratne informacije)",
     fintro: "Agencije koje se pridruže do 31. decembra 2026. dobijaju:",
     get: "Šta dobijate",
@@ -229,31 +237,30 @@ const T: Record<string, TranslationBundle> = {
   sr_cyr: {
     badge: "Транспарентан ценовник за агенције",
     h1: "Плаћате само модуле |и јединице које користите",
-    lead: "Изаберите Портфељ и дистрибуцију, Управљање некретнинама и закупом или оба модула. Цена се рачуна по степенима — а уз оба модула заједно добијате збирни обрачун и додатних 20% пакетног попуста.",
+    lead: "Изаберите Портфељ и дистрибуцију, Управљање некретнинама и закупом или оба модула. Сваки модул има сопствене ценовне степене, а уз оба модула заједно добијате додатних 20% пакетног попуста.",
     selectModules: "Изаберите модуле",
     modPortfolio: "Портфељ и дистрибуција",
     modPortfolioSub: "Обрачун по броју активних огласа",
     modProperty: "Управљање некретнинама и закупом",
     modPropertySub: "Обрачун по броју управљаних некретнина",
     bundleBadge: "-20% Пакет",
-    bundleActiveNote: "Оба модула активна: огласи + управљане некретнине се сабирају у јединствен степенасти обрачун уз додатних 20% попуста.",
-    bundleUpsellNote: "Изаберите оба модула заједно за збирни обрачун и 20% пакетног попуста на укупан износ.",
+    bundleActiveNote: "Оба модула активна: огласи и управљане некретнине се обрачунавају по сопственим степенима, а на укупан износ се примењује додатних 20% попуста.",
+    bundleUpsellNote: "Изаберите оба модула заједно и остварите 20% пакетног попуста на укупан износ.",
     listingsLabel: "Активни огласи",
     propertiesLabel: "Управљане некретнине",
     listingsUnit: "огласа",
     propertiesUnit: "некретнина",
-    totalUnitsLabel: "Укупан обим за обрачун",
-    totalUnitsUnit: "јединица укупно",
     beforeBundle: "Пре 20% пакетног попуста",
     bundleSavings: "Уштеда пакетом (20%)",
     std: "Стандардна цена",
     fnd: "Оснивач партнер, 2. до 12. месеца",
     pm: "EUR месечно",
     h2std: "Стандардна степенаста тарифа",
-    th1: "Јединице (Огласи / Управљане некретнине)",
-    th2: "Цена по јединици месечно (EUR)",
-    ex: "Пример (један модул): 20 јединица = (10 × 6,00) + (10 × 3,50) = 95,00 EUR месечно.",
-    exBundle: "Пример (оба модула): 15 огласа + 15 управљаних некретнина = 30 јединица (130,00 EUR) − 20% попуста = 104,00 EUR месечно.",
+    th1: "Јединице",
+    th2: "По огласу месечно (EUR)",
+    th3: "По управљаној некретнини месечно (EUR)",
+    ex: "Пример (један модул): 20 огласа = (10 × 1,00) + (10 × 0,60) = 16,00 EUR месечно. 20 управљаних некретнина = (10 × 6,00) + (10 × 3,50) = 95,00 EUR месечно.",
+    exBundle: "Пример (оба модула): 15 огласа (13,00 EUR) + 15 управљаних некретнина (77,50 EUR) = 90,50 EUR − 20% попуста = 72,40 EUR месечно.",
     h2f: "Оснивачи партнери (повратне информације)",
     fintro: "Агенције које се придруже до 31. децембра 2026. добијају:",
     get: "Шта добијате",
@@ -298,31 +305,30 @@ const T: Record<string, TranslationBundle> = {
   tr: {
     badge: "Şeffaf Acente Fiyatlandırması",
     h1: "Yalnızca kullandığınız |modül ve hacim için ödeyin",
-    lead: "Portföy & Dağıtım, Mülk & Kira Yönetimi veya her ikisini birden seçin. Fiyat kademeli dilimlerle hesaplanır — iki modülü birlikte aldığınızda hacimleriniz birleşir ve toplam tutara ekstra %20 paket indirimi uygulanır.",
+    lead: "Portföy & Dağıtım, Mülk & Kira Yönetimi veya her ikisini birden seçin. Her modül kendi kademeli dilimleriyle fiyatlanır; iki modülü birlikte aldığınızda toplam tutara ekstra %20 paket indirimi uygulanır.",
     selectModules: "Modüllerinizi seçin",
     modPortfolio: "Portföy & Dağıtım",
     modPortfolioSub: "Aktif ilan sayısına göre hesaplanır",
     modProperty: "Mülk & Kira Yönetimi",
     modPropertySub: "Yönetilen mülk sayısına göre hesaplanır",
     bundleBadge: "%20 Paket İndirimi",
-    bundleActiveNote: "İki modül birlikte seçili: ilan + yönetilen mülk sayısı toplanarak tek dilimden hesaplanır ve çıkan ana sonuca %20 paket indirimi uygulanır.",
-    bundleUpsellNote: "İki modülü birlikte seçerek hacminizi birleştirin ve toplam tutarda %20 paket indirimi kazanın.",
+    bundleActiveNote: "İki modül birlikte seçili: ilanlar ve yönetilen mülkler kendi dilimlerinden hesaplanır, toplam tutara %20 paket indirimi uygulanır.",
+    bundleUpsellNote: "İki modülü birlikte seçerek toplam tutarda %20 paket indirimi kazanın.",
     listingsLabel: "Aktif ilan sayısı",
     propertiesLabel: "Yönetilen mülk sayısı",
     listingsUnit: "ilan",
     propertiesUnit: "mülk",
-    totalUnitsLabel: "Toplam hesaplama hacmi",
-    totalUnitsUnit: "toplam birim",
     beforeBundle: "%20 paket indirimi öncesi",
     bundleSavings: "%20 paket kazancı",
     std: "Standart fiyat",
     fnd: "Kurucu ortak, 2 - 12. aylar",
     pm: "EUR / ay",
     h2std: "Standart kademeli fiyat tarifesi",
-    th1: "Birim Dilimi (İlan / Yönetilen Mülk)",
-    th2: "Birim başına aylık ücret (EUR)",
-    ex: "Örnek (tek modül): 20 birim = (10 × 6,00) + (10 × 3,50) = 95,00 EUR / ay.",
-    exBundle: "Örnek (iki modül birlikte): 15 ilan + 15 yönetilen mülk = 30 toplam birim (130,00 EUR) − %20 paket indirimi = 104,00 EUR / ay.",
+    th1: "Birim Dilimi",
+    th2: "İlan başına aylık (EUR)",
+    th3: "Yönetilen mülk başına aylık (EUR)",
+    ex: "Örnek (tek modül): 20 ilan = (10 × 1,00) + (10 × 0,60) = 16,00 EUR / ay. 20 yönetilen mülk = (10 × 6,00) + (10 × 3,50) = 95,00 EUR / ay.",
+    exBundle: "Örnek (iki modül birlikte): 15 ilan (13,00 EUR) + 15 yönetilen mülk (77,50 EUR) = 90,50 EUR − %20 paket indirimi = 72,40 EUR / ay.",
     h2f: "Kurucu geri bildirim ortaklığı",
     fintro: "31 Aralık 2026 tarihine kadar kaydolan acentelerin kazandıkları:",
     get: "Ne kazanıyorsunuz?",
@@ -367,31 +373,30 @@ const T: Record<string, TranslationBundle> = {
   ru: {
     badge: "Прозрачные тарифы для агентств",
     h1: "Платите только за |нужные модули и объём",
-    lead: "Выберите «Портфель и дистрибуция», «Управление объектами и арендой» или оба модуля сразу. При выборе обоих модулей объём суммируется, а к итоговой сумме применяется дополнительная скидка 20%.",
+    lead: "Выберите «Портфель и дистрибуция», «Управление объектами и арендой» или оба модуля сразу. У каждого модуля своя ступенчатая шкала, а при выборе обоих модулей к итоговой сумме применяется дополнительная скидка 20%.",
     selectModules: "Выберите модули",
     modPortfolio: "Портфель и дистрибуция",
     modPortfolioSub: "Расчёт по числу активных объявлений",
     modProperty: "Управление объектами и арендой",
     modPropertySub: "Расчёт по числу управляемых объектов",
     bundleBadge: "-20% Комплект",
-    bundleActiveNote: "Выбраны оба модуля: объявления + управляемые объекты суммируются в единую шкалу со скидкой 20% на итог.",
-    bundleUpsellNote: "Выберите оба модуля вместе, чтобы объединить объём и получить скидку 20% на итоговую сумму.",
+    bundleActiveNote: "Выбраны оба модуля: объявления и управляемые объекты считаются по своим шкалам, а к итогу применяется скидка 20%.",
+    bundleUpsellNote: "Выберите оба модуля вместе, чтобы получить скидку 20% на итоговую сумму.",
     listingsLabel: "Активные объявления",
     propertiesLabel: "Управляемые объекты",
     listingsUnit: "объявлений",
     propertiesUnit: "объектов",
-    totalUnitsLabel: "Общий расчётный объём",
-    totalUnitsUnit: "единиц всего",
     beforeBundle: "До скидки 20% за комплект",
     bundleSavings: "Экономия за комплект (20%)",
     std: "Стандартная цена",
     fnd: "Партнёр-основатель, месяцы 2–12",
     pm: "EUR в месяц",
     h2std: "Стандартный ступенчатый тариф",
-    th1: "Единицы (Объявления / Объекты)",
-    th2: "Цена за единицу в месяц (EUR)",
-    ex: "Пример (один модуль): 20 единиц = (10 × 6,00) + (10 × 3,50) = 95,00 EUR в месяц.",
-    exBundle: "Пример (оба модуля): 15 объявлений + 15 объектов = 30 единиц (130,00 EUR) − скидка 20% = 104,00 EUR в месяц.",
+    th1: "Единицы",
+    th2: "За объявление в месяц (EUR)",
+    th3: "За управляемый объект в месяц (EUR)",
+    ex: "Пример (один модуль): 20 объявлений = (10 × 1,00) + (10 × 0,60) = 16,00 EUR в месяц. 20 управляемых объектов = (10 × 6,00) + (10 × 3,50) = 95,00 EUR в месяц.",
+    exBundle: "Пример (оба модуля): 15 объявлений (13,00 EUR) + 15 объектов (77,50 EUR) = 90,50 EUR − скидка 20% = 72,40 EUR в месяц.",
     h2f: "Партнёры-основатели (обратная связь)",
     fintro: "Агентства, подключившиеся до 31 декабря 2026 года, получают:",
     get: "Что вы получаете",
@@ -479,21 +484,17 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
   };
 
   const isBundle = hasPortfolio && hasProperty;
-  const effectiveUnits = (hasPortfolio ? listingCount : 0) + (hasProperty ? propertyCount : 0);
-
-  // Tier calculation
-  const { rawTotal, bundleSavings, totalStd, totalFnd, bracketCounts } = useMemo(() => {
-    let remainder = effectiveUnits;
-    let sum = 0;
-    const counts: number[] = [];
-
-    BRACKETS.forEach((bracket) => {
-      const c = Math.min(remainder, bracket.max);
-      counts.push(c);
-      sum += c * bracket.price;
-      remainder -= c;
-    });
-
+  // Tier calculation: each module uses its own progressive bracket table
+  const { rawTotal, bundleSavings, totalStd, totalFnd, tierRows } = useMemo(() => {
+    const rows = [
+      ...(hasPortfolio
+        ? [{ key: "listings", label: texts.listingsLabel, units: listingCount, prices: LISTING_PRICES, colors: LISTING_BAR_COLORS, ...calcTier(listingCount, LISTING_PRICES) }]
+        : []),
+      ...(hasProperty
+        ? [{ key: "properties", label: texts.propertiesLabel, units: propertyCount, prices: PROPERTY_PRICES, colors: PROPERTY_BAR_COLORS, ...calcTier(propertyCount, PROPERTY_PRICES) }]
+        : []),
+    ];
+    const sum = rows.reduce((acc, r) => acc + r.sum, 0);
     const savings = isBundle ? sum * BUNDLE_DISCOUNT_RATE : 0;
     const finalStd = sum - savings;
 
@@ -502,9 +503,9 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
       bundleSavings: savings,
       totalStd: finalStd,
       totalFnd: finalStd * 0.6,
-      bracketCounts: counts,
+      tierRows: rows,
     };
-  }, [effectiveUnits, isBundle]);
+  }, [hasPortfolio, hasProperty, listingCount, propertyCount, isBundle, texts.listingsLabel, texts.propertiesLabel]);
 
   const isFoundingActive = useMemo(() => {
     return new Date() < new Date("2027-01-01T00:00:00");
@@ -702,59 +703,39 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
             )}
           </div>
 
-          {/* Combined Volume & Segmented Bracket Bar */}
-          <div className="space-y-2.5">
-            {isBundle && (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-[#4A4A4A]">
-                <span>{texts.totalUnitsLabel}</span>
-                <span className="font-mono font-bold text-[#1A1A1A]">
-                  {listingCount} + {propertyCount} = {effectiveUnits} {texts.totalUnitsUnit}
-                </span>
+          {/* Segmented Bracket Bar per active module */}
+          <div className="space-y-4">
+            {tierRows.map((row) => (
+              <div key={row.key} className="space-y-2">
+                {isBundle && (
+                  <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-[#4A4A4A]">
+                    <span>{row.label}</span>
+                    <span className="font-mono font-bold text-[#1A1A1A]">€{money(row.sum)}</span>
+                  </div>
+                )}
+                <div className="flex h-3.5 rounded-full overflow-hidden bg-slate-200 shadow-inner" aria-hidden="true">
+                  {row.counts.map((c, i) => (
+                    <div
+                      key={i}
+                      style={{ width: `${row.units > 0 ? (c / row.units) * 100 : 0}%` }}
+                      className={`h-full transition-all duration-150 ${row.colors[i]}`}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm font-medium text-slate-500 pt-0.5">
+                  {row.counts.map((c, i) =>
+                    c ? (
+                      <span key={i} className="inline-flex items-center gap-1.5">
+                        <span className={`w-2.5 h-2.5 rounded-full ${row.colors[i]}`} />
+                        <span className="font-mono font-semibold text-slate-700">
+                          {c} × €{money(row.prices[i])}
+                        </span>
+                      </span>
+                    ) : null
+                  )}
+                </div>
               </div>
-            )}
-
-            <div
-              className="flex h-3.5 rounded-full overflow-hidden bg-slate-200 shadow-inner"
-              aria-hidden="true"
-            >
-              {bracketCounts.map((c, i) => {
-                const widthPercent = effectiveUnits > 0 ? (c / effectiveUnits) * 100 : 0;
-                const colors = [
-                  "bg-[#7fa8dc]",
-                  "bg-[#4d83cb]",
-                  "bg-[#1B5888]",
-                  "bg-[#12406A]",
-                ];
-                return (
-                  <div
-                    key={i}
-                    style={{ width: `${widthPercent}%` }}
-                    className={`h-full transition-all duration-150 ${colors[i]}`}
-                  />
-                );
-              })}
-            </div>
-
-            {/* Legend */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm font-medium text-slate-500 pt-1">
-              {bracketCounts.map((c, i) => {
-                if (!c) return null;
-                const dotColors = [
-                  "bg-[#7fa8dc]",
-                  "bg-[#4d83cb]",
-                  "bg-[#1B5888]",
-                  "bg-[#12406A]",
-                ];
-                return (
-                  <span key={i} className="inline-flex items-center gap-1.5">
-                    <span className={`w-2.5 h-2.5 rounded-full ${dotColors[i]}`} />
-                    <span className="font-mono font-semibold text-slate-700">
-                      {c} × €{money(BRACKETS[i].price)}
-                    </span>
-                  </span>
-                );
-              })}
-            </div>
+            ))}
           </div>
 
           {/* Totals Summary */}
@@ -831,7 +812,8 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
               <thead>
                 <tr className="bg-[#F8F7F5] text-[#1A1A1A] font-semibold border-b border-[#E5E3DF]">
                   <th className="py-3 px-4 text-left font-bold">{texts.th1}</th>
-                  <th className="py-3 px-4 text-right font-bold">{texts.th2}</th>
+                  <th className="py-3 px-4 text-right font-bold text-[#1B5888]">{texts.th2}</th>
+                  <th className="py-3 px-4 text-right font-bold text-[#2A6E43]">{texts.th3}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -839,7 +821,10 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
                   <tr key={idx} className="hover:bg-[#F8F7F5]/80 transition-colors">
                     <td className="py-3.5 px-4 font-semibold text-slate-700">{rowName}</td>
                     <td className="py-3.5 px-4 text-right font-mono font-bold text-[#1B5888]">
-                      €{money(BRACKETS[idx].price)}
+                      €{money(LISTING_PRICES[idx])}
+                    </td>
+                    <td className="py-3.5 px-4 text-right font-mono font-bold text-[#2A6E43]">
+                      €{money(PROPERTY_PRICES[idx])}
                     </td>
                   </tr>
                 ))}
