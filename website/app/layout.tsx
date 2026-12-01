@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Nunito, DM_Mono } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/react";
 import { LanguageProvider } from "../components/LanguageProvider";
@@ -11,20 +10,6 @@ const outfit = localFont({
   src: "./fonts/Outfit-VariableFont_wght.ttf",
   variable: "--font-outfit",
   display: "swap",
-});
-
-const nunito = Nunito({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  variable: "--font-nunito",
-  display: "swap",
-  weight: ["300", "400", "600", "700", "800"],
-});
-
-const dmMono = DM_Mono({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-dm-mono",
-  display: "swap",
-  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -50,7 +35,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="sr" className="notranslate" translate="no" suppressHydrationWarning>
-      <body className={`${nunito.variable} ${dmMono.variable} ${outfit.variable} font-sans antialiased notranslate`} translate="no" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:ital,wght@0,300..800;1,300..800&display=swap"
+        />
+      </head>
+      <body className={`${outfit.variable} font-sans antialiased notranslate`} translate="no" suppressHydrationWarning>
         <LanguageProvider>
           {children}
           <FloatingContactWidget />
