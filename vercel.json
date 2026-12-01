@@ -11,6 +11,38 @@
       "destination": "/api/track?id=:id"
     },
     {
+      "source": "/api/domain/verify",
+      "destination": "/api/platform?action=domain-verify"
+    },
+    {
+      "source": "/api/lookup-referral-agency",
+      "destination": "/api/platform?action=lookup-referral-agency"
+    },
+    {
+      "source": "/api/register-referral-agency",
+      "destination": "/api/platform?action=register-referral-agency"
+    },
+    {
+      "source": "/api/send-referral-qr",
+      "destination": "/api/platform?action=send-referral-qr"
+    },
+    {
+      "source": "/api/agency-stats/request-otp",
+      "destination": "/api/platform?action=stats-request-otp"
+    },
+    {
+      "source": "/api/agency-stats/verify-otp",
+      "destination": "/api/platform?action=stats-verify-otp"
+    },
+    {
+      "source": "/api/agency-stats/dashboard",
+      "destination": "/api/platform?action=stats-dashboard"
+    },
+    {
+      "source": "/api/agency-stats/logout",
+      "destination": "/api/platform?action=stats-logout"
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy/index.html"
     },
