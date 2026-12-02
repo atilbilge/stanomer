@@ -2077,3 +2077,23 @@ Acente içi tüm görevleri (sıfırdan, mülk, ilan, CRM talebi veya bakım kay
 
 - **RLS:** Tüm aktif acente üyeleri görevleri görür ve yorum ekleyebilir/düzenleyebilir; herkes kendine görev yaratabilir ve atanmamış görevleri üzerine alabilir; yalnızca Agency Admin (`agency_id = auth.uid()`) başkasına görev atayabilir/yeniden atayabilir.
 - **Migration:** `migrations/2026-11-25_agency_tasks_v0.sql`, `migrations/2026-11-25_agency_tasks_comments.sql`.
+
+
+### `public.agency_profile_requests`
+`/real-estate-agencies` dizinindeki acentelerin giriş/şifre gerektirmeden profil güncelleme veya listeden çıkma taleplerini `PENDING` durumunda toplar. `public.agencies` tablosunu otomatik değiştirmez; manuel doğrulama sonrası işlenir.
+
+| Sütun Adı | Veri Tipi | Nullable | Varsayılan Değer | Kısıtlamalar & İlişkiler | Açıklama |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `id` | `UUID` | **NO** | `gen_random_uuid()` | **PK** | Talep kimliği |
+| `agency_id` | `INTEGER` | YES | `NULL` | - | Dizin acente ID'si (`agencies.id`) |
+| `agency_name` | `TEXT` | **NO** | - | - | Acente adı |
+| `request_type` | `TEXT` | **NO** | - | `CHECK (request_type IN ('UPDATE', 'REMOVE'))` | Talep türü |
+| `contact_channel` | `TEXT` | **NO** | - | `CHECK (contact_channel IN ('EMAIL', 'VIBER', 'WHATSAPP'))` | Tercih edilen doğrulama kanalı |
+| `contact_info` | `TEXT` | **NO** | - | - | E-posta veya Viber/WhatsApp numarası |
+| `website_url` | `TEXT` | YES | `NULL` | - | Yeni/güncel web sitesi (`UPDATE` için opsiyonel) |
+| `message` | `TEXT` | YES | `NULL` | - | Ek açıklama / düzeltme notu |
+| `status` | `TEXT` | **NO** | `'PENDING'` | `CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED'))` | İnceleme durumu |
+| `created_at` | `TIMESTAMPTZ` | **NO** | `now()` | - | Oluşturulma zamanı |
+
+- **RLS:** `anon` ve `authenticated` yalnızca `INSERT` yapabilir (`status = 'PENDING'`); `SELECT`, `UPDATE` ve `DELETE` tamamen kapalıdır (yalnızca `service_role` okuyup yönetebilir).
+- **Migration:** `migrations/2026-12-02_agency_profile_requests.sql`.

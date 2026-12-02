@@ -35,6 +35,10 @@
       "destination": "/api/mail?action=portal-integration-request"
     },
     {
+      "source": "/api/agency-profile-request",
+      "destination": "/api/mail?action=agency-profile-request"
+    },
+    {
       "source": "/api/domain/verify",
       "destination": "/api/platform?action=domain-verify"
     },

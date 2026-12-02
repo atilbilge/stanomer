@@ -84,6 +84,30 @@ const PAGE_TEXTS: Record<Language, {
   ctaButton: string;
   optOutText: string;
   optOutLink: string;
+  profileReqTrigger: string;
+  profileReqTitle: string;
+  profileReqAgencyLabel: string;
+  profileReqTypeLabel: string;
+  profileReqTypeUpdate: string;
+  profileReqTypeRemove: string;
+  profileReqChannelLabel: string;
+  profileReqChannelEmail: string;
+  profileReqChannelViber: string;
+  profileReqChannelWhatsapp: string;
+  profileReqContactLabel: string;
+  profileReqContactPlaceholderEmail: string;
+  profileReqContactPlaceholderPhone: string;
+  profileReqWebsiteLabel: string;
+  profileReqWebsitePlaceholder: string;
+  profileReqMessageLabel: string;
+  profileReqMessagePlaceholder: string;
+  profileReqSubmit: string;
+  profileReqSubmitting: string;
+  profileReqSuccess: string;
+  profileReqErrRequired: string;
+  profileReqErrEmail: string;
+  profileReqErrRateLimit: string;
+  profileReqErrGeneric: string;
 }> = {
   TR: {
     badge: "Sırbistan Emlak Rehberi",
@@ -118,7 +142,31 @@ const PAGE_TEXTS: Record<Language, {
     ctaTitle: "Bu sizin acenteniz mi?",
     ctaButton: "Partner olun, öne çıkın →",
     optOutText: "Bu bilgiler size mi ait?",
-    optOutLink: "Listeden çıkmak için bize ulaşın"
+    optOutLink: "Listeden çıkmak için bize ulaşın",
+    profileReqTrigger: "Profili güncelle veya kaldır",
+    profileReqTitle: "Profili Güncelle / Kaldır",
+    profileReqAgencyLabel: "Acente",
+    profileReqTypeLabel: "Talep Türü",
+    profileReqTypeUpdate: "Bilgileri Güncelle / Web Sitesi Ekle",
+    profileReqTypeRemove: "Profili Kaldır",
+    profileReqChannelLabel: "İletişim Kanalı",
+    profileReqChannelEmail: "E-posta",
+    profileReqChannelViber: "Viber",
+    profileReqChannelWhatsapp: "WhatsApp",
+    profileReqContactLabel: "E-posta, Viber veya WhatsApp",
+    profileReqContactPlaceholderEmail: "ornek@acente.rs",
+    profileReqContactPlaceholderPhone: "+381 60 123 4567",
+    profileReqWebsiteLabel: "Web Sitesi (opsiyonel)",
+    profileReqWebsitePlaceholder: "https://acente.rs",
+    profileReqMessageLabel: "Açıklama (opsiyonel)",
+    profileReqMessagePlaceholder: "Güncellenecek bilgileri veya notunuzu yazın...",
+    profileReqSubmit: "Talebi Gönder",
+    profileReqSubmitting: "Gönderiliyor...",
+    profileReqSuccess: "Talebiniz alındı, doğrulama sonrası en kısa sürede işlenecektir.",
+    profileReqErrRequired: "Lütfen iletişim bilginizi girin.",
+    profileReqErrEmail: "Lütfen geçerli bir e-posta adresi girin.",
+    profileReqErrRateLimit: "Çok fazla talep gönderdiniz. Lütfen daha sonra tekrar deneyin.",
+    profileReqErrGeneric: "Talep gönderilemedi. Lütfen tekrar deneyin."
   },
   SR_LAT: {
     badge: "Registar Agencija U Srbiji",
@@ -153,7 +201,31 @@ const PAGE_TEXTS: Record<Language, {
     ctaTitle: "Da li je ovo vaša agencija?",
     ctaButton: "Postanite partner, istaknite se →",
     optOutText: "Da li su ovi podaci vaši?",
-    optOutLink: "Kontaktirajte nas za uklanjanje"
+    optOutLink: "Kontaktirajte nas za uklanjanje",
+    profileReqTrigger: "Ažuriraj ili ukloni profil",
+    profileReqTitle: "Ažuriraj ili ukloni profil",
+    profileReqAgencyLabel: "Agencija",
+    profileReqTypeLabel: "Vrsta zahteva",
+    profileReqTypeUpdate: "Ažuriraj podatke / Dodaj sajt",
+    profileReqTypeRemove: "Ukloni profil",
+    profileReqChannelLabel: "Kanal komunikacije",
+    profileReqChannelEmail: "Email",
+    profileReqChannelViber: "Viber",
+    profileReqChannelWhatsapp: "WhatsApp",
+    profileReqContactLabel: "Email, Viber ili WhatsApp",
+    profileReqContactPlaceholderEmail: "kontakt@agencija.rs",
+    profileReqContactPlaceholderPhone: "+381 60 123 4567",
+    profileReqWebsiteLabel: "Veb sajt (opciono)",
+    profileReqWebsitePlaceholder: "https://agencija.rs",
+    profileReqMessageLabel: "Kratak opis (opciono)",
+    profileReqMessagePlaceholder: "Navedite podatke koje želite da izmenite ili napomenu...",
+    profileReqSubmit: "Pošalji zahtev",
+    profileReqSubmitting: "Slanje...",
+    profileReqSuccess: "Zahtev je primljen i biće obrađen nakon provere u najkraćem roku.",
+    profileReqErrRequired: "Molimo unesite kontakt podatke.",
+    profileReqErrEmail: "Molimo unesite ispravnu email adresu.",
+    profileReqErrRateLimit: "Poslali ste previše zahteva. Pokušajte ponovo kasnije.",
+    profileReqErrGeneric: "Slanje zahteva nije uspelo. Pokušajte ponovo."
   },
   SR_CYR: {
     badge: "Регистар Агенција У Србији",
@@ -188,7 +260,31 @@ const PAGE_TEXTS: Record<Language, {
     ctaTitle: "Да ли је ово ваша агенција?",
     ctaButton: "Постаните партнер, истакните се →",
     optOutText: "Да ли су ови подаци ваши?",
-    optOutLink: "Контактирајте нас за уклањање"
+    optOutLink: "Контактирајте нас за уклањање",
+    profileReqTrigger: "Ажурирај или уклони профил",
+    profileReqTitle: "Ажурирај или уклони профил",
+    profileReqAgencyLabel: "Агенција",
+    profileReqTypeLabel: "Врста захтева",
+    profileReqTypeUpdate: "Ажурирај податке / Додај сајт",
+    profileReqTypeRemove: "Уклони профил",
+    profileReqChannelLabel: "Канал комуникације",
+    profileReqChannelEmail: "Емаил",
+    profileReqChannelViber: "Viber",
+    profileReqChannelWhatsapp: "WhatsApp",
+    profileReqContactLabel: "Емаил, Viber или WhatsApp",
+    profileReqContactPlaceholderEmail: "kontakt@agencija.rs",
+    profileReqContactPlaceholderPhone: "+381 60 123 4567",
+    profileReqWebsiteLabel: "Веб сајт (опционо)",
+    profileReqWebsitePlaceholder: "https://agencija.rs",
+    profileReqMessageLabel: "Кратак опис (опционо)",
+    profileReqMessagePlaceholder: "Наведите податке које желите да измените или напомену...",
+    profileReqSubmit: "Пошаљи захтев",
+    profileReqSubmitting: "Слање...",
+    profileReqSuccess: "Захтев је примљен и биће обрађен након провере у најкраћем року.",
+    profileReqErrRequired: "Молимо унесите контакт податке.",
+    profileReqErrEmail: "Молимо унесите исправну емаил адресу.",
+    profileReqErrRateLimit: "Послали сте превише захтева. Покушајте поново касније.",
+    profileReqErrGeneric: "Слање захтева није успело. Покушајте поново."
   },
   EN: {
     badge: "Serbia Real Estate Directory",
@@ -223,7 +319,31 @@ const PAGE_TEXTS: Record<Language, {
     ctaTitle: "Is this your agency?",
     ctaButton: "Become a partner, stand out →",
     optOutText: "Do these details belong to you?",
-    optOutLink: "Contact us to remove your listing"
+    optOutLink: "Contact us to remove your listing",
+    profileReqTrigger: "Update or remove profile",
+    profileReqTitle: "Update or remove profile",
+    profileReqAgencyLabel: "Agency",
+    profileReqTypeLabel: "Request Type",
+    profileReqTypeUpdate: "Update Info / Add Website",
+    profileReqTypeRemove: "Remove Profile",
+    profileReqChannelLabel: "Contact Channel",
+    profileReqChannelEmail: "Email",
+    profileReqChannelViber: "Viber",
+    profileReqChannelWhatsapp: "WhatsApp",
+    profileReqContactLabel: "Email, Viber or WhatsApp",
+    profileReqContactPlaceholderEmail: "contact@agency.rs",
+    profileReqContactPlaceholderPhone: "+381 60 123 4567",
+    profileReqWebsiteLabel: "Website (optional)",
+    profileReqWebsitePlaceholder: "https://agency.rs",
+    profileReqMessageLabel: "Message (optional)",
+    profileReqMessagePlaceholder: "Describe the changes you need or add a note...",
+    profileReqSubmit: "Submit Request",
+    profileReqSubmitting: "Submitting...",
+    profileReqSuccess: "Your request has been received and will be processed after verification as soon as possible.",
+    profileReqErrRequired: "Please enter your contact details.",
+    profileReqErrEmail: "Please enter a valid email address.",
+    profileReqErrRateLimit: "Too many requests. Please try again later.",
+    profileReqErrGeneric: "Could not submit your request. Please try again."
   },
   RU: {
     badge: "Каталог Агентств Сербии",
@@ -258,7 +378,31 @@ const PAGE_TEXTS: Record<Language, {
     ctaTitle: "Это ваше агентство?",
     ctaButton: "Станьте партнером, выделитесь →",
     optOutText: "Эти данные принадлежат вам?",
-    optOutLink: "Свяжитесь с нами для удаления"
+    optOutLink: "Свяжитесь с нами для удаления",
+    profileReqTrigger: "Обновить или удалить профиль",
+    profileReqTitle: "Обновить или удалить профиль",
+    profileReqAgencyLabel: "Агентство",
+    profileReqTypeLabel: "Тип запроса",
+    profileReqTypeUpdate: "Обновить данные / Добавить сайт",
+    profileReqTypeRemove: "Удалить профиль",
+    profileReqChannelLabel: "Канал связи",
+    profileReqChannelEmail: "Email",
+    profileReqChannelViber: "Viber",
+    profileReqChannelWhatsapp: "WhatsApp",
+    profileReqContactLabel: "Email, Viber или WhatsApp",
+    profileReqContactPlaceholderEmail: "contact@agency.rs",
+    profileReqContactPlaceholderPhone: "+381 60 123 4567",
+    profileReqWebsiteLabel: "Веб-сайт (необязательно)",
+    profileReqWebsitePlaceholder: "https://agency.rs",
+    profileReqMessageLabel: "Комментарий (необязательно)",
+    profileReqMessagePlaceholder: "Укажите данные для обновления или добавьте примечание...",
+    profileReqSubmit: "Отправить запрос",
+    profileReqSubmitting: "Отправка...",
+    profileReqSuccess: "Ваш запрос получен и будет обработан после проверки в кратчайшие сроки.",
+    profileReqErrRequired: "Пожалуйста, укажите контактные данные.",
+    profileReqErrEmail: "Пожалуйста, введите корректный email.",
+    profileReqErrRateLimit: "Слишком много запросов. Попробуйте позже.",
+    profileReqErrGeneric: "Не удалось отправить запрос. Попробуйте снова."
   }
 };
 
@@ -376,6 +520,86 @@ export default function FindAgencyPage() {
   });
 
   const [copiedItem, setCopiedItem] = useState<string | null>(null);
+
+  // Profile Update / Removal Request Modal State
+  const [requestAgency, setRequestAgency] = useState<CleanAgency | null>(null);
+  const [reqType, setReqType] = useState<"UPDATE" | "REMOVE">("UPDATE");
+  const [reqChannel, setReqChannel] = useState<"EMAIL" | "VIBER" | "WHATSAPP">("EMAIL");
+  const [reqContact, setReqContact] = useState<string>("");
+  const [reqWebsite, setReqWebsite] = useState<string>("");
+  const [reqMessage, setReqMessage] = useState<string>("");
+  const [reqHoneypot, setReqHoneypot] = useState<string>("");
+  const [reqSubmitting, setReqSubmitting] = useState<boolean>(false);
+  const [reqError, setReqError] = useState<string | null>(null);
+  const [reqToast, setReqToast] = useState<string | null>(null);
+
+  const openProfileRequestModal = (agency: CleanAgency) => {
+    setRequestAgency(agency);
+    setReqType("UPDATE");
+    setReqChannel("EMAIL");
+    setReqContact("");
+    setReqWebsite("");
+    setReqMessage("");
+    setReqHoneypot("");
+    setReqError(null);
+  };
+
+  const handleSubmitProfileRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!requestAgency || reqSubmitting) return;
+
+    const cleanContact = reqContact.trim();
+    if (!cleanContact) {
+      setReqError(t.profileReqErrRequired);
+      return;
+    }
+    if (reqChannel === "EMAIL" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanContact)) {
+      setReqError(t.profileReqErrEmail);
+      return;
+    }
+
+    setReqSubmitting(true);
+    setReqError(null);
+
+    try {
+      const res = await fetch("/api/agency-profile-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          agency_id: requestAgency.id,
+          agency_name: requestAgency.acente_adi,
+          request_type: reqType,
+          contact_channel: reqChannel,
+          contact_info: cleanContact,
+          website_url: reqType === "UPDATE" ? reqWebsite.trim() : "",
+          message: reqMessage.trim(),
+          company_fax: reqHoneypot,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 429 || data?.code === "rate_limited") {
+          setReqError(t.profileReqErrRateLimit);
+        } else if (data?.code === "invalid_email") {
+          setReqError(t.profileReqErrEmail);
+        } else if (data?.code === "contact_required") {
+          setReqError(t.profileReqErrRequired);
+        } else {
+          setReqError(t.profileReqErrGeneric);
+        }
+        return;
+      }
+
+      setRequestAgency(null);
+      setReqToast(t.profileReqSuccess);
+      setTimeout(() => setReqToast(null), 6000);
+    } catch (_) {
+      setReqError(t.profileReqErrGeneric);
+    } finally {
+      setReqSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     async function fetchAgencies() {
@@ -928,9 +1152,9 @@ export default function FindAgencyPage() {
                     </div>
                   )}
 
-                  {/* CTA + OPT-OUT FOOTER (non-partner, non-stanomer only) */}
-                  {!isPartner && !usesStanomer && (
-                    <div className="pt-3 border-t border-slate-100 space-y-2">
+                  {/* CTA + PROFILE UPDATE / REMOVE FOOTER */}
+                  <div className="pt-3 border-t border-slate-100 space-y-2">
+                    {!isPartner && !usesStanomer && (
                       <Link
                         href="/agencies"
                         className="flex items-center justify-between w-full px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 hover:text-slate-900 font-medium text-xs transition-colors group/cta"
@@ -944,17 +1168,17 @@ export default function FindAgencyPage() {
                           <ArrowUpRight className="w-3 h-3 transition-transform group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
                         </span>
                       </Link>
-                      <div className="text-center pt-0.5">
-                        <Link
-                          href="/support"
-                          className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 transition"
-                        >
-                          <span>{t.optOutText}</span>
-                          <span className="underline underline-offset-2">{t.optOutLink}</span>
-                        </Link>
-                      </div>
+                    )}
+                    <div className="text-center pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => openProfileRequestModal(agency)}
+                        className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-700 underline underline-offset-2 transition cursor-pointer"
+                      >
+                        {t.profileReqTrigger}
+                      </button>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
@@ -1064,6 +1288,226 @@ export default function FindAgencyPage() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* PROFILE UPDATE / REMOVAL REQUEST MODAL */}
+      {requestAgency && (
+        <div
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[2000] flex items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => !reqSubmitting && setRequestAgency(null)}
+        >
+          <div
+            className="bg-white rounded-xl max-w-md w-full p-6 shadow-md border border-slate-200 space-y-4 relative animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-semibold text-slate-900 text-base">{t.profileReqTitle}</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {t.profileReqAgencyLabel}: <span className="font-semibold text-slate-700">{requestAgency.acente_adi}</span>{" "}
+                  <span className="font-mono text-slate-400">#{requestAgency.id}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={reqSubmitting}
+                onClick={() => setRequestAgency(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                aria-label={t.close}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitProfileRequest} className="space-y-4">
+              {/* Hidden honeypot for bots */}
+              <input
+                type="text"
+                name="company_fax"
+                value={reqHoneypot}
+                onChange={(e) => setReqHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
+
+              {/* Request Type */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.profileReqTypeLabel}
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  <label
+                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition ${
+                      reqType === "UPDATE"
+                        ? "border-[#1B5888] bg-[#1B5888]/5 text-[#12406A]"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="request_type"
+                      value="UPDATE"
+                      checked={reqType === "UPDATE"}
+                      onChange={() => setReqType("UPDATE")}
+                      className="accent-[#1B5888]"
+                    />
+                    <span>{t.profileReqTypeUpdate}</span>
+                  </label>
+                  <label
+                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition ${
+                      reqType === "REMOVE"
+                        ? "border-rose-400 bg-rose-50/60 text-rose-800"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="request_type"
+                      value="REMOVE"
+                      checked={reqType === "REMOVE"}
+                      onChange={() => setReqType("REMOVE")}
+                      className="accent-rose-600"
+                    />
+                    <span>{t.profileReqTypeRemove}</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Contact Channel */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.profileReqChannelLabel}
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["EMAIL", "VIBER", "WHATSAPP"] as const).map((ch) => {
+                    const label =
+                      ch === "EMAIL"
+                        ? t.profileReqChannelEmail
+                        : ch === "VIBER"
+                        ? t.profileReqChannelViber
+                        : t.profileReqChannelWhatsapp;
+                    return (
+                      <button
+                        key={ch}
+                        type="button"
+                        onClick={() => {
+                          setReqChannel(ch);
+                          setReqError(null);
+                        }}
+                        className={`py-2 px-2 rounded-lg border text-xs font-semibold transition cursor-pointer ${
+                          reqChannel === ch
+                            ? "border-[#1B5888] bg-[#1B5888] text-white"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Contact Info (Required) */}
+              <div className="space-y-1">
+                <label htmlFor="profile-req-contact" className="block text-xs font-semibold text-slate-700">
+                  {t.profileReqContactLabel} <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  id="profile-req-contact"
+                  type={reqChannel === "EMAIL" ? "email" : "text"}
+                  required
+                  value={reqContact}
+                  onChange={(e) => {
+                    setReqContact(e.target.value);
+                    if (reqError) setReqError(null);
+                  }}
+                  placeholder={
+                    reqChannel === "EMAIL"
+                      ? t.profileReqContactPlaceholderEmail
+                      : t.profileReqContactPlaceholderPhone
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1B5888]/30 focus:border-[#1B5888]"
+                />
+              </div>
+
+              {/* Website URL (Optional, only for UPDATE) */}
+              {reqType === "UPDATE" && (
+                <div className="space-y-1">
+                  <label htmlFor="profile-req-website" className="block text-xs font-semibold text-slate-700">
+                    {t.profileReqWebsiteLabel}
+                  </label>
+                  <input
+                    id="profile-req-website"
+                    type="text"
+                    value={reqWebsite}
+                    onChange={(e) => setReqWebsite(e.target.value)}
+                    placeholder={t.profileReqWebsitePlaceholder}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1B5888]/30 focus:border-[#1B5888]"
+                  />
+                </div>
+              )}
+
+              {/* Message (Optional) */}
+              <div className="space-y-1">
+                <label htmlFor="profile-req-message" className="block text-xs font-semibold text-slate-700">
+                  {t.profileReqMessageLabel}
+                </label>
+                <textarea
+                  id="profile-req-message"
+                  rows={3}
+                  value={reqMessage}
+                  onChange={(e) => setReqMessage(e.target.value)}
+                  placeholder={t.profileReqMessagePlaceholder}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1B5888]/30 focus:border-[#1B5888] resize-none"
+                />
+              </div>
+
+              {reqError && (
+                <p className="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                  {reqError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={reqSubmitting}
+                  onClick={() => setRequestAgency(null)}
+                  className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                >
+                  {t.close}
+                </button>
+                <button
+                  type="submit"
+                  disabled={reqSubmitting}
+                  className="px-4 py-2 rounded-lg bg-[#1B5888] hover:bg-[#12406A] disabled:opacity-60 text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  {reqSubmitting ? t.profileReqSubmitting : t.profileReqSubmit}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* SUCCESS TOAST */}
+      {reqToast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[2100] max-w-md w-[calc(100%-2rem)] bg-[#12406A] text-white px-4 py-3 rounded-xl shadow-lg border border-white/15 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+            <span>{reqToast}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setReqToast(null)}
+            className="p-1 rounded hover:bg-white/10 transition cursor-pointer"
+            aria-label={t.close}
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       )}
 

@@ -8,6 +8,7 @@
 //   - send-demo-verification     <- POST /api/send-demo-verification
 //   - send-agency-lead           <- POST /api/send-agency-lead
 //   - portal-integration-request <- POST /api/portal-integration-request
+//   - agency-profile-request     <- POST /api/agency-profile-request
 
 import sendLandlordInvite from "./_handlers/send-landlord-invite";
 import sendTenantInvite from "./_handlers/send-tenant-invite";
@@ -15,6 +16,7 @@ import sendPasswordReset from "./_handlers/send-password-reset";
 import sendDemoVerification from "./_handlers/send-demo-verification";
 import sendAgencyLead from "./_handlers/send-agency-lead";
 import portalIntegrationRequest from "./_handlers/portal-integration-request";
+import agencyProfileRequest from "./_handlers/agency-profile-request";
 
 export const config = {
   runtime: "edge",
@@ -48,6 +50,8 @@ export async function handler(req: Request): Promise<Response> {
       return sendAgencyLead(req);
     case "portal-integration-request":
       return portalIntegrationRequest(req);
+    case "agency-profile-request":
+      return agencyProfileRequest(req);
     default:
       return new Response(
         JSON.stringify({ success: false, error: `Unknown mail action: ${action}` }),
