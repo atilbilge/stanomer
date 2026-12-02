@@ -1603,7 +1603,10 @@ export default function FindAgencyPage() {
                   key={agency.id}
                   role="button"
                   tabIndex={0}
-                  onClick={() => setPreviewAgency(agency)}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("a, button, input, select, textarea")) return;
+                    setPreviewAgency(agency);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
@@ -1701,10 +1704,7 @@ export default function FindAgencyPage() {
 
                   {/* ACTION BUTTONS (PHONE, EMAIL, WEBSITES) - rendered only when at least one contact field is populated */}
                   {hasContactActions && (
-                    <div
-                      className="pt-3 border-t border-slate-100 space-y-2 text-xs"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
                       {/* Single Phone Button */}
                       {phoneCount > 0 && (
                         <button
@@ -1771,10 +1771,7 @@ export default function FindAgencyPage() {
                   )}
 
                   {/* CTA + PROFILE UPDATE / REMOVE FOOTER */}
-                  <div
-                    className="pt-3 border-t border-slate-100 space-y-2"
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                  <div className="pt-3 border-t border-slate-100 space-y-2">
                     {!isPartner && !usesStanomer && (
                       <Link
                         href="/agencies"
