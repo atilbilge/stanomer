@@ -116,6 +116,13 @@ const PAGE_TEXTS: Record<Language, {
   previewWebsiteLabel: string;
   previewOfficialNameLabel: string;
   previewNoContact: string;
+  previewVisitWebsite: string;
+  previewOpenMap: string;
+  previewDirectoryLabel: string;
+  previewChannelsLabel: string;
+  previewAllAgencies: string;
+  previewOwnerPrompt: string;
+  previewOwnerSub: string;
 }> = {
   TR: {
     badge: "Sırbistan Emlak Rehberi",
@@ -181,7 +188,14 @@ const PAGE_TEXTS: Record<Language, {
     previewContactLabel: "İletişim Bilgileri",
     previewWebsiteLabel: "Resmi Web Sitesi",
     previewOfficialNameLabel: "Resmi Unvan",
-    previewNoContact: "Bu acente için kayıtlı iletişim bilgisi bulunmuyor."
+    previewNoContact: "Bu acente için kayıtlı iletişim bilgisi bulunmuyor.",
+    previewVisitWebsite: "Web Sitesini Ziyaret Et",
+    previewOpenMap: "Haritada Aç",
+    previewDirectoryLabel: "Sırbistan Emlak Rehberi",
+    previewChannelsLabel: "Doğrudan İletişim Kanalları",
+    previewAllAgencies: "Tüm Acenteleri Gör",
+    previewOwnerPrompt: "Bu acenteyi mi temsil ediyorsunuz?",
+    previewOwnerSub: "Bilgilerinizi güncel tutun veya Stanomer ile portföyünüzü tek panelden yönetin."
   },
   SR_LAT: {
     badge: "Registar Agencija U Srbiji",
@@ -247,7 +261,14 @@ const PAGE_TEXTS: Record<Language, {
     previewContactLabel: "Kontakt podaci",
     previewWebsiteLabel: "Zvanični veb sajt",
     previewOfficialNameLabel: "Zvaničan naziv",
-    previewNoContact: "Nema unetih kontakt podataka za ovu agenciju."
+    previewNoContact: "Nema unetih kontakt podataka za ovu agenciju.",
+    previewVisitWebsite: "Poseti veb sajt",
+    previewOpenMap: "Otvori na mapi",
+    previewDirectoryLabel: "Registar agencija Srbije",
+    previewChannelsLabel: "Direktni kanali kontakta",
+    previewAllAgencies: "Prikaži sve agencije",
+    previewOwnerPrompt: "Predstavljate ovu agenciju?",
+    previewOwnerSub: "Ažurirajte podatke profila ili istražite kako Stanomer olakšava rad vašeg tima."
   },
   SR_CYR: {
     badge: "Регистар Агенција У Србији",
@@ -313,7 +334,14 @@ const PAGE_TEXTS: Record<Language, {
     previewContactLabel: "Контакт подаци",
     previewWebsiteLabel: "Званични веб сајт",
     previewOfficialNameLabel: "Званичан назив",
-    previewNoContact: "Нема унетих контакт података за ову агенцију."
+    previewNoContact: "Нема унетих контакт података за ову агенцију.",
+    previewVisitWebsite: "Посети веб сајт",
+    previewOpenMap: "Отвори на мапи",
+    previewDirectoryLabel: "Регистар агенција Србије",
+    previewChannelsLabel: "Директни канали контакта",
+    previewAllAgencies: "Прикажи све агенције",
+    previewOwnerPrompt: "Представљате ову агенцију?",
+    previewOwnerSub: "Ажурирајте податке профила или истражите како Станомер олакшава рад вашег тима."
   },
   EN: {
     badge: "Serbia Real Estate Directory",
@@ -379,7 +407,14 @@ const PAGE_TEXTS: Record<Language, {
     previewContactLabel: "Contact Details",
     previewWebsiteLabel: "Official Website",
     previewOfficialNameLabel: "Registered Name",
-    previewNoContact: "No contact details listed for this agency yet."
+    previewNoContact: "No contact details listed for this agency yet.",
+    previewVisitWebsite: "Visit Website",
+    previewOpenMap: "Open in Maps",
+    previewDirectoryLabel: "Serbia Real Estate Directory",
+    previewChannelsLabel: "Direct Contact Channels",
+    previewAllAgencies: "View All Agencies",
+    previewOwnerPrompt: "Representing this agency?",
+    previewOwnerSub: "Keep your public profile up to date or explore Stanomer tools for your team."
   },
   RU: {
     badge: "Каталог Агентств Сербии",
@@ -445,7 +480,14 @@ const PAGE_TEXTS: Record<Language, {
     previewContactLabel: "Контактные данные",
     previewWebsiteLabel: "Официальный сайт",
     previewOfficialNameLabel: "Официальное название",
-    previewNoContact: "Контактные данные для этого агентства не указаны."
+    previewNoContact: "Контактные данные для этого агентства не указаны.",
+    previewVisitWebsite: "Перейти на сайт",
+    previewOpenMap: "Открыть на карте",
+    previewDirectoryLabel: "Каталог агентств Сербии",
+    previewChannelsLabel: "Прямые каналы связи",
+    previewAllAgencies: "Все агентства",
+    previewOwnerPrompt: "Вы представляете это агентство?",
+    previewOwnerSub: "Обновите данные профиля или узнайте, как Stanomer помогает управлять портфелем."
   }
 };
 
@@ -899,12 +941,33 @@ export default function FindAgencyPage() {
     const phones = parseCsvList(agency.telefonlar);
     const emails = parseCsvList(agency.eposta_adresleri);
     const websites = parseWebsites(agency.web_sitesi);
+    const primaryWeb = websites[0] || null;
+    const primaryWebHref = primaryWeb
+      ? /^https?:\/\//i.test(primaryWeb)
+        ? primaryWeb
+        : "https://" + primaryWeb
+      : null;
+    let primaryHost: string | null = null;
+    if (primaryWebHref) {
+      try {
+        primaryHost = new URL(primaryWebHref).hostname.replace(/^www\./i, "");
+      } catch (_) {}
+    }
+
     const cleanCity = (agency.sehir || "").trim();
     const cleanAddress = (agency.adres || "").trim();
     const cleanLongName = (agency.resmi_tam_unvan || "").trim();
     const isPartner = agency.is_partner === true;
     const usesStanomer = agency.uses_stanomer === true;
     const hasAnyContact = phones.length > 0 || emails.length > 0 || websites.length > 0;
+    const brandIconUrl =
+      agency.logo_url ||
+      (primaryHost ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(primaryHost)}&sz=128` : null);
+    const mapsQuery = [agency.acente_adi, cleanAddress, cleanCity, "Serbia"].filter(Boolean).join(", ");
+    const mapsHref = cleanAddress || cleanCity
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`
+      : null;
+
     const initials = (agency.acente_adi || "A")
       .split(/\s+/)
       .filter(Boolean)
@@ -914,290 +977,380 @@ export default function FindAgencyPage() {
 
     return (
       <div
-        className={`bg-white rounded-2xl border overflow-hidden ${
+        className={`bg-white rounded-3xl border overflow-hidden ${
           usesStanomer
             ? "border-amber-300 ring-1 ring-amber-200/70"
             : isPartner
             ? "border-[#1B5888]/30"
             : "border-[#E5E3DF]"
-        } ${isModal ? "shadow-2xl" : "shadow-sm"}`}
+        } ${isModal ? "shadow-2xl" : "shadow-md"}`}
       >
-        {/* Editorial Brand Header Band */}
+        {/* Prestige Editorial Cover Band */}
         <div
-          className={`relative px-6 py-6 sm:px-8 sm:py-7 text-white ${
-            usesStanomer
-              ? "bg-gradient-to-r from-[#12406A] via-[#1B5888] to-[#12406A]"
-              : "bg-gradient-to-r from-[#12406A] to-[#1B5888]"
-          }`}
+          className="relative px-6 py-7 sm:px-9 sm:py-9 text-white overflow-hidden"
+          style={{
+            background: usesStanomer
+              ? "linear-gradient(135deg, #0E2F50 0%, #12406A 50%, #1B5888 100%)"
+              : "linear-gradient(135deg, #12406A 0%, #1B5888 65%, #23689E 100%)",
+          }}
         >
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-4 min-w-0">
-              {agency.logo_url ? (
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-2 border border-white/20 shadow-md flex items-center justify-center flex-shrink-0 overflow-hidden">
-                  <img
-                    src={agency.logo_url}
-                    alt={agency.acente_adi}
-                    className="w-full h-full object-contain"
-                    onError={(e) => {
-                      (e.currentTarget.parentElement as HTMLElement).style.display = "none";
-                      const nextEl = (e.currentTarget.parentElement as HTMLElement).nextElementSibling;
-                      if (nextEl) (nextEl as HTMLElement).classList.remove("hidden");
-                    }}
-                  />
-                </div>
-              ) : null}
-              <div
-                className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 flex items-center justify-center flex-shrink-0 text-white font-semibold text-xl sm:text-2xl tracking-tight ${
-                  agency.logo_url ? "hidden" : ""
-                }`}
-              >
-                {initials || <Building2 className="w-8 h-8" />}
+          {/* Subtle architectural dot grid + ambient light */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.08]"
+            style={{
+              backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
+              backgroundSize: "20px 20px",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-3xl"
+          />
+
+          <div className="relative z-10 flex flex-col gap-6">
+            {/* Top utility bar */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-2 text-xs font-medium text-blue-100/90">
+                <ShieldCheck className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                <span>{t.previewDirectoryLabel}</span>
+                <span className="text-blue-200/50">·</span>
+                <span className="font-mono text-blue-100/80">#{agency.id}</span>
               </div>
 
-              <div className="min-w-0 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-white/95 border border-white/20">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-                    <span>{t.verifiedBadge}</span>
-                  </span>
-                  {usesStanomer && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400 text-slate-950 shadow-xs">
-                      <Zap className="w-3.5 h-3.5 fill-slate-950" />
-                      <span>{t.stanomerBadge}</span>
-                    </span>
-                  )}
-                  {isPartner && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-900 text-amber-300 border border-amber-400/30">
-                      <Award className="w-3.5 h-3.5" />
-                      <span>{t.partnerBadge}</span>
-                    </span>
-                  )}
-                </div>
-
-                <h2 className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-tight text-white leading-tight break-words">
-                  {agency.acente_adi}
-                </h2>
-
-                {cleanCity && (
-                  <p className="inline-flex items-center gap-1.5 text-sm text-blue-100/90 font-medium">
-                    <MapPin className="w-4 h-4 text-blue-200 flex-shrink-0" />
-                    <span>{cleanCity}</span>
-                    <span className="text-blue-200/60 font-mono text-xs ml-1">#{agency.id}</span>
-                  </p>
+              <div className="flex items-center gap-2">
+                {!isModal && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/15 transition cursor-pointer"
+                  >
+                    <span>{t.previewAllAgencies}</span>
+                  </button>
+                )}
+                {isModal && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewAgency(null)}
+                    className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer"
+                    aria-label={t.close}
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 )}
               </div>
             </div>
 
-            {isModal && (
-              <button
-                type="button"
-                onClick={() => setPreviewAgency(null)}
-                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer flex-shrink-0"
-                aria-label={t.close}
-              >
-                <X className="w-5 h-5" />
-              </button>
+            {/* Agency Identity + Primary Hero Actions */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
+                {brandIconUrl ? (
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-2.5 border border-white/30 shadow-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    <img
+                      src={brandIconUrl}
+                      alt={agency.acente_adi}
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        (e.currentTarget.parentElement as HTMLElement).style.display = "none";
+                        const nextEl = (e.currentTarget.parentElement as HTMLElement).nextElementSibling;
+                        if (nextEl) (nextEl as HTMLElement).classList.remove("hidden");
+                      }}
+                    />
+                  </div>
+                ) : null}
+                <div
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 shadow-lg flex items-center justify-center flex-shrink-0 text-white font-semibold text-xl sm:text-2xl tracking-tight ${
+                    brandIconUrl ? "hidden" : ""
+                  }`}
+                >
+                  {initials || <Building2 className="w-8 h-8" />}
+                </div>
+
+                <div className="min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-400/15 text-emerald-200 border border-emerald-300/30">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+                      <span>{t.verifiedBadge}</span>
+                    </span>
+                    {usesStanomer && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400 text-slate-950 shadow-xs">
+                        <Zap className="w-3.5 h-3.5 fill-slate-950" />
+                        <span>{t.stanomerBadge}</span>
+                      </span>
+                    )}
+                    {isPartner && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-950/90 text-amber-300 border border-amber-400/30">
+                        <Award className="w-3.5 h-3.5" />
+                        <span>{t.partnerBadge}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white leading-tight break-words">
+                    {agency.acente_adi}
+                  </h2>
+
+                  {cleanCity && (
+                    <p className="inline-flex items-center gap-1.5 text-sm text-blue-100 font-medium">
+                      <MapPin className="w-4 h-4 text-blue-200 flex-shrink-0" />
+                      <span>{cleanCity}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Hero Quick Actions */}
+              <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+                {primaryWebHref && (
+                  <a
+                    href={primaryWebHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#12406A] text-xs sm:text-sm font-semibold shadow-sm transition"
+                  >
+                    <Globe className="w-4 h-4 text-[#1B5888]" />
+                    <span>{t.previewVisitWebsite}</span>
+                    <ArrowUpRight className="w-4 h-4 text-[#1B5888]" />
+                  </a>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleCopyProfileLink(agency.id)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-semibold transition cursor-pointer"
+                >
+                  {copiedLinkId === agency.id ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-300" />
+                      <span className="text-emerald-200">{t.previewLinkCopied}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-4 h-4 text-blue-200" />
+                      <span>{t.previewShareLink}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Verified Channels Summary Strip */}
+        {hasAnyContact && (
+          <div className="px-6 sm:px-9 py-3 bg-[#F8F7F5] border-b border-[#E5E3DF] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="font-semibold text-slate-500 uppercase tracking-wider">
+              {t.previewChannelsLabel}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {phones.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E5E3DF] text-slate-700 font-medium">
+                  <Phone className="w-3.5 h-3.5 text-[#1B5888]" />
+                  <span>{phones.length}</span>
+                </span>
+              )}
+              {emails.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E5E3DF] text-slate-700 font-medium">
+                  <Mail className="w-3.5 h-3.5 text-[#1B5888]" />
+                  <span>{emails.length}</span>
+                </span>
+              )}
+              {websites.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E5E3DF] text-slate-700 font-medium">
+                  <Globe className="w-3.5 h-3.5 text-[#1B5888]" />
+                  <span>{primaryHost || websites[0]}</span>
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Two-column Showcase Body */}
+        <div className="p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 bg-white">
+          {/* Left column: Identity, Legal Name, Address + Maps, Websites */}
+          <div className="lg:col-span-5 space-y-4">
+            {cleanLongName && cleanLongName !== agency.acente_adi && (
+              <div className="p-4 rounded-2xl bg-[#F8F7F5] border border-[#E5E3DF] space-y-1">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  {t.previewOfficialNameLabel}
+                </span>
+                <p className="text-sm font-medium text-slate-800 leading-relaxed">{cleanLongName}</p>
+              </div>
+            )}
+
+            {(cleanAddress || cleanCity) && (
+              <div className="p-4 rounded-2xl bg-[#F8F7F5] border border-[#E5E3DF] space-y-2.5">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
+                  {t.previewAddressLabel}
+                </span>
+                <p className="text-sm text-slate-800 flex items-start gap-2 leading-relaxed">
+                  <MapPin className="w-4 h-4 text-[#1B5888] flex-shrink-0 mt-0.5" />
+                  <span>{cleanAddress || cleanCity}</span>
+                </p>
+                {mapsHref && (
+                  <a
+                    href={mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B5888] hover:text-[#12406A] transition"
+                  >
+                    <span>{t.previewOpenMap}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            )}
+
+            {websites.length > 0 && (
+              <div className="p-4 rounded-2xl bg-[#F8F7F5] border border-[#E5E3DF] space-y-2.5">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
+                  {t.previewWebsiteLabel}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {websites.map((web, idx) => (
+                    <a
+                      key={idx}
+                      href={/^https?:\/\//i.test(web) ? web : "https://" + web}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white hover:bg-[#1B5888] text-slate-800 hover:text-white border border-[#E5E3DF] hover:border-[#1B5888] text-xs sm:text-sm font-medium transition max-w-full group/sweb"
+                    >
+                      <Globe className="w-4 h-4 text-[#1B5888] group-hover/sweb:text-white flex-shrink-0 transition-colors" />
+                      <span className="truncate">{web.replace(/^https?:\/\//i, "").replace(/\/$/, "")}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-70 flex-shrink-0" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right column: Direct Interactive Contact Panel */}
+          <div className="lg:col-span-7 space-y-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
+              {t.previewContactLabel}
+            </span>
+
+            {!hasAnyContact && (
+              <div className="p-5 rounded-2xl bg-[#F8F7F5] border border-[#E5E3DF] text-xs sm:text-sm text-slate-500">
+                {t.previewNoContact}
+              </div>
+            )}
+
+            {phones.length > 0 && (
+              <div className="space-y-2">
+                {phones.map((phone, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F7F5] border border-[#E5E3DF] hover:border-slate-300 transition"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-white border border-[#E5E3DF] flex items-center justify-center flex-shrink-0">
+                        <Phone className="w-4 h-4 text-[#1B5888]" />
+                      </div>
+                      <span className="text-sm font-semibold text-slate-900 truncate font-mono">{phone}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(phone)}
+                        className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-[#E5E3DF] text-slate-600 text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
+                      >
+                        {copiedItem === phone ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <span className="text-emerald-700 font-semibold">{t.copiedAction}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 text-slate-400" />
+                            <span>{t.copyAction}</span>
+                          </>
+                        )}
+                      </button>
+                      <a
+                        href={"tel:" + phone.replace(/\s+/g, "")}
+                        className="px-3.5 py-1.5 rounded-lg bg-[#1B5888] hover:bg-[#12406A] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        <span>{t.callAction}</span>
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {emails.length > 0 && (
+              <div className="space-y-2">
+                {emails.map((email, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F7F5] border border-[#E5E3DF] hover:border-slate-300 transition"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-white border border-[#E5E3DF] flex items-center justify-center flex-shrink-0">
+                        <Mail className="w-4 h-4 text-[#1B5888]" />
+                      </div>
+                      <span className="text-sm font-medium text-slate-900 truncate">{email}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(email)}
+                        className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-[#E5E3DF] text-slate-600 text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
+                      >
+                        {copiedItem === email ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <span className="text-emerald-700 font-semibold">{t.copiedAction}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 text-slate-400" />
+                            <span>{t.copyAction}</span>
+                          </>
+                        )}
+                      </button>
+                      <a
+                        href={"mailto:" + email}
+                        className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>{t.emailAction}</span>
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>
 
-        {/* Two-column Showcase Body */}
-        <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 bg-white">
-          {/* Left column: Identity, Legal Name, Address, Share & Profile Request */}
-          <div className="lg:col-span-5 space-y-5 flex flex-col justify-between">
-            <div className="space-y-4">
-              {cleanLongName && cleanLongName !== agency.acente_adi && (
-                <div className="p-4 rounded-xl bg-[#F8F7F5] border border-[#E5E3DF] space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    {t.previewOfficialNameLabel}
-                  </span>
-                  <p className="text-sm font-medium text-slate-800 leading-relaxed">{cleanLongName}</p>
-                </div>
-              )}
-
-              {cleanAddress && (
-                <div className="p-4 rounded-xl bg-[#F8F7F5] border border-[#E5E3DF] space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    {t.previewAddressLabel}
-                  </span>
-                  <p className="text-sm text-slate-800 flex items-start gap-2 leading-relaxed">
-                    <MapPin className="w-4 h-4 text-[#1B5888] flex-shrink-0 mt-0.5" />
-                    <span>{cleanAddress}</span>
-                  </p>
-                </div>
-              )}
-
-              {websites.length > 0 && (
-                <div className="space-y-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
-                    {t.previewWebsiteLabel}
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {websites.map((web, idx) => (
-                      <a
-                        key={idx}
-                        href={/^https?:\/\//i.test(web) ? web : "https://" + web}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8F7F5] hover:bg-[#1B5888] text-slate-800 hover:text-white border border-[#E5E3DF] hover:border-[#1B5888] text-xs sm:text-sm font-medium transition max-w-full group/sweb"
-                      >
-                        <Globe className="w-4 h-4 text-[#1B5888] group-hover/sweb:text-white flex-shrink-0 transition-colors" />
-                        <span className="truncate">{web.replace(/^https?:\/\//i, "").replace(/\/$/, "")}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 opacity-70 flex-shrink-0" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => handleCopyProfileLink(agency.id)}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8F7F5] hover:bg-slate-100 border border-[#E5E3DF] text-slate-700 text-xs font-semibold transition cursor-pointer"
-              >
-                {copiedLinkId === agency.id ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">{t.previewLinkCopied}</span>
-                  </>
-                ) : (
-                  <>
-                    <Share2 className="w-3.5 h-3.5 text-[#1B5888]" />
-                    <span>{t.previewShareLink}</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (isModal) setPreviewAgency(null);
-                  openProfileRequestModal(agency);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer underline underline-offset-2"
-              >
-                {t.profileReqTrigger}
-              </button>
-            </div>
+        {/* Warm Owner Footer Strip */}
+        <div className="px-6 sm:px-9 py-4 bg-[#F8F7F5] border-t border-[#E5E3DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <p className="text-xs sm:text-sm font-semibold text-slate-800">{t.previewOwnerPrompt}</p>
+            <p className="text-xs text-slate-500">{t.previewOwnerSub}</p>
           </div>
-
-          {/* Right column: Direct Interactive Contact Panel + Partner CTA */}
-          <div className="lg:col-span-7 space-y-4 flex flex-col justify-between">
-            <div className="space-y-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
-                {t.previewContactLabel}
-              </span>
-
-              {!hasAnyContact && (
-                <div className="p-4 rounded-xl bg-[#F8F7F5] border border-[#E5E3DF] text-xs sm:text-sm text-slate-500">
-                  {t.previewNoContact}
-                </div>
-              )}
-
-              {phones.length > 0 && (
-                <div className="space-y-2">
-                  {phones.map((phone, idx) => (
-                    <div
-                      key={idx}
-                      className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl bg-[#F8F7F5] border border-[#E5E3DF] hover:border-slate-300 transition"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-white border border-[#E5E3DF] flex items-center justify-center flex-shrink-0">
-                          <Phone className="w-4 h-4 text-[#1B5888]" />
-                        </div>
-                        <span className="text-sm font-semibold text-slate-900 truncate font-mono">{phone}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(phone)}
-                          className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-[#E5E3DF] text-slate-600 text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
-                        >
-                          {copiedItem === phone ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                              <span className="text-emerald-700 font-semibold">{t.copiedAction}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5 text-slate-400" />
-                              <span>{t.copyAction}</span>
-                            </>
-                          )}
-                        </button>
-                        <a
-                          href={"tel:" + phone.replace(/\s+/g, "")}
-                          className="px-3 py-1.5 rounded-lg bg-[#1B5888] hover:bg-[#12406A] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
-                        >
-                          <Phone className="w-3.5 h-3.5" />
-                          <span>{t.callAction}</span>
-                        </a>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {emails.length > 0 && (
-                <div className="space-y-2">
-                  {emails.map((email, idx) => (
-                    <div
-                      key={idx}
-                      className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl bg-[#F8F7F5] border border-[#E5E3DF] hover:border-slate-300 transition"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-white border border-[#E5E3DF] flex items-center justify-center flex-shrink-0">
-                          <Mail className="w-4 h-4 text-[#1B5888]" />
-                        </div>
-                        <span className="text-sm font-medium text-slate-900 truncate">{email}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(email)}
-                          className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-[#E5E3DF] text-slate-600 text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
-                        >
-                          {copiedItem === email ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                              <span className="text-emerald-700 font-semibold">{t.copiedAction}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5 text-slate-400" />
-                              <span>{t.copyAction}</span>
-                            </>
-                          )}
-                        </button>
-                        <a
-                          href={"mailto:" + email}
-                          className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
-                        >
-                          <Mail className="w-3.5 h-3.5" />
-                          <span>{t.emailAction}</span>
-                        </a>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
+          <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (isModal) setPreviewAgency(null);
+                openProfileRequestModal(agency);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-[#E5E3DF] text-slate-700 text-xs font-semibold transition cursor-pointer"
+            >
+              {t.profileReqTrigger}
+            </button>
             {!isPartner && !usesStanomer && (
               <Link
                 href="/agencies"
-                className="flex items-center justify-between w-full px-4 py-3 rounded-xl bg-[#F8F7F5] hover:bg-slate-100 border border-[#E5E3DF] text-slate-700 hover:text-slate-900 font-medium text-xs sm:text-sm transition group/cta"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B5888] hover:bg-[#12406A] text-white text-xs font-semibold transition"
               >
-                <span className="flex items-center gap-2 text-slate-600">
-                  <Building2 className="w-4 h-4 text-[#1B5888]" />
-                  <span>{t.ctaTitle}</span>
-                </span>
-                <span className="inline-flex items-center gap-1 text-[#1B5888] font-semibold">
-                  {t.ctaButton}
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
-                </span>
+                <span>{t.ctaButton}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             )}
           </div>
