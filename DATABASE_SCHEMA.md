@@ -777,6 +777,7 @@ Web sitesi üzerinden (`/real-estate-agencies`, `/find-agency`, `/acente-bul`) h
 
 #### RLS Politikaları (`public.view_clean_agencies`)
 * **`view_clean_agencies_select_policy`**: `FOR SELECT TO public USING (true)`
+* **Migration:** `migrations/2026-12-02_view_clean_agencies_flags.sql` (`is_partner` ve `uses_stanomer` alanları `agencies` tablosundan `COALESCE(..., false)` ile yansıtılır).
 
 ---
 

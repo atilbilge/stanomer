@@ -1,0 +1,34 @@
+-- ============================================================================
+-- VIEW: public.view_clean_agencies
+-- Exposes actual agencies.is_partner and agencies.uses_stanomer booleans
+-- instead of hardcoded false, while preserving exact column order & filters.
+-- ============================================================================
+
+CREATE OR REPLACE VIEW public.view_clean_agencies AS
+SELECT
+    a.id,
+    a.name AS acente_adi,
+    a.long_name AS resmi_tam_unvan,
+    a.city AS sehir,
+    a.address AS adres,
+    a.website AS web_sitesi,
+    string_agg(DISTINCT p.phone, ', '::text) AS telefonlar,
+    string_agg(DISTINCT e.email, ', '::text) AS eposta_adresleri,
+    COALESCE(a.is_partner, false) AS is_partner,
+    COALESCE(a.uses_stanomer, false) AS uses_stanomer
+FROM public.agencies a
+LEFT JOIN public.agency_phones p
+    ON a.id = p.agency_id
+LEFT JOIN public.agency_emails e
+    ON a.id = e.agency_id
+    AND (e.status IS NULL OR e.status <> 'BOUNCED'::text)
+    AND e.email <> 'estatesistem@gmail.com'::text
+GROUP BY
+    a.id,
+    a.name,
+    a.long_name,
+    a.city,
+    a.address,
+    a.website,
+    a.is_partner,
+    a.uses_stanomer;
