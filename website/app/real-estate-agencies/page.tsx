@@ -263,6 +263,94 @@ const PAGE_TEXTS: Record<Language, {
 };
 
 const POPULAR_CITIES = ["Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Pančevo", "Šabac", "Kruševac", "Inđija"];
+const SUPABASE_PAGE_SIZE = 1000;
+
+function parseCsvList(value?: string | null): string[] {
+  if (!value) return [];
+  return value.split(",").map((item) => item.trim()).filter(Boolean);
+}
+
+function parseWebsites(value?: string | null): string[] {
+  return parseCsvList(value).filter((w) => w.includes(".") && !/\s/.test(w));
+}
+
+function getCompletenessScore(agency: CleanAgency): number {
+  const hasWebsite = parseWebsites(agency.web_sitesi).length > 0;
+  const hasEmail = parseCsvList(agency.eposta_adresleri).length > 0;
+  const hasPhone = parseCsvList(agency.telefonlar).length > 0;
+  const hasAddress = Boolean((agency.adres || "").trim());
+
+  let score = 0;
+  if (agency.uses_stanomer === true) score += 1000;
+  if (agency.is_partner === true) score += 500;
+  if (hasWebsite && hasEmail) score += 40;
+  if (hasWebsite) score += 20;
+  if (hasEmail) score += 15;
+  if (hasPhone) score += 5;
+  if (hasAddress) score += 2;
+  return score;
+}
+
+async function fetchAllCleanAgencies(client: typeof supabase): Promise<{ rows: CleanAgency[]; totalCount: number | null; error: any }> {
+  const rows: CleanAgency[] = [];
+  let totalCount: number | null = null;
+  let from = 0;
+
+  while (true) {
+    const to = from + SUPABASE_PAGE_SIZE - 1;
+    const { data, count, error } = await client
+      .from("view_clean_agencies")
+      .select(
+        "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer",
+        { count: "exact" }
+      )
+      .order("id", { ascending: true })
+      .range(from, to);
+
+    if (error) {
+      return { rows, totalCount, error };
+    }
+
+    if (typeof count === "number") {
+      totalCount = count;
+    }
+
+    const chunk = (data || []) as CleanAgency[];
+    rows.push(...chunk);
+
+    if (chunk.length < SUPABASE_PAGE_SIZE || (totalCount !== null && rows.length >= totalCount)) {
+      break;
+    }
+    from += SUPABASE_PAGE_SIZE;
+  }
+
+  return { rows, totalCount, error: null };
+}
+
+async function fetchAllRawAgencies(client: typeof supabase): Promise<{ rows: any[]; error: any }> {
+  const rows: any[] = [];
+  let from = 0;
+
+  while (true) {
+    const to = from + SUPABASE_PAGE_SIZE - 1;
+    const { data, count, error } = await client
+      .from("agencies")
+      .select("id, name, long_name, city, address, website, is_partner, uses_stanomer", { count: "exact" })
+      .order("id", { ascending: true })
+      .range(from, to);
+
+    if (error) return { rows, error };
+    const chunk = data || [];
+    rows.push(...chunk);
+
+    if (chunk.length < SUPABASE_PAGE_SIZE || (typeof count === "number" && rows.length >= count)) {
+      break;
+    }
+    from += SUPABASE_PAGE_SIZE;
+  }
+
+  return { rows, error: null };
+}
 
 export default function FindAgencyPage() {
   const { lang } = useLanguage();
@@ -291,23 +379,10 @@ export default function FindAgencyPage() {
 
   useEffect(() => {
     async function fetchAgencies() {
-      // ── Client-side Local Storage Cache (24h) to eliminate repetitive PostgREST Egress ──
+      // Clear any stale legacy localStorage cache so live DB updates appear immediately
       if (typeof window !== "undefined") {
         try {
-          const cached = localStorage.getItem("stanomer_agencies_cache_v2");
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (
-              parsed &&
-              Array.isArray(parsed.agencies) &&
-              parsed.agencies.length > 0 &&
-              Date.now() - parsed.timestamp < 86400000 // 24 hours TTL
-            ) {
-              setAgencies(parsed.agencies);
-              setLoading(false);
-              return;
-            }
-          }
+          localStorage.removeItem("stanomer_agencies_cache_v2");
         } catch (_) {}
       }
 
@@ -315,137 +390,77 @@ export default function FindAgencyPage() {
       setError(null);
 
       try {
-        // Parallel fetch: profiles (strictly agency role only to prevent mass user payload),
-        // referral partners (for official partner badges) and directory agencies (lean column projection)
-        const [profilesRes, partnersRes, agenciesRes] = await Promise.all([
+        // Fetch agency logos (optional) and ALL rows from view_clean_agencies via paginated .range()
+        const [profilesRes, agenciesRes] = await Promise.all([
           supabase
             .from("profiles")
-            .select("email, company_name, full_name, logo_url, role")
+            .select("email, company_name, logo_url, role")
             .eq("role", "agency"),
-          supabase
-            .from("agency_referral_partners")
-            .select("agency_name, email"),
-          supabase
-            .from("view_clean_agencies")
-            .select("id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri")
-            .order("id", { ascending: true })
+          fetchAllCleanAgencies(supabase)
         ]);
 
-        const partnerNames = new Set<string>();
-        const partnerEmails = new Set<string>();
-        (partnersRes.data || []).forEach((p: any) => {
-          if (p.agency_name) partnerNames.add(p.agency_name.toLowerCase().trim());
-          if (p.email) partnerEmails.add(p.email.toLowerCase().trim());
-        });
-
-        const stanomerUserNames = new Set<string>();
-        const stanomerUserEmails = new Set<string>();
         const logoMap = new Map<string, string>();
-
         (profilesRes.data || []).forEach((p: any) => {
           const email = p.email ? p.email.toLowerCase().trim() : null;
           const company = p.company_name ? p.company_name.toLowerCase().trim() : null;
-          const fullName = p.full_name ? p.full_name.toLowerCase().trim() : null;
-
           if (p.logo_url) {
             if (email) logoMap.set(email, p.logo_url);
             if (company) logoMap.set(company, p.logo_url);
           }
-
-          // If profile has role='agency' or company_name, it's managing on Stanomer
-          if (p.role === "agency" || company) {
-            if (company) stanomerUserNames.add(company);
-            if (fullName && p.role === "agency") stanomerUserNames.add(fullName);
-            if (email) stanomerUserEmails.add(email);
-          }
         });
 
-        const checkMatch = (
-          name: string | null | undefined,
-          longName: string | null | undefined,
-          emailsStr: string | null | undefined,
-          namesSet: Set<string>,
-          emailsSet: Set<string>
-        ): boolean => {
-          if (name && namesSet.has(name.toLowerCase().trim())) return true;
-          if (longName && namesSet.has(longName.toLowerCase().trim())) return true;
-          if (emailsStr) {
-            const emails = emailsStr.split(",").map((e: string) => e.toLowerCase().trim());
-            for (const em of emails) {
-              if (emailsSet.has(em)) return true;
-            }
-          }
-          return false;
-        };
-
-        let data = agenciesRes.data;
-        let error = agenciesRes.error;
+        let data = agenciesRes.rows;
+        let queryError = agenciesRes.error;
 
         // If current database has 0 agencies (e.g. empty dev database on localhost),
-        // fallback to public production directory to ensure realistic listing
-        if (error || !data || data.length === 0) {
+        // fallback to public production directory with the same paginated .range() fetch
+        if (queryError || !data || data.length === 0) {
           try {
-            const prodRes = await prodPublicClient
-              .from("view_clean_agencies")
-              .select("id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri")
-              .order("id", { ascending: true });
-            if (prodRes.data && prodRes.data.length > 0) {
-              data = prodRes.data;
-              error = null;
+            const prodRes = await fetchAllCleanAgencies(prodPublicClient);
+            if (!prodRes.error && prodRes.rows.length > 0) {
+              data = prodRes.rows;
+              queryError = null;
             }
           } catch (e) {
             console.warn("Production directory public fallback error:", e);
           }
         }
 
-        if (error) {
-          console.error("Supabase view query error, trying fallback:", error);
-          const { data: rawAgencies, error: rawError } = await supabase
-            .from("agencies")
-            .select("id, name, long_name, city, address, website, is_partner, uses_stanomer");
-
+        if (queryError) {
+          console.error("Supabase view query error, trying fallback:", queryError);
+          const { rows: rawAgencies, error: rawError } = await fetchAllRawAgencies(supabase);
           if (rawError) throw rawError;
 
-          const mapped = (rawAgencies || []).map((a: any) => {
-            const isMatchedPartner = checkMatch(a.name, a.long_name, null, partnerNames, partnerEmails);
-            const isMatchedStanomer = checkMatch(a.name, a.long_name, null, stanomerUserNames, stanomerUserEmails);
+          const mapped: CleanAgency[] = rawAgencies.map((a: any) => {
             const logo = a.name ? logoMap.get(a.name.toLowerCase().trim()) : null;
             return {
               id: a.id,
               acente_adi: a.name,
-              resmi_tam_unvan: a.long_name,
-              sehir: a.city,
-              adres: a.address,
+              resmi_tam_unvan: a.long_name || null,
+              sehir: a.city || null,
+              adres: a.address || null,
               web_sitesi: a.website || null,
               telefonlar: null,
               eposta_adresleri: null,
-              is_partner: !!a.is_partner || isMatchedPartner,
-              uses_stanomer: !!a.uses_stanomer || isMatchedStanomer,
+              is_partner: a.is_partner === true,
+              uses_stanomer: a.uses_stanomer === true,
               logo_url: logo || null
             };
           });
           setAgencies(mapped);
-          if (typeof window !== "undefined") {
-            try {
-              localStorage.setItem("stanomer_agencies_cache_v2", JSON.stringify({ timestamp: Date.now(), agencies: mapped }));
-            } catch (_) {}
-          }
         } else {
-          const enriched = (data || []).map((a: any) => {
-            const isMatchedPartner = checkMatch(a.acente_adi, a.resmi_tam_unvan, a.eposta_adresleri, partnerNames, partnerEmails);
-            const isMatchedStanomer = checkMatch(a.acente_adi, a.resmi_tam_unvan, a.eposta_adresleri, stanomerUserNames, stanomerUserEmails);
-
+          const enriched: CleanAgency[] = data.map((a) => {
             let logo = a.logo_url || null;
             if (!logo) {
               if (a.acente_adi && logoMap.has(a.acente_adi.toLowerCase().trim())) {
-                logo = logoMap.get(a.acente_adi.toLowerCase().trim());
+                logo = logoMap.get(a.acente_adi.toLowerCase().trim()) || null;
               } else if (a.resmi_tam_unvan && logoMap.has(a.resmi_tam_unvan.toLowerCase().trim())) {
-                logo = logoMap.get(a.resmi_tam_unvan.toLowerCase().trim());
+                logo = logoMap.get(a.resmi_tam_unvan.toLowerCase().trim()) || null;
               } else if (a.eposta_adresleri) {
-                const emails = a.eposta_adresleri.split(",").map((e: string) => e.toLowerCase().trim());
-                for (const em of emails) {
-                  if (logoMap.has(em)) {
-                    logo = logoMap.get(em);
+                for (const em of parseCsvList(a.eposta_adresleri)) {
+                  const found = logoMap.get(em.toLowerCase());
+                  if (found) {
+                    logo = found;
                     break;
                   }
                 }
@@ -453,17 +468,12 @@ export default function FindAgencyPage() {
             }
             return {
               ...a,
-              is_partner: !!a.is_partner || isMatchedPartner,
-              uses_stanomer: !!a.uses_stanomer || isMatchedStanomer,
+              is_partner: a.is_partner === true,
+              uses_stanomer: a.uses_stanomer === true,
               logo_url: logo || null
             };
           });
           setAgencies(enriched);
-          if (typeof window !== "undefined") {
-            try {
-              localStorage.setItem("stanomer_agencies_cache_v2", JSON.stringify({ timestamp: Date.now(), agencies: enriched }));
-            } catch (_) {}
-          }
         }
       } catch (err: any) {
         console.error("Error fetching agencies:", err);
@@ -473,16 +483,14 @@ export default function FindAgencyPage() {
       }
     }
 
-
     fetchAgencies();
   }, []);
 
   const filteredAgencies = useMemo(() => {
-    // Priority 1: uses_stanomer is MOST IMPORTANT, Priority 2: is_partner
+    // Default sort: DB partner/Stanomer flags first, then most complete profiles (website + email -> website/email -> phone -> address -> missing)
     const sorted = [...agencies].sort((a, b) => {
-      const aScore = (a.uses_stanomer ? 10 : 0) + (a.is_partner ? 5 : 0);
-      const bScore = (b.uses_stanomer ? 10 : 0) + (b.is_partner ? 5 : 0);
-      if (aScore !== bScore) return bScore - aScore;
+      const scoreDiff = getCompletenessScore(b) - getCompletenessScore(a);
+      if (scoreDiff !== 0) return scoreDiff;
       return a.id - b.id;
     });
 
@@ -500,13 +508,13 @@ export default function FindAgencyPage() {
       }
 
       if (selectedCity) {
-        if ((item.sehir || "").toLowerCase() !== selectedCity.toLowerCase()) {
+        if ((item.sehir || "").trim().toLowerCase() !== selectedCity.toLowerCase()) {
           return false;
         }
       }
 
-      if (partnerOnly && !item.is_partner) return false;
-      if (stanomerOnly && !item.uses_stanomer) return false;
+      if (partnerOnly && item.is_partner !== true) return false;
+      if (stanomerOnly && item.uses_stanomer !== true) return false;
 
       return true;
     });
@@ -755,11 +763,17 @@ export default function FindAgencyPage() {
         {!loading && !error && visibleAgencies.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {visibleAgencies.map((agency) => {
-              const phoneCount = agency.telefonlar ? agency.telefonlar.split(",").filter(Boolean).length : 0;
-              const emailCount = agency.eposta_adresleri ? agency.eposta_adresleri.split(",").filter(Boolean).length : 0;
-              const websites = agency.web_sitesi ? agency.web_sitesi.split(",").map(w => w.trim()).filter(Boolean) : [];
-              const isPartner = !!agency.is_partner;
-              const usesStanomer = !!agency.uses_stanomer;
+              const phones = parseCsvList(agency.telefonlar);
+              const emails = parseCsvList(agency.eposta_adresleri);
+              const websites = parseWebsites(agency.web_sitesi);
+              const phoneCount = phones.length;
+              const emailCount = emails.length;
+              const cleanCity = (agency.sehir || "").trim();
+              const cleanAddress = (agency.adres || "").trim();
+              const cleanLongName = (agency.resmi_tam_unvan || "").trim();
+              const hasContactActions = phoneCount > 0 || emailCount > 0 || websites.length > 0;
+              const isPartner = agency.is_partner === true;
+              const usesStanomer = agency.uses_stanomer === true;
 
               return (
                 <div
@@ -818,10 +832,10 @@ export default function FindAgencyPage() {
                           <h3 className="font-semibold text-slate-900 text-base leading-snug group-hover:text-blue-600 transition-colors truncate" title={agency.acente_adi}>
                             {agency.acente_adi}
                           </h3>
-                          {agency.sehir && (
+                          {cleanCity && (
                             <span className="inline-flex items-center gap-1 text-xs text-slate-500 mt-0.5">
                               <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                              {agency.sehir}
+                              {cleanCity}
                             </span>
                           )}
                         </div>
@@ -832,85 +846,87 @@ export default function FindAgencyPage() {
                       </div>
                     </div>
 
-                    {agency.resmi_tam_unvan && agency.resmi_tam_unvan !== agency.acente_adi && (
+                    {cleanLongName && cleanLongName !== agency.acente_adi && (
                       <p className="text-xs text-slate-500 font-normal line-clamp-1">
-                        {agency.resmi_tam_unvan}
+                        {cleanLongName}
                       </p>
                     )}
 
-                    {agency.adres && (
+                    {cleanAddress && (
                       <p className="text-xs text-slate-500 flex items-start gap-1.5 leading-relaxed">
                         <MapPin className="w-3.5 h-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
-                        <span className="line-clamp-2">{agency.adres}</span>
+                        <span className="line-clamp-2">{cleanAddress}</span>
                       </p>
                     )}
                   </div>
 
-                  {/* ACTION BUTTONS (PHONE, EMAIL, WEBSITES) */}
-                  <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-                    {/* Single Phone Button */}
-                    {phoneCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => openPhoneModal(agency.acente_adi, agency.telefonlar!)}
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 font-medium transition cursor-pointer group/btn"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Phone className="w-3.5 h-3.5 text-slate-500 group-hover/btn:text-blue-600 transition-colors" />
-                          <span>{t.showPhones}</span>
-                          {phoneCount > 1 && (
-                            <span className="text-[10px] bg-slate-100 group-hover/btn:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">
-                              {phoneCount}
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[11px] text-slate-400 group-hover/btn:text-slate-600 font-normal">
-                          {t.callAction} →
-                        </span>
-                      </button>
-                    )}
+                  {/* ACTION BUTTONS (PHONE, EMAIL, WEBSITES) - rendered only when at least one contact field is populated */}
+                  {hasContactActions && (
+                    <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
+                      {/* Single Phone Button */}
+                      {phoneCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => openPhoneModal(agency.acente_adi, agency.telefonlar!)}
+                          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 font-medium transition cursor-pointer group/btn"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Phone className="w-3.5 h-3.5 text-slate-500 group-hover/btn:text-blue-600 transition-colors" />
+                            <span>{t.showPhones}</span>
+                            {phoneCount > 1 && (
+                              <span className="text-[10px] bg-slate-100 group-hover/btn:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">
+                                {phoneCount}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] text-slate-400 group-hover/btn:text-slate-600 font-normal">
+                            {t.callAction} →
+                          </span>
+                        </button>
+                      )}
 
-                    {/* Single Email Button */}
-                    {emailCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => openEmailModal(agency.acente_adi, agency.eposta_adresleri!)}
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 font-medium transition cursor-pointer group/btn"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Mail className="w-3.5 h-3.5 text-slate-500 group-hover/btn:text-violet-600 transition-colors" />
-                          <span>{t.showEmails}</span>
-                          {emailCount > 1 && (
-                            <span className="text-[10px] bg-slate-100 group-hover/btn:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">
-                              {emailCount}
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[11px] text-slate-400 group-hover/btn:text-slate-600 font-normal">
-                          {t.emailAction} →
-                        </span>
-                      </button>
-                    )}
+                      {/* Single Email Button */}
+                      {emailCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => openEmailModal(agency.acente_adi, agency.eposta_adresleri!)}
+                          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 font-medium transition cursor-pointer group/btn"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Mail className="w-3.5 h-3.5 text-slate-500 group-hover/btn:text-violet-600 transition-colors" />
+                            <span>{t.showEmails}</span>
+                            {emailCount > 1 && (
+                              <span className="text-[10px] bg-slate-100 group-hover/btn:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">
+                                {emailCount}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] text-slate-400 group-hover/btn:text-slate-600 font-normal">
+                            {t.emailAction} →
+                          </span>
+                        </button>
+                      )}
 
-                    {/* Websites */}
-                    {websites.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {websites.map((web, idx) => (
-                          <a
-                            key={idx}
-                            href={web.startsWith("http") ? web : "https://" + web}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 hover:border-slate-300 text-xs font-medium transition truncate max-w-full group/web"
-                          >
-                            <Globe className="w-3.5 h-3.5 text-slate-400 group-hover/web:text-blue-600 flex-shrink-0 transition-colors" />
-                            <span className="truncate">{web.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
-                            <ArrowUpRight className="w-3 h-3 text-slate-400 group-hover/web:text-slate-600 flex-shrink-0 opacity-70 group-hover/web:opacity-100 transition" />
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                      {/* Websites */}
+                      {websites.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {websites.map((web, idx) => (
+                            <a
+                              key={idx}
+                              href={/^https?:\/\//i.test(web) ? web : "https://" + web}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 hover:border-slate-300 text-xs font-medium transition truncate max-w-full group/web"
+                            >
+                              <Globe className="w-3.5 h-3.5 text-slate-400 group-hover/web:text-blue-600 flex-shrink-0 transition-colors" />
+                              <span className="truncate">{web.replace(/^https?:\/\//i, "").replace(/\/$/, "")}</span>
+                              <ArrowUpRight className="w-3 h-3 text-slate-400 group-hover/web:text-slate-600 flex-shrink-0 opacity-70 group-hover/web:opacity-100 transition" />
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* CTA + OPT-OUT FOOTER (non-partner, non-stanomer only) */}
                   {!isPartner && !usesStanomer && (
