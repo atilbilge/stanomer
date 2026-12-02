@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { 
   Building2, 
@@ -506,8 +506,10 @@ export default function FindAgencyPage() {
 
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedCity, setSelectedCity] = useState<string>("");
+  const [selectedAgencyId, setSelectedAgencyId] = useState<number | null>(null);
   const [partnerOnly, setPartnerOnly] = useState<boolean>(false);
   const [stanomerOnly, setStanomerOnly] = useState<boolean>(false);
+  const urlSyncedRef = useRef<boolean>(false);
 
   const [displayCount, setDisplayCount] = useState<number>(24);
 
@@ -710,6 +712,41 @@ export default function FindAgencyPage() {
     fetchAgencies();
   }, []);
 
+  // Hydrate filters from URL query params (?id=, ?q=, ?city=, ?partner=1, ?stanomer=1)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const idParam = params.get("id");
+    const qParam = params.get("q");
+    const cityParam = params.get("city");
+    const partnerParam = params.get("partner");
+    const stanomerParam = params.get("stanomer");
+
+    if (idParam && /^\d+$/.test(idParam.trim())) setSelectedAgencyId(Number(idParam.trim()));
+    if (qParam) setSearchQuery(qParam);
+    if (cityParam) setSelectedCity(cityParam);
+    if (partnerParam === "1" || partnerParam === "true") setPartnerOnly(true);
+    if (stanomerParam === "1" || stanomerParam === "true") setStanomerOnly(true);
+    urlSyncedRef.current = true;
+  }, []);
+
+  // Keep URL query params in sync with active filters (shareable shortcuts, no history spam)
+  useEffect(() => {
+    if (!urlSyncedRef.current || typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (selectedAgencyId !== null) params.set("id", String(selectedAgencyId));
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (selectedCity) params.set("city", selectedCity);
+    if (partnerOnly) params.set("partner", "1");
+    if (stanomerOnly) params.set("stanomer", "1");
+
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [selectedAgencyId, searchQuery, selectedCity, partnerOnly, stanomerOnly]);
+
   const filteredAgencies = useMemo(() => {
     // Default sort: DB partner/Stanomer flags first, then most complete profiles (website + email -> website/email -> phone -> address -> missing)
     const sorted = [...agencies].sort((a, b) => {
@@ -719,6 +756,10 @@ export default function FindAgencyPage() {
     });
 
     return sorted.filter((item) => {
+      if (selectedAgencyId !== null && item.id !== selectedAgencyId) {
+        return false;
+      }
+
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const matchName = (item.acente_adi || "").toLowerCase().includes(q);
@@ -742,7 +783,7 @@ export default function FindAgencyPage() {
 
       return true;
     });
-  }, [agencies, searchQuery, selectedCity, partnerOnly, stanomerOnly]);
+  }, [agencies, selectedAgencyId, searchQuery, selectedCity, partnerOnly, stanomerOnly]);
 
   const citiesList = useMemo(() => {
     const set = new Set<string>();
@@ -757,6 +798,7 @@ export default function FindAgencyPage() {
   const visibleAgencies = filteredAgencies.slice(0, displayCount);
 
   const resetFilters = () => {
+    setSelectedAgencyId(null);
     setSearchQuery("");
     setSelectedCity("");
     setPartnerOnly(false);
@@ -816,7 +858,10 @@ export default function FindAgencyPage() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  if (selectedAgencyId !== null) setSelectedAgencyId(null);
+                  setSearchQuery(e.target.value);
+                }}
                 placeholder={t.searchPlaceholder}
                 className="w-full bg-transparent px-4 py-3 text-slate-900 placeholder-slate-400 font-medium text-base focus:outline-none"
               />
@@ -889,7 +934,7 @@ export default function FindAgencyPage() {
                 <span>{t.filterPartner}</span>
               </label>
 
-              {(searchQuery || selectedCity || partnerOnly || stanomerOnly) && (
+              {(selectedAgencyId !== null || searchQuery || selectedCity || partnerOnly || stanomerOnly) && (
                 <button
                   type="button"
                   onClick={resetFilters}
