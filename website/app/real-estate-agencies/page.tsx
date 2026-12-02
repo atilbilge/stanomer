@@ -1100,13 +1100,13 @@ export default function FindAgencyPage() {
               </div>
 
               {/* Hero Quick Actions */}
-              <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+              <div className="flex flex-col items-stretch gap-2 flex-shrink-0 sm:min-w-[210px]">
                 {primaryWebHref && (
                   <a
                     href={primaryWebHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#12406A] text-xs sm:text-sm font-semibold shadow-sm transition"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#12406A] text-xs sm:text-sm font-semibold shadow-sm transition"
                   >
                     <Globe className="w-4 h-4 text-[#1B5888]" />
                     <span>{t.previewVisitWebsite}</span>
@@ -1117,7 +1117,7 @@ export default function FindAgencyPage() {
                 <button
                   type="button"
                   onClick={() => handleCopyProfileLink(agency.id)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-semibold transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-semibold transition cursor-pointer"
                 >
                   {copiedLinkId === agency.id ? (
                     <>
