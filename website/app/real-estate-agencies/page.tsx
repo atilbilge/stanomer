@@ -503,6 +503,31 @@ function parseWebsites(value?: string | null): string[] {
   return parseCsvList(value).filter((w) => w.includes(".") && !/\s/.test(w));
 }
 
+function getPrimaryWebsiteHost(websites: string[]): string | null {
+  const first = websites[0];
+  if (!first) return null;
+  const href = /^https?:\/\//i.test(first) ? first : "https://" + first;
+  try {
+    return new URL(href).hostname.replace(/^www\./i, "");
+  } catch (_) {
+    return null;
+  }
+}
+
+function getAgencyFaviconUrl(websites: string[]): string | null {
+  const host = getPrimaryWebsiteHost(websites);
+  return host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128` : null;
+}
+
+function getAgencyInitials(name?: string | null): string {
+  return (name || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || "")
+    .join("");
+}
+
 function getCompletenessScore(agency: CleanAgency): number {
   const hasWebsite = parseWebsites(agency.web_sitesi).length > 0;
   const hasEmail = parseCsvList(agency.eposta_adresleri).length > 0;
@@ -947,33 +972,20 @@ export default function FindAgencyPage() {
         ? primaryWeb
         : "https://" + primaryWeb
       : null;
-    let primaryHost: string | null = null;
-    if (primaryWebHref) {
-      try {
-        primaryHost = new URL(primaryWebHref).hostname.replace(/^www\./i, "");
-      } catch (_) {}
-    }
-
+    const primaryHost = getPrimaryWebsiteHost(websites);
+    const faviconUrl = getAgencyFaviconUrl(websites);
     const cleanCity = (agency.sehir || "").trim();
     const cleanAddress = (agency.adres || "").trim();
     const cleanLongName = (agency.resmi_tam_unvan || "").trim();
     const isPartner = agency.is_partner === true;
     const usesStanomer = agency.uses_stanomer === true;
     const hasAnyContact = phones.length > 0 || emails.length > 0 || websites.length > 0;
-    const brandIconUrl =
-      agency.logo_url ||
-      (primaryHost ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(primaryHost)}&sz=128` : null);
+    const brandIconUrl = agency.logo_url || faviconUrl;
     const mapsQuery = [agency.acente_adi, cleanAddress, cleanCity, "Serbia"].filter(Boolean).join(", ");
     const mapsHref = cleanAddress || cleanCity
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`
       : null;
-
-    const initials = (agency.acente_adi || "A")
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || "")
-      .join("");
+    const initials = getAgencyInitials(agency.acente_adi);
 
     return (
       <div
@@ -1051,8 +1063,14 @@ export default function FindAgencyPage() {
                       alt={agency.acente_adi}
                       className="w-full h-full object-contain"
                       onError={(e) => {
-                        (e.currentTarget.parentElement as HTMLElement).style.display = "none";
-                        const nextEl = (e.currentTarget.parentElement as HTMLElement).nextElementSibling;
+                        const img = e.currentTarget;
+                        if (faviconUrl && img.dataset.fallbackTried !== "1" && img.src !== faviconUrl) {
+                          img.dataset.fallbackTried = "1";
+                          img.src = faviconUrl;
+                          return;
+                        }
+                        (img.parentElement as HTMLElement).style.display = "none";
+                        const nextEl = (img.parentElement as HTMLElement).nextElementSibling;
                         if (nextEl) (nextEl as HTMLElement).classList.remove("hidden");
                       }}
                     />
@@ -1576,6 +1594,9 @@ export default function FindAgencyPage() {
               const hasContactActions = phoneCount > 0 || emailCount > 0 || websites.length > 0;
               const isPartner = agency.is_partner === true;
               const usesStanomer = agency.uses_stanomer === true;
+              const cardFaviconUrl = getAgencyFaviconUrl(websites);
+              const cardBrandIconUrl = agency.logo_url || cardFaviconUrl;
+              const cardInitials = getAgencyInitials(agency.acente_adi);
 
               return (
                 <div
@@ -1619,24 +1640,31 @@ export default function FindAgencyPage() {
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        {agency.logo_url ? (
-                          <div className="w-10 h-10 rounded-lg bg-white p-1 border border-slate-200 shadow-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        {cardBrandIconUrl ? (
+                          <div className="w-10 h-10 rounded-lg bg-white p-1.5 border border-[#E5E3DF] shadow-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
                             <img
-                              src={agency.logo_url}
+                              src={cardBrandIconUrl}
                               alt={agency.acente_adi}
+                              loading="lazy"
                               className="w-full h-full object-contain"
                               onError={(e) => {
-                                (e.currentTarget.parentElement as HTMLElement).style.display = "none";
-                                const nextEl = (e.currentTarget.parentElement as HTMLElement).nextElementSibling;
+                                const img = e.currentTarget;
+                                if (cardFaviconUrl && img.dataset.fallbackTried !== "1" && img.src !== cardFaviconUrl) {
+                                  img.dataset.fallbackTried = "1";
+                                  img.src = cardFaviconUrl;
+                                  return;
+                                }
+                                (img.parentElement as HTMLElement).style.display = "none";
+                                const nextEl = (img.parentElement as HTMLElement).nextElementSibling;
                                 if (nextEl) (nextEl as HTMLElement).classList.remove("hidden");
                               }}
                             />
                           </div>
                         ) : null}
-                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-slate-50 border border-slate-200 text-slate-500 ${
-                          agency.logo_url ? "hidden" : ""
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-[#12406A]/5 border border-[#1B5888]/20 text-[#12406A] font-semibold text-xs tracking-tight ${
+                          cardBrandIconUrl ? "hidden" : ""
                         }`}>
-                          <Building2 className="w-5 h-5 text-slate-500" />
+                          {cardInitials || <Building2 className="w-5 h-5 text-[#1B5888]" />}
                         </div>
 
                         <div className="min-w-0">
