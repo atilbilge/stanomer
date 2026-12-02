@@ -93,19 +93,17 @@ export async function POST(req: NextRequest) {
     const supabaseUrl =
       process.env.NEXT_PUBLIC_SUPABASE_URL ||
       "https://nbcbfmhztnnhfnapvaet.supabase.co";
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
     const anonKey =
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
       "sb_publishable_kY2aoizXZkGz2DsG6-sg-Q_Vm2Ef2mq";
-    const supabaseKey = serviceKey || anonKey;
 
     const insertRes = await fetch(`${supabaseUrl}/rest/v1/agency_profile_requests`, {
       method: "POST",
       headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${supabaseKey}`,
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
         "Content-Type": "application/json",
-        Prefer: serviceKey ? "return=representation" : "return=minimal",
+        Prefer: "return=minimal",
       },
       body: JSON.stringify({
         agency_id: parsedAgencyId,
@@ -125,13 +123,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, code: "save_failed", error: "Could not save request." }, { status: 500 });
     }
 
-    let insertedId: string | null = null;
-    if (serviceKey) {
-      const rows = await insertRes.json().catch(() => []);
-      if (Array.isArray(rows) && rows[0]?.id) {
-        insertedId = rows[0].id;
-      }
-    }
+    const insertedId: string | null = null;
 
     const apiKey = process.env.BREVO_API_KEY || process.env.NEXT_PUBLIC_BREVO_API_KEY || "";
     const senderEmail = process.env.BREVO_SENDER_EMAIL || "atilbilge@gmail.com";

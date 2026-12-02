@@ -28,6 +28,7 @@ ALTER TABLE public.agency_profile_requests ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE public.agency_profile_requests FROM anon, authenticated;
 GRANT INSERT ON TABLE public.agency_profile_requests TO anon, authenticated;
+GRANT ALL ON TABLE public.agency_profile_requests TO service_role;
 
 DROP POLICY IF EXISTS "Allow public insert on agency_profile_requests" ON public.agency_profile_requests;
 CREATE POLICY "Allow public insert on agency_profile_requests"

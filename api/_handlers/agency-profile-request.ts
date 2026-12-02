@@ -117,24 +117,22 @@ export async function handler(req: Request): Promise<Response> {
     }
 
     // 4. Persist PENDING request in Supabase public.agency_profile_requests
+    // Uses anon key (INSERT-only RLS policy) with return=minimal for least privilege.
     const supabaseUrl =
       process.env.NEXT_PUBLIC_SUPABASE_URL ||
       process.env.VERCEL_PROD_SUPABASE_URL ||
       "https://nbcbfmhztnnhfnapvaet.supabase.co";
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
     const anonKey =
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
       "sb_publishable_kY2aoizXZkGz2DsG6-sg-Q_Vm2Ef2mq";
-    const supabaseKey = serviceKey || anonKey;
 
     const insertRes = await fetch(`${supabaseUrl}/rest/v1/agency_profile_requests`, {
       method: "POST",
       headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${supabaseKey}`,
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
         "Content-Type": "application/json",
-        // Under anon RLS (INSERT-only, SELECT revoked), return=minimal avoids 403 on RETURNING
-        Prefer: serviceKey ? "return=representation" : "return=minimal",
+        Prefer: "return=minimal",
       },
       body: JSON.stringify({
         agency_id: parsedAgencyId,
@@ -154,13 +152,7 @@ export async function handler(req: Request): Promise<Response> {
       return jsonResponse({ success: false, code: "save_failed", error: "Could not save request." }, 500);
     }
 
-    let insertedId: string | null = null;
-    if (serviceKey) {
-      const rows = await insertRes.json().catch(() => []);
-      if (Array.isArray(rows) && rows[0]?.id) {
-        insertedId = rows[0].id;
-      }
-    }
+    const insertedId: string | null = null;
 
     // 5. Notify admin via Brevo (best-effort; DB insert already succeeded)
     const apiKey = process.env.BREVO_API_KEY || process.env.NEXT_PUBLIC_BREVO_API_KEY || "";
