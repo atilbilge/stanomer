@@ -124,6 +124,7 @@ export async function handler(req: Request): Promise<Response> {
       "https://nbcbfmhztnnhfnapvaet.supabase.co";
     const anonKey =
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      process.env.VERCEL_PROD_SUPABASE_ANON_KEY ||
       "sb_publishable_kY2aoizXZkGz2DsG6-sg-Q_Vm2Ef2mq";
 
     const insertRes = await fetch(`${supabaseUrl}/rest/v1/agency_profile_requests`, {
