@@ -41,6 +41,7 @@ interface CleanAgency {
   is_partner?: boolean | null;
   uses_stanomer?: boolean | null;
   logo_url?: string | null;
+  notes?: string | null;
 }
 
 
@@ -123,6 +124,7 @@ const PAGE_TEXTS: Record<Language, {
   previewAllAgencies: string;
   previewOwnerPrompt: string;
   previewOwnerSub: string;
+  previewAboutLabel: string;
 }> = {
   TR: {
     badge: "Sırbistan Emlak Rehberi",
@@ -195,7 +197,8 @@ const PAGE_TEXTS: Record<Language, {
     previewChannelsLabel: "Doğrudan İletişim Kanalları",
     previewAllAgencies: "Tüm Acenteleri Gör",
     previewOwnerPrompt: "Bu acenteyi mi temsil ediyorsunuz?",
-    previewOwnerSub: "Bilgilerinizi güncel tutun veya Stanomer ile portföyünüzü tek panelden yönetin."
+    previewOwnerSub: "Bilgilerinizi güncel tutun veya Stanomer ile portföyünüzü tek panelden yönetin.",
+    previewAboutLabel: "Acente Hakkında"
   },
   SR_LAT: {
     badge: "Registar Agencija U Srbiji",
@@ -268,7 +271,8 @@ const PAGE_TEXTS: Record<Language, {
     previewChannelsLabel: "Direktni kanali kontakta",
     previewAllAgencies: "Prikaži sve agencije",
     previewOwnerPrompt: "Predstavljate ovu agenciju?",
-    previewOwnerSub: "Ažurirajte podatke profila ili istražite kako Stanomer olakšava rad vašeg tima."
+    previewOwnerSub: "Ažurirajte podatke profila ili istražite kako Stanomer olakšava rad vašeg tima.",
+    previewAboutLabel: "O agenciji"
   },
   SR_CYR: {
     badge: "Регистар Агенција У Србији",
@@ -341,7 +345,8 @@ const PAGE_TEXTS: Record<Language, {
     previewChannelsLabel: "Директни канали контакта",
     previewAllAgencies: "Прикажи све агенције",
     previewOwnerPrompt: "Представљате ову агенцију?",
-    previewOwnerSub: "Ажурирајте податке профила или истражите како Станомер олакшава рад вашег тима."
+    previewOwnerSub: "Ажурирајте податке профила или истражите како Станомер олакшава рад вашег тима.",
+    previewAboutLabel: "О агенцији"
   },
   EN: {
     badge: "Serbia Real Estate Directory",
@@ -414,7 +419,8 @@ const PAGE_TEXTS: Record<Language, {
     previewChannelsLabel: "Direct Contact Channels",
     previewAllAgencies: "View All Agencies",
     previewOwnerPrompt: "Representing this agency?",
-    previewOwnerSub: "Keep your public profile up to date or explore Stanomer tools for your team."
+    previewOwnerSub: "Keep your public profile up to date or explore Stanomer tools for your team.",
+    previewAboutLabel: "About the Agency"
   },
   RU: {
     badge: "Каталог Агентств Сербии",
@@ -487,7 +493,8 @@ const PAGE_TEXTS: Record<Language, {
     previewChannelsLabel: "Прямые каналы связи",
     previewAllAgencies: "Все агентства",
     previewOwnerPrompt: "Вы представляете это агентство?",
-    previewOwnerSub: "Обновите данные профиля или узнайте, как Stanomer помогает управлять портфелем."
+    previewOwnerSub: "Обновите данные профиля или узнайте, как Stanomer помогает управлять портфелем.",
+    previewAboutLabel: "Об агентстве"
   }
 };
 
@@ -528,6 +535,72 @@ function getAgencyInitials(name?: string | null): string {
     .join("");
 }
 
+const ALLOWED_RICH_TAGS = new Set([
+  "p", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li", "h3", "h4", "a", "blockquote", "span"
+]);
+
+function escapeHtmlText(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function sanitizeRichNotes(raw?: string | null): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return "";
+
+  const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(trimmed);
+  if (!looksLikeHtml) {
+    // Plain text / lightweight markdown (**bold**, line breaks)
+    return trimmed
+      .split(/\n{2,}/)
+      .map((para) => {
+        const escaped = escapeHtmlText(para)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\n/g, "<br/>");
+        return `<p>${escaped}</p>`;
+      })
+      .join("");
+  }
+
+  // Strip dangerous blocks first, then sanitize via browser DOMParser when available
+  const stripped = trimmed
+    .replace(/<(script|style|iframe|object|embed)[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<(script|style|iframe|object|embed)[^>]*\/?>/gi, "");
+
+  if (typeof window === "undefined" || typeof DOMParser === "undefined") {
+    return escapeHtmlText(stripped);
+  }
+
+  const doc = new DOMParser().parseFromString(stripped, "text/html");
+  const cleanNode = (node: Node): string => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return escapeHtmlText(node.textContent || "");
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+
+    const el = node as HTMLElement;
+    const tag = el.tagName.toLowerCase();
+    const childrenHtml = Array.from(el.childNodes).map(cleanNode).join("");
+
+    if (!ALLOWED_RICH_TAGS.has(tag)) {
+      return childrenHtml;
+    }
+    if (tag === "br") return "<br/>";
+    if (tag === "a") {
+      const href = (el.getAttribute("href") || "").trim();
+      const safeHref = /^(https?:\/\/|mailto:|tel:)/i.test(href) ? href : "";
+      if (!safeHref) return childrenHtml;
+      return `<a href="${escapeHtmlText(safeHref)}" target="_blank" rel="noopener noreferrer" class="text-[#1B5888] underline underline-offset-2 hover:text-[#12406A]">${childrenHtml}</a>`;
+    }
+    return `<${tag}>${childrenHtml}</${tag}>`;
+  };
+
+  return Array.from(doc.body.childNodes).map(cleanNode).join("");
+}
+
 function getCompletenessScore(agency: CleanAgency): number {
   const hasWebsite = parseWebsites(agency.web_sitesi).length > 0;
   const hasEmail = parseCsvList(agency.eposta_adresleri).length > 0;
@@ -546,39 +619,50 @@ function getCompletenessScore(agency: CleanAgency): number {
 }
 
 async function fetchAllCleanAgencies(client: typeof supabase): Promise<{ rows: CleanAgency[]; totalCount: number | null; error: any }> {
-  const rows: CleanAgency[] = [];
-  let totalCount: number | null = null;
-  let from = 0;
+  const FULL_SELECT =
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes";
+  const LEGACY_SELECT =
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer";
 
-  while (true) {
-    const to = from + SUPABASE_PAGE_SIZE - 1;
-    const { data, count, error } = await client
-      .from("view_clean_agencies")
-      .select(
-        "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer",
-        { count: "exact" }
-      )
-      .order("id", { ascending: true })
-      .range(from, to);
+  const runPaged = async (selectCols: string) => {
+    const rows: CleanAgency[] = [];
+    let totalCount: number | null = null;
+    let from = 0;
 
-    if (error) {
-      return { rows, totalCount, error };
+    while (true) {
+      const to = from + SUPABASE_PAGE_SIZE - 1;
+      const { data, count, error } = await client
+        .from("view_clean_agencies")
+        .select(selectCols, { count: "exact" })
+        .order("id", { ascending: true })
+        .range(from, to);
+
+      if (error) {
+        return { rows, totalCount, error };
+      }
+
+      if (typeof count === "number") {
+        totalCount = count;
+      }
+
+      const chunk = (data || []) as unknown as CleanAgency[];
+      rows.push(...chunk);
+
+      if (chunk.length < SUPABASE_PAGE_SIZE || (totalCount !== null && rows.length >= totalCount)) {
+        break;
+      }
+      from += SUPABASE_PAGE_SIZE;
     }
 
-    if (typeof count === "number") {
-      totalCount = count;
-    }
+    return { rows, totalCount, error: null };
+  };
 
-    const chunk = (data || []) as CleanAgency[];
-    rows.push(...chunk);
-
-    if (chunk.length < SUPABASE_PAGE_SIZE || (totalCount !== null && rows.length >= totalCount)) {
-      break;
-    }
-    from += SUPABASE_PAGE_SIZE;
+  const primary = await runPaged(FULL_SELECT);
+  // Graceful fallback if view_clean_agencies hasn't been migrated with logo_url/notes yet
+  if (primary.error && (primary.error.code === "42703" || /logo_url|notes/i.test(primary.error.message || ""))) {
+    return runPaged(LEGACY_SELECT);
   }
-
-  return { rows, totalCount, error: null };
+  return primary;
 }
 
 async function fetchAllRawAgencies(client: typeof supabase): Promise<{ rows: any[]; error: any }> {
@@ -986,6 +1070,7 @@ export default function FindAgencyPage() {
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`
       : null;
     const initials = getAgencyInitials(agency.acente_adi);
+    const richNotesHtml = sanitizeRichNotes(agency.notes);
 
     return (
       <div
@@ -1344,6 +1429,21 @@ export default function FindAgencyPage() {
             )}
           </div>
         </div>
+
+        {/* Rich Text Notes / About Section (shown in detail showcase only when populated) */}
+        {richNotesHtml && (
+          <div className="px-6 sm:px-9 pb-7 bg-white">
+            <div className="p-5 sm:p-6 rounded-2xl bg-[#F8F7F5] border border-[#E5E3DF] space-y-2.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
+                {t.previewAboutLabel}
+              </span>
+              <div
+                className="text-sm text-slate-700 leading-relaxed space-y-2.5 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-slate-900 [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1 [&_strong]:font-semibold [&_strong]:text-slate-900 [&_blockquote]:border-l-2 [&_blockquote]:border-[#1B5888] [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-slate-600"
+                dangerouslySetInnerHTML={{ __html: richNotesHtml }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Warm Owner Footer Strip */}
         <div className="px-6 sm:px-9 py-4 bg-[#F8F7F5] border-t border-[#E5E3DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">

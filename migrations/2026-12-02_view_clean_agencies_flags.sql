@@ -1,8 +1,8 @@
 -- ============================================================================
 -- VIEW: public.view_clean_agencies
--- Exposes actual agencies.is_partner and agencies.uses_stanomer booleans
--- instead of hardcoded false, and excludes opted-out / hidden agencies
--- (status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')).
+-- Exposes actual agencies.is_partner, agencies.uses_stanomer, agencies.logo_url
+-- and agencies.notes (rich text shown in agency detail showcase), and excludes
+-- opted-out / hidden agencies (status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')).
 -- ============================================================================
 
 CREATE OR REPLACE VIEW public.view_clean_agencies AS
@@ -16,7 +16,9 @@ SELECT
     string_agg(DISTINCT p.phone, ', '::text) AS telefonlar,
     string_agg(DISTINCT e.email, ', '::text) AS eposta_adresleri,
     COALESCE(a.is_partner, false) AS is_partner,
-    COALESCE(a.uses_stanomer, false) AS uses_stanomer
+    COALESCE(a.uses_stanomer, false) AS uses_stanomer,
+    a.logo_url,
+    a.notes
 FROM public.agencies a
 LEFT JOIN public.agency_phones p
     ON a.id = p.agency_id
@@ -33,4 +35,6 @@ GROUP BY
     a.address,
     a.website,
     a.is_partner,
-    a.uses_stanomer;
+    a.uses_stanomer,
+    a.logo_url,
+    a.notes;

@@ -1821,6 +1821,8 @@ CREATE TABLE IF NOT EXISTS public.agencies (
     website TEXT DEFAULT NULL,
     is_partner BOOLEAN DEFAULT FALSE,
     uses_stanomer BOOLEAN DEFAULT FALSE,
+    logo_url TEXT DEFAULT NULL,
+    notes TEXT DEFAULT NULL,
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );
@@ -1878,6 +1880,8 @@ CREATE TABLE IF NOT EXISTS public.view_clean_agencies (
     eposta_adresleri TEXT DEFAULT NULL,
     is_partner BOOLEAN DEFAULT FALSE,
     uses_stanomer BOOLEAN DEFAULT FALSE,
+    logo_url TEXT DEFAULT NULL,
+    notes TEXT DEFAULT NULL,
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );
