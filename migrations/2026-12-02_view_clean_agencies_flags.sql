@@ -5,6 +5,10 @@
 -- opted-out / hidden agencies (status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')).
 -- ============================================================================
 
+-- Ensure columns exist on public.agencies (idempotent across Dev/Prod)
+ALTER TABLE public.agencies ADD COLUMN IF NOT EXISTS logo_url TEXT;
+ALTER TABLE public.agencies ADD COLUMN IF NOT EXISTS notes TEXT;
+
 CREATE OR REPLACE VIEW public.view_clean_agencies AS
 SELECT
     a.id,
