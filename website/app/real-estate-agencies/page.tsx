@@ -493,6 +493,8 @@ const PAGE_TEXTS: Record<Language, {
 
 const POPULAR_CITIES = ["Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Pančevo", "Šabac", "Kruševac", "Inđija"];
 const SUPABASE_PAGE_SIZE = 1000;
+// Directory opt-out / hidden agency IDs excluded from /real-estate-agencies
+const HIDDEN_AGENCY_IDS = new Set<number>([1422]);
 
 function parseCsvList(value?: string | null): string[] {
   if (!value) return [];
@@ -787,7 +789,9 @@ export default function FindAgencyPage() {
           const { rows: rawAgencies, error: rawError } = await fetchAllRawAgencies(supabase);
           if (rawError) throw rawError;
 
-          const mapped: CleanAgency[] = rawAgencies.map((a: any) => {
+          const mapped: CleanAgency[] = rawAgencies
+            .filter((a: any) => !HIDDEN_AGENCY_IDS.has(Number(a.id)))
+            .map((a: any) => {
             const logo = a.name ? logoMap.get(a.name.toLowerCase().trim()) : null;
             return {
               id: a.id,
@@ -805,7 +809,9 @@ export default function FindAgencyPage() {
           });
           setAgencies(mapped);
         } else {
-          const enriched: CleanAgency[] = data.map((a) => {
+          const enriched: CleanAgency[] = data
+            .filter((a) => !HIDDEN_AGENCY_IDS.has(Number(a.id)))
+            .map((a) => {
             let logo = a.logo_url || null;
             if (!logo) {
               if (a.acente_adi && logoMap.has(a.acente_adi.toLowerCase().trim())) {
