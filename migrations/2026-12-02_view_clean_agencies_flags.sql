@@ -1,7 +1,8 @@
 -- ============================================================================
 -- VIEW: public.view_clean_agencies
 -- Exposes actual agencies.is_partner and agencies.uses_stanomer booleans
--- instead of hardcoded false, while preserving exact column order & filters.
+-- instead of hardcoded false, and excludes opted-out / hidden agencies
+-- (status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')).
 -- ============================================================================
 
 CREATE OR REPLACE VIEW public.view_clean_agencies AS
@@ -23,6 +24,7 @@ LEFT JOIN public.agency_emails e
     ON a.id = e.agency_id
     AND (e.status IS NULL OR e.status <> 'BOUNCED'::text)
     AND e.email <> 'estatesistem@gmail.com'::text
+WHERE COALESCE(a.status, '') NOT IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')
 GROUP BY
     a.id,
     a.name,
