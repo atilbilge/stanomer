@@ -715,10 +715,14 @@ Sırbistan genelindeki kayıtlı emlak acentelerinin ana/üst veri tablosudur.
 | `name` | `TEXT` | NO | - | - | Acente Tanınan / Ticari Adı |
 | `long_name` | `TEXT` | YES | `NULL` | - | Resmi Sicil Ünvanı |
 | `city` | `TEXT` | YES | `NULL` | - | Şehir / Bölge |
+| `country` | `TEXT` | NO | `'RS'` | - | Ülke Kodu (`RS`, `ME`) |
 | `address` | `TEXT` | YES | `NULL` | - | Fiziksel Adres |
 | `website` | `TEXT` | YES | `NULL` | - | Web Sitesi URL |
+| `status` | `TEXT` | YES | `'NEW'` | - | Acente Durumu (`HIDDEN`, `OPTED_OUT`, `REMOVED` dizinden gizlenir) |
 | `is_partner` | `BOOLEAN` | YES | `false` | - | Stanomer Partner Acente mi? |
 | `uses_stanomer` | `BOOLEAN` | YES | `false` | - | Portföyünü Stanomer ile Yöneten Acente mi? |
+| `logo_url` | `TEXT` | YES | `NULL` | - | Acente Logo URL |
+| `notes` | `TEXT` | YES | `NULL` | - | Acente Tanıtım Notu (Rehber detay kartında gösterilir) |
 | `created_at` | `TIMESTAMPTZ` | YES | `now()` | - | Oluşturulma Tarihi |
 | `updated_at` | `TIMESTAMPTZ` | YES | `now()` | - | Güncellenme Tarihi |
 
@@ -735,6 +739,8 @@ Acentelere ait 1:N ilişkili telefon numaralarını saklayan child tablodur.
 | `id` | `BIGINT` | NO | `IDENTITY` | - | Birincil Anahtar |
 | `agency_id` | `BIGINT` | YES | `NULL` | `REFERENCES agencies(id) ON DELETE CASCADE` | Bağlı olduğu acente |
 | `phone` | `TEXT` | NO | - | - | Telefon Numarası |
+| `is_whatsapp` | `BOOLEAN` | NO | `false` | - | Numara WhatsApp üzerinden aktif mi? |
+| `is_viber` | `BOOLEAN` | NO | `false` | - | Numara Viber üzerinden aktif mi? |
 | `created_at` | `TIMESTAMPTZ` | YES | `now()` | - | Oluşturulma Tarihi |
 
 #### RLS Politikaları (`public.agency_phones`)
@@ -772,12 +778,16 @@ Web sitesi üzerinden (`/real-estate-agencies`, `/find-agency`, `/acente-bul`) h
 | `eposta_adresleri` | `TEXT` | YES | `NULL` | - | İletişim E-posta Adresleri |
 | `is_partner` | `BOOLEAN` | YES | `false` | - | Stanomer Anlaşmalı Partner Acente mi? |
 | `uses_stanomer` | `BOOLEAN` | YES | `false` | - | Portföyünü Stanomer ile Yöneten Acente mi? |
+| `logo_url` | `TEXT` | YES | `NULL` | - | Acente Logo URL |
+| `notes` | `TEXT` | YES | `NULL` | - | Acente Tanıtım Notu |
+| `country` | `TEXT` | NO | `'RS'` | - | Ülke Kodu (`RS`, `ME`) |
+| `phone_items` | `JSONB` | NO | `'[]'` | - | Kanal bayraklı telefon listesi (`[{ phone, is_whatsapp, is_viber }]`) |
 | `created_at` | `TIMESTAMPTZ` | YES | `now()` | - | Oluşturulma Tarihi |
 | `updated_at` | `TIMESTAMPTZ` | YES | `now()` | - | Güncellenme Tarihi |
 
 #### RLS Politikaları (`public.view_clean_agencies`)
 * **`view_clean_agencies_select_policy`**: `FOR SELECT TO public USING (true)`
-* **Migration:** `migrations/2026-12-02_view_clean_agencies_flags.sql` (`is_partner`, `uses_stanomer`, `logo_url` ve `notes` alanları `agencies` tablosundan yansıtılır; `status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')` olan acenteler dizinden otomatik gizlenir).
+* **Migration:** `migrations/2026-12-04_agency_phones_whatsapp_viber.sql` (`is_partner`, `uses_stanomer`, `logo_url`, `notes`, `country` ve `phone_items` alanları yansıtılır; `status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')` olan acenteler dizinden otomatik gizlenir).
 
 ---
 

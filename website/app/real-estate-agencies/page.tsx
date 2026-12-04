@@ -29,6 +29,12 @@ import { Navbar } from "../../components/Navbar";
 import { useLanguage, Language } from "../../components/LanguageProvider";
 import { supabase, prodPublicClient } from "../../lib/supabaseClient";
 
+interface PhoneItem {
+  phone: string;
+  is_whatsapp: boolean;
+  is_viber: boolean;
+}
+
 interface CleanAgency {
   id: number;
   acente_adi: string;
@@ -42,7 +48,11 @@ interface CleanAgency {
   uses_stanomer?: boolean | null;
   logo_url?: string | null;
   notes?: string | null;
+  country?: string | null;
+  phone_items?: PhoneItem[] | null;
 }
+
+type CountryCode = "RS" | "ME";
 
 
 interface ContactModalState {
@@ -50,6 +60,7 @@ interface ContactModalState {
   type: "phone" | "email";
   agencyName: string;
   items: string[];
+  phoneItems?: PhoneItem[];
 }
 
 const PAGE_TEXTS: Record<Language, {
@@ -57,7 +68,13 @@ const PAGE_TEXTS: Record<Language, {
   title: string;
   subtitle: string;
   searchPlaceholder: string;
+  allCountries: string;
+  countryRS: string;
+  countryME: string;
   allCities: string;
+  popularLabel: string;
+  loadError: string;
+  retry: string;
   filterPartner: string;
   filterStanomer: string;
   foundCount: string;
@@ -127,11 +144,17 @@ const PAGE_TEXTS: Record<Language, {
   previewAboutLabel: string;
 }> = {
   TR: {
-    badge: "Sırbistan Emlak Rehberi",
+    badge: "Sırbistan & Karadağ Emlak Rehberi",
     title: "Emlak Acenteleri",
-    subtitle: "Sırbistan genelindeki doğrulanmış emlak acentelerini inceleyin, telefon, e-posta veya web adresleri üzerinden iletişime geçin.",
-    searchPlaceholder: "Acente adı, şehir veya adres ara...",
+    subtitle: "Sırbistan ve Karadağ genelindeki doğrulanmış emlak acentelerini inceleyin, telefon, e-posta veya web adresleri üzerinden iletişime geçin.",
+    searchPlaceholder: "Acente adı, ülke, şehir veya adres ara...",
+    allCountries: "Tüm Ülkeler",
+    countryRS: "Sırbistan",
+    countryME: "Karadağ",
     allCities: "Tüm Şehirler",
+    popularLabel: "Popüler:",
+    loadError: "Veriler yüklenirken bir hata oluştu.",
+    retry: "Tekrar Deneyin",
     filterStanomer: "Portföyünü Stanomer ile Yönetenler",
     filterPartner: "Anlaşmalı Partnerler",
     foundCount: "Acente Bulundu",
@@ -193,7 +216,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "Bu acente için kayıtlı iletişim bilgisi bulunmuyor.",
     previewVisitWebsite: "Web Sitesini Ziyaret Et",
     previewOpenMap: "Haritada Aç",
-    previewDirectoryLabel: "Sırbistan Emlak Rehberi",
+    previewDirectoryLabel: "Sırbistan & Karadağ Emlak Rehberi",
     previewChannelsLabel: "Doğrudan İletişim Kanalları",
     previewAllAgencies: "Tüm Acenteleri Gör",
     previewOwnerPrompt: "Bu acenteyi mi temsil ediyorsunuz?",
@@ -201,11 +224,17 @@ const PAGE_TEXTS: Record<Language, {
     previewAboutLabel: "Acente Hakkında"
   },
   SR_LAT: {
-    badge: "Registar Agencija U Srbiji",
+    badge: "Registar Agencija — Srbija i Crna Gora",
     title: "Agencije Za Nekretnine",
-    subtitle: "Pretražite registrovane agencije za nekretnine u Srbiji i kontaktirajte ih direktno putem telefona, email-a ili veb sajta.",
-    searchPlaceholder: "Pretraži po nazivu, gradu ili adresi...",
+    subtitle: "Pretražite registrovane agencije za nekretnine u Srbiji i Crnoj Gori i kontaktirajte ih direktno putem telefona, email-a ili veb sajta.",
+    searchPlaceholder: "Pretraži po nazivu, državi, gradu ili adresi...",
+    allCountries: "Sve države",
+    countryRS: "Srbija",
+    countryME: "Crna Gora",
     allCities: "Svi gradovi",
+    popularLabel: "Popularno:",
+    loadError: "Došlo je do greške pri učitavanju podataka.",
+    retry: "Pokušaj ponovo",
     filterStanomer: "Upravlja Portfolijom Putem Stanomera",
     filterPartner: "Partner Agencije",
     foundCount: "Pronađeno agencija",
@@ -267,7 +296,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "Nema unetih kontakt podataka za ovu agenciju.",
     previewVisitWebsite: "Poseti veb sajt",
     previewOpenMap: "Otvori na mapi",
-    previewDirectoryLabel: "Registar agencija Srbije",
+    previewDirectoryLabel: "Registar agencija — Srbija i Crna Gora",
     previewChannelsLabel: "Direktni kanali kontakta",
     previewAllAgencies: "Prikaži sve agencije",
     previewOwnerPrompt: "Predstavljate ovu agenciju?",
@@ -275,11 +304,17 @@ const PAGE_TEXTS: Record<Language, {
     previewAboutLabel: "O agenciji"
   },
   SR_CYR: {
-    badge: "Регистар Агенција У Србији",
+    badge: "Регистар Агенција — Србија и Црна Гора",
     title: "Агенције За Некретнине",
-    subtitle: "Претражите регистроване агенције за некретнине у Србији и контактирајте их директно путем телефона, емаил-а или веб сајта.",
-    searchPlaceholder: "Претражи по називу, граду или адреси...",
+    subtitle: "Претражите регистроване агенције за некретнине у Србији и Црној Гори и контактирајте их директно путем телефона, емаил-а или веб сајта.",
+    searchPlaceholder: "Претражи по називу, држави, граду или адреси...",
+    allCountries: "Све државе",
+    countryRS: "Србија",
+    countryME: "Црна Гора",
     allCities: "Сви градови",
+    popularLabel: "Популарно:",
+    loadError: "Дошло је до грешке при учитавању података.",
+    retry: "Покушај поново",
     filterStanomer: "Управља Портфолијом Путем Станомера",
     filterPartner: "Партнер Агенције",
     foundCount: "Пронађено агенција",
@@ -341,7 +376,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "Нема унетих контакт података за ову агенцију.",
     previewVisitWebsite: "Посети веб сајт",
     previewOpenMap: "Отвори на мапи",
-    previewDirectoryLabel: "Регистар агенција Србије",
+    previewDirectoryLabel: "Регистар агенција — Србија и Црна Гора",
     previewChannelsLabel: "Директни канали контакта",
     previewAllAgencies: "Прикажи све агенције",
     previewOwnerPrompt: "Представљате ову агенцију?",
@@ -349,11 +384,17 @@ const PAGE_TEXTS: Record<Language, {
     previewAboutLabel: "О агенцији"
   },
   EN: {
-    badge: "Serbia Real Estate Directory",
+    badge: "Serbia & Montenegro Real Estate Directory",
     title: "Real Estate Agencies",
-    subtitle: "Explore registered real estate agencies across Serbia and contact them directly via phone, email, or official website.",
-    searchPlaceholder: "Search by agency name, city or address...",
+    subtitle: "Explore registered real estate agencies across Serbia and Montenegro and contact them directly via phone, email, or official website.",
+    searchPlaceholder: "Search by agency name, country, city or address...",
+    allCountries: "All Countries",
+    countryRS: "Serbia",
+    countryME: "Montenegro",
     allCities: "All Cities",
+    popularLabel: "Popular:",
+    loadError: "An error occurred while loading agencies.",
+    retry: "Try Again",
     filterStanomer: "Manages Portfolio with Stanomer",
     filterPartner: "Official Partners",
     foundCount: "Agencies Found",
@@ -415,7 +456,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "No contact details listed for this agency yet.",
     previewVisitWebsite: "Visit Website",
     previewOpenMap: "Open in Maps",
-    previewDirectoryLabel: "Serbia Real Estate Directory",
+    previewDirectoryLabel: "Serbia & Montenegro Real Estate Directory",
     previewChannelsLabel: "Direct Contact Channels",
     previewAllAgencies: "View All Agencies",
     previewOwnerPrompt: "Representing this agency?",
@@ -423,11 +464,17 @@ const PAGE_TEXTS: Record<Language, {
     previewAboutLabel: "About the Agency"
   },
   RU: {
-    badge: "Каталог Агентств Сербии",
+    badge: "Каталог Агентств Сербии и Черногории",
     title: "Агентства Недвижимости",
-    subtitle: "Ищите зарегистрированные агентства недвижимости по всей Сербии и связывайтесь с ними напрямую по телефону, email или через сайт.",
-    searchPlaceholder: "Поиск по названию, городу или адресу...",
+    subtitle: "Ищите зарегистрированные агентства недвижимости по всей Сербии и Черногории и связывайтесь с ними напрямую по телефону, email или через сайт.",
+    searchPlaceholder: "Поиск по названию, стране, городу или адресу...",
+    allCountries: "Все страны",
+    countryRS: "Сербия",
+    countryME: "Черногория",
     allCities: "Все города",
+    popularLabel: "Популярные:",
+    loadError: "Произошла ошибка при загрузке данных.",
+    retry: "Повторить",
     filterStanomer: "Управляет Портфелем через Stanomer",
     filterPartner: "Официальные Партнеры",
     foundCount: "Агентств найдено",
@@ -489,7 +536,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "Контактные данные для этого агентства не указаны.",
     previewVisitWebsite: "Перейти на сайт",
     previewOpenMap: "Открыть на карте",
-    previewDirectoryLabel: "Каталог агентств Сербии",
+    previewDirectoryLabel: "Каталог агентств Сербии и Черногории",
     previewChannelsLabel: "Прямые каналы связи",
     previewAllAgencies: "Все агентства",
     previewOwnerPrompt: "Вы представляете это агентство?",
@@ -498,12 +545,107 @@ const PAGE_TEXTS: Record<Language, {
   }
 };
 
-const POPULAR_CITIES = ["Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Pančevo", "Šabac", "Kruševac", "Inđija"];
+const POPULAR_CITIES_BY_COUNTRY: Record<"" | CountryCode, string[]> = {
+  "": ["Beograd", "Novi Sad", "Niš", "Budva", "Podgorica", "Tivat", "Kotor", "Herceg Novi"],
+  RS: ["Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Pančevo", "Šabac", "Kruševac", "Inđija"],
+  ME: ["Budva", "Podgorica", "Tivat", "Kotor", "Herceg Novi", "Bar", "Ulcinj", "Nikšić", "Kolašin"],
+};
 const SUPABASE_PAGE_SIZE = 1000;
+
+function normalizeCountryCode(value?: string | null): CountryCode {
+  return (value || "").trim().toUpperCase() === "ME" ? "ME" : "RS";
+}
+
+const COUNTRY_SEARCH_ALIASES: Record<CountryCode, string[]> = {
+  RS: ["rs", "serbia", "srbija", "sırbistan", "sirbistan", "србија", "сербия"],
+  ME: ["me", "montenegro", "crna gora", "karadağ", "karadag", "црна гора", "черногория"],
+};
 
 function parseCsvList(value?: string | null): string[] {
   if (!value) return [];
   return value.split(",").map((item) => item.trim()).filter(Boolean);
+}
+
+function getAgencyPhoneItems(agency: CleanAgency): PhoneItem[] {
+  if (Array.isArray(agency.phone_items) && agency.phone_items.length > 0) {
+    return agency.phone_items
+      .filter((p) => p && typeof p.phone === "string" && p.phone.trim())
+      .map((p) => ({
+        phone: p.phone.trim(),
+        is_whatsapp: Boolean(p.is_whatsapp) || /\b(whatsapp|wa)\b/i.test(p.phone),
+        is_viber: Boolean(p.is_viber) || /\bviber\b/i.test(p.phone),
+      }));
+  }
+  return parseCsvList(agency.telefonlar).map((phone) => ({
+    phone,
+    is_whatsapp: /\b(whatsapp|wa)\b/i.test(phone),
+    is_viber: /\bviber\b/i.test(phone),
+  }));
+}
+
+function extractDialablePhone(raw: string): string {
+  // Remove optional trunk "(0)" after country code e.g. "+382 (0)33 453 990" -> "+382 33 453 990"
+  const normalized = raw.replace(/\(\s*0\s*\)/g, "");
+  const match = normalized.match(/\+?\d[\d\s\-/.()]{5,}/);
+  const target = match ? match[0] : normalized;
+  const hasPlus = target.trim().startsWith("+");
+  const digits = target.replace(/\D/g, "");
+  return digits ? (hasPlus ? `+${digits}` : digits) : "";
+}
+
+function getWhatsAppHref(raw: string): string | null {
+  const dialable = extractDialablePhone(raw).replace(/^\+/, "");
+  return dialable.length >= 7 ? `https://wa.me/${dialable}` : null;
+}
+
+function getViberHref(raw: string): string | null {
+  const dialable = extractDialablePhone(raw);
+  const digits = dialable.replace(/^\+/, "");
+  return digits.length >= 7 ? `viber://chat?number=${encodeURIComponent(`+${digits}`)}` : null;
+}
+
+function parsePhoneDisplay(raw: string): { number: string; note: string | null } {
+  // Strip redundant WhatsApp / Viber text tags first
+  const withoutChannel = raw
+    .replace(/\(\s*(whatsapp|whats\s*app|wa|viber)(\s*[,/&+]\s*(whatsapp|whats\s*app|wa|viber))*\s*\)/gi, "")
+    .replace(/\b(whatsapp|whats\s*app|viber)\b\s*[:\-]?\s*/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  // Extract the phone number portion and any remaining human/office note (e.g. "Viktoriji Moroz: +382..." or "+382... (Budva)")
+  const phoneMatch = withoutChannel.match(/\+?\d[\d\s\-/.()]{5,}\d/);
+  if (!phoneMatch) {
+    return { number: withoutChannel || raw.trim(), note: null };
+  }
+
+  const number = phoneMatch[0].replace(/\s{2,}/g, " ").trim();
+  const remainder = withoutChannel
+    .replace(phoneMatch[0], " ")
+    .replace(/[()]/g, " ")
+    .replace(/^[\s,:;\-/]+|[\s,:;\-/]+$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  return {
+    number,
+    note: remainder.length > 0 ? remainder : null,
+  };
+}
+
+function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2Zm5.8 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.42-.13-.97-.32-1.67-.62-2.94-1.27-4.86-4.23-5.01-4.43-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.83 2.04.9 2.19.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.93-1.15.2-.29.39-.24.66-.15.27.1 1.72.81 2.01.96.29.15.49.22.56.34.07.12.07.71-.17 1.39Z" />
+    </svg>
+  );
+}
+
+function ViberIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M11.4 2C6.7 2 3 5.4 3 10c0 2.4 1 4.5 2.7 6v3.7c0 .3.3.5.6.3l3.1-1.9c.6.1 1.3.2 2 .2 4.7 0 8.6-3.4 8.6-8.3S16.1 2 11.4 2Zm4.7 11.8c-.2.6-1.1 1.1-1.6 1.2-.4.1-.9.1-1.5-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2.1.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .5.4.2.5.7 1.7.8 1.9.1.1.1.3 0 .4l-.3.4c-.1.2-.3.3-.4.4-.1.1-.2.3-.1.5.2.3.7 1.1 1.5 1.8 1 .9 1.8 1.2 2.1 1.3.2.1.4.1.5-.1.2-.2.6-.7.8-.9.2-.2.3-.2.6-.1.2.1 1.5.7 1.7.8.2.1.4.2.5.3 0 .1 0 .6-.2 1.2Z" />
+    </svg>
+  );
 }
 
 function parseWebsites(value?: string | null): string[] {
@@ -620,6 +762,10 @@ function getCompletenessScore(agency: CleanAgency): number {
 
 async function fetchAllCleanAgencies(client: typeof supabase): Promise<{ rows: CleanAgency[]; totalCount: number | null; error: any }> {
   const FULL_SELECT =
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items";
+  const COUNTRY_ONLY_SELECT =
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country";
+  const NOTES_ONLY_SELECT =
     "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes";
   const LEGACY_SELECT =
     "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer";
@@ -658,9 +804,17 @@ async function fetchAllCleanAgencies(client: typeof supabase): Promise<{ rows: C
   };
 
   const primary = await runPaged(FULL_SELECT);
-  // Graceful fallback if view_clean_agencies hasn't been migrated with logo_url/notes yet
-  if (primary.error && (primary.error.code === "42703" || /logo_url|notes/i.test(primary.error.message || ""))) {
-    return runPaged(LEGACY_SELECT);
+  // Graceful fallback if view_clean_agencies hasn't been migrated with phone_items/country/logo_url/notes yet
+  if (primary.error && (primary.error.code === "42703" || /phone_items|country|logo_url|notes/i.test(primary.error.message || ""))) {
+    const withCountry = await runPaged(COUNTRY_ONLY_SELECT);
+    if (withCountry.error && (withCountry.error.code === "42703" || /country|logo_url|notes/i.test(withCountry.error.message || ""))) {
+      const withNotes = await runPaged(NOTES_ONLY_SELECT);
+      if (withNotes.error && (withNotes.error.code === "42703" || /logo_url|notes/i.test(withNotes.error.message || ""))) {
+        return runPaged(LEGACY_SELECT);
+      }
+      return withNotes;
+    }
+    return withCountry;
   }
   return primary;
 }
@@ -699,6 +853,7 @@ export default function FindAgencyPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedCountry, setSelectedCountry] = useState<"" | CountryCode>("");
   const [selectedCity, setSelectedCity] = useState<string>("");
   const [selectedAgencyId, setSelectedAgencyId] = useState<number | null>(null);
   const [partnerOnly, setPartnerOnly] = useState<boolean>(false);
@@ -884,7 +1039,8 @@ export default function FindAgencyPage() {
               eposta_adresleri: null,
               is_partner: a.is_partner === true,
               uses_stanomer: a.uses_stanomer === true,
-              logo_url: logo || null
+              logo_url: logo || null,
+              country: normalizeCountryCode(a.country)
             };
           });
           setAgencies(mapped);
@@ -910,14 +1066,15 @@ export default function FindAgencyPage() {
               ...a,
               is_partner: a.is_partner === true,
               uses_stanomer: a.uses_stanomer === true,
-              logo_url: logo || null
+              logo_url: logo || null,
+              country: normalizeCountryCode(a.country)
             };
           });
           setAgencies(enriched);
         }
       } catch (err: any) {
         console.error("Error fetching agencies:", err);
-        setError("Veriler yüklenirken bir hata oluştu.");
+        setError(t.loadError);
       } finally {
         setLoading(false);
       }
@@ -926,18 +1083,20 @@ export default function FindAgencyPage() {
     fetchAgencies();
   }, []);
 
-  // Hydrate filters from URL query params (?id=, ?q=, ?city=, ?partner=1, ?stanomer=1)
+  // Hydrate filters from URL query params (?id=, ?q=, ?country=, ?city=, ?partner=1, ?stanomer=1)
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const idParam = params.get("id");
     const qParam = params.get("q");
+    const countryParam = (params.get("country") || "").trim().toUpperCase();
     const cityParam = params.get("city");
     const partnerParam = params.get("partner");
     const stanomerParam = params.get("stanomer");
 
     if (idParam && /^\d+$/.test(idParam.trim())) setSelectedAgencyId(Number(idParam.trim()));
     if (qParam) setSearchQuery(qParam);
+    if (countryParam === "RS" || countryParam === "ME") setSelectedCountry(countryParam);
     if (cityParam) setSelectedCity(cityParam);
     if (partnerParam === "1" || partnerParam === "true") setPartnerOnly(true);
     if (stanomerParam === "1" || stanomerParam === "true") setStanomerOnly(true);
@@ -950,6 +1109,7 @@ export default function FindAgencyPage() {
     const params = new URLSearchParams();
     if (selectedAgencyId !== null) params.set("id", String(selectedAgencyId));
     if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (selectedCountry) params.set("country", selectedCountry);
     if (selectedCity) params.set("city", selectedCity);
     if (partnerOnly) params.set("partner", "1");
     if (stanomerOnly) params.set("stanomer", "1");
@@ -959,7 +1119,7 @@ export default function FindAgencyPage() {
     if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [selectedAgencyId, searchQuery, selectedCity, partnerOnly, stanomerOnly]);
+  }, [selectedAgencyId, searchQuery, selectedCountry, selectedCity, partnerOnly, stanomerOnly]);
 
   const filteredAgencies = useMemo(() => {
     // Default sort: DB partner/Stanomer flags first, then most complete profiles (website + email -> website/email -> phone -> address -> missing)
@@ -974,14 +1134,20 @@ export default function FindAgencyPage() {
         return false;
       }
 
+      const itemCountry = normalizeCountryCode(item.country);
+      if (selectedCountry && itemCountry !== selectedCountry) {
+        return false;
+      }
+
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const matchName = (item.acente_adi || "").toLowerCase().includes(q);
         const matchLongName = (item.resmi_tam_unvan || "").toLowerCase().includes(q);
         const matchCity = (item.sehir || "").toLowerCase().includes(q);
         const matchAddress = (item.adres || "").toLowerCase().includes(q);
+        const matchCountry = COUNTRY_SEARCH_ALIASES[itemCountry].some((alias) => alias.includes(q));
 
-        if (!matchName && !matchLongName && !matchCity && !matchAddress) {
+        if (!matchName && !matchLongName && !matchCity && !matchAddress && !matchCountry) {
           return false;
         }
       }
@@ -997,36 +1163,68 @@ export default function FindAgencyPage() {
 
       return true;
     });
-  }, [agencies, selectedAgencyId, searchQuery, selectedCity, partnerOnly, stanomerOnly]);
+  }, [agencies, selectedAgencyId, selectedCountry, searchQuery, selectedCity, partnerOnly, stanomerOnly]);
+
+  const countryCounts = useMemo(() => {
+    let rs = 0;
+    let me = 0;
+    agencies.forEach((a) => {
+      if (normalizeCountryCode(a.country) === "ME") me += 1;
+      else rs += 1;
+    });
+    return { all: agencies.length, RS: rs, ME: me };
+  }, [agencies]);
 
   const citiesList = useMemo(() => {
     const set = new Set<string>();
     agencies.forEach((a) => {
+      if (selectedCountry && normalizeCountryCode(a.country) !== selectedCountry) {
+        return;
+      }
       if (a.sehir && a.sehir.trim()) {
         set.add(a.sehir.trim());
       }
     });
-    return Array.from(set).sort();
-  }, [agencies]);
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [agencies, selectedCountry]);
+
+  const popularCities = POPULAR_CITIES_BY_COUNTRY[selectedCountry];
+
+  const handleSelectCountry = (nextCountry: "" | CountryCode) => {
+    setSelectedCountry(nextCountry);
+    if (selectedCity) {
+      const stillExists = agencies.some(
+        (a) =>
+          (!nextCountry || normalizeCountryCode(a.country) === nextCountry) &&
+          (a.sehir || "").trim().toLowerCase() === selectedCity.toLowerCase()
+      );
+      if (!stillExists) setSelectedCity("");
+    }
+    setDisplayCount(24);
+  };
+
+  const getCountryLabel = (code?: string | null) =>
+    normalizeCountryCode(code) === "ME" ? t.countryME : t.countryRS;
 
   const visibleAgencies = filteredAgencies.slice(0, displayCount);
 
   const resetFilters = () => {
     setSelectedAgencyId(null);
     setSearchQuery("");
+    setSelectedCountry("");
     setSelectedCity("");
     setPartnerOnly(false);
     setStanomerOnly(false);
     setDisplayCount(24);
   };
 
-  const openPhoneModal = (agencyName: string, phoneStr: string) => {
-    const items = phoneStr.split(",").map(p => p.trim()).filter(Boolean);
+  const openPhoneModal = (agencyName: string, phoneItems: PhoneItem[]) => {
     setModal({
       isOpen: true,
       type: "phone",
       agencyName,
-      items
+      items: phoneItems.map((p) => p.phone),
+      phoneItems,
     });
   };
 
@@ -1047,7 +1245,8 @@ export default function FindAgencyPage() {
   };
 
   const renderAgencyShowcase = (agency: CleanAgency, isModal: boolean) => {
-    const phones = parseCsvList(agency.telefonlar);
+    const phoneItems = getAgencyPhoneItems(agency);
+    const phones = phoneItems.map((p) => p.phone);
     const emails = parseCsvList(agency.eposta_adresleri);
     const websites = parseWebsites(agency.web_sitesi);
     const primaryWeb = websites[0] || null;
@@ -1065,7 +1264,10 @@ export default function FindAgencyPage() {
     const usesStanomer = agency.uses_stanomer === true;
     const hasAnyContact = phones.length > 0 || emails.length > 0 || websites.length > 0;
     const brandIconUrl = agency.logo_url || faviconUrl;
-    const mapsQuery = [agency.acente_adi, cleanAddress, cleanCity, "Serbia"].filter(Boolean).join(", ");
+    const agencyCountry = normalizeCountryCode(agency.country);
+    const agencyCountryLabel = getCountryLabel(agencyCountry);
+    const mapsCountryName = agencyCountry === "ME" ? "Montenegro" : "Serbia";
+    const mapsQuery = [agency.acente_adi, cleanAddress, cleanCity, mapsCountryName].filter(Boolean).join(", ");
     const mapsHref = cleanAddress || cleanCity
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`
       : null;
@@ -1193,10 +1395,12 @@ export default function FindAgencyPage() {
                     {agency.acente_adi}
                   </h2>
 
-                  {cleanCity && (
+                  {(cleanCity || agencyCountryLabel) && (
                     <p className="inline-flex items-center gap-1.5 text-sm text-blue-100 font-medium">
                       <MapPin className="w-4 h-4 text-blue-200 flex-shrink-0" />
-                      <span>{cleanCity}</span>
+                      <span>
+                        {cleanCity ? `${cleanCity}, ${agencyCountryLabel}` : agencyCountryLabel}
+                      </span>
                     </p>
                   )}
                 </div>
@@ -1340,47 +1544,100 @@ export default function FindAgencyPage() {
               </div>
             )}
 
-            {phones.length > 0 && (
-              <div className="space-y-2">
-                {phones.map((phone, idx) => (
-                  <div
-                    key={idx}
-                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F7F5] border border-[#E5E3DF] hover:border-slate-300 transition"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-white border border-[#E5E3DF] flex items-center justify-center flex-shrink-0">
-                        <Phone className="w-4 h-4 text-[#1B5888]" />
+            {phoneItems.length > 0 && (
+              <div className="space-y-2.5">
+                {phoneItems.map((phoneItem, idx) => {
+                  const phone = phoneItem.phone;
+                  const { number: displayNumber, note: phoneNote } = parsePhoneDisplay(phone);
+                  const dialable = extractDialablePhone(phone) || displayNumber.replace(/\s+/g, "");
+                  const waHref = phoneItem.is_whatsapp ? getWhatsAppHref(phone) : null;
+                  const viberHref = phoneItem.is_viber ? getViberHref(phone) : null;
+
+                  return (
+                    <div
+                      key={idx}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F7F5] border border-[#E5E3DF] hover:border-slate-300 transition"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ${
+                            phoneItem.is_whatsapp && !phoneItem.is_viber
+                              ? "bg-emerald-50 border-emerald-200/80 text-emerald-600"
+                              : phoneItem.is_viber && !phoneItem.is_whatsapp
+                              ? "bg-violet-50 border-violet-200/80 text-violet-600"
+                              : "bg-white border-[#E5E3DF] text-[#1B5888]"
+                          }`}
+                        >
+                          {phoneItem.is_whatsapp && !phoneItem.is_viber ? (
+                            <WhatsAppIcon className="w-4 h-4" />
+                          ) : phoneItem.is_viber && !phoneItem.is_whatsapp ? (
+                            <ViberIcon className="w-4 h-4" />
+                          ) : (
+                            <Phone className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-sm font-medium text-slate-900 tabular-nums block">
+                            {displayNumber}
+                          </span>
+                          {phoneNote && (
+                            <span className="text-xs text-slate-500 font-normal block truncate">
+                              {phoneNote}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <span className="text-sm font-semibold text-slate-900 truncate font-mono">{phone}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(phone)}
-                        className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-[#E5E3DF] text-slate-600 text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
-                      >
-                        {copiedItem === phone ? (
-                          <>
+
+                      <div className="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-center">
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(displayNumber)}
+                          title={copiedItem === displayNumber ? t.copiedAction : t.copyAction}
+                          aria-label={copiedItem === displayNumber ? t.copiedAction : t.copyAction}
+                          className="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 border border-[#E5E3DF] text-slate-500 hover:text-slate-800 inline-flex items-center justify-center transition cursor-pointer"
+                        >
+                          {copiedItem === displayNumber ? (
                             <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            <span className="text-emerald-700 font-semibold">{t.copiedAction}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5 text-slate-400" />
-                            <span>{t.copyAction}</span>
-                          </>
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+
+                        {waHref && (
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={t.profileReqChannelWhatsapp}
+                            className="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
+                          >
+                            <WhatsAppIcon className="w-3.5 h-3.5" />
+                            <span>{t.profileReqChannelWhatsapp}</span>
+                          </a>
                         )}
-                      </button>
-                      <a
-                        href={"tel:" + phone.replace(/\s+/g, "")}
-                        className="px-3.5 py-1.5 rounded-lg bg-[#1B5888] hover:bg-[#12406A] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
-                      >
-                        <Phone className="w-3.5 h-3.5" />
-                        <span>{t.callAction}</span>
-                      </a>
+
+                        {viberHref && (
+                          <a
+                            href={viberHref}
+                            title={t.profileReqChannelViber}
+                            className="h-8 px-2.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
+                          >
+                            <ViberIcon className="w-3.5 h-3.5" />
+                            <span>{t.profileReqChannelViber}</span>
+                          </a>
+                        )}
+
+                        <a
+                          href={`tel:${dialable}`}
+                          className="h-8 px-3 rounded-lg bg-[#1B5888] hover:bg-[#12406A] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
+                        >
+                          <Phone className="w-3.5 h-3.5" />
+                          <span>{t.callAction}</span>
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
@@ -1525,7 +1782,70 @@ export default function FindAgencyPage() {
       </section>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-grow space-y-8">
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-6">
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-5">
+          {/* Country Filter Pills (All / RS / ME) */}
+          <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-slate-100">
+            <button
+              type="button"
+              onClick={() => handleSelectCountry("")}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                selectedCountry === ""
+                  ? "bg-slate-900 border-slate-900 text-white shadow-xs"
+                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>{t.allCountries}</span>
+              {!loading && (
+                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${
+                  selectedCountry === "" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
+                }`}>
+                  {countryCounts.all}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelectCountry("RS")}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                selectedCountry === "RS"
+                  ? "bg-[#1B5888] border-[#1B5888] text-white shadow-xs"
+                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              <span aria-hidden="true">🇷🇸</span>
+              <span>{t.countryRS}</span>
+              {!loading && (
+                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${
+                  selectedCountry === "RS" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
+                }`}>
+                  {countryCounts.RS}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelectCountry("ME")}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                selectedCountry === "ME"
+                  ? "bg-[#1B5888] border-[#1B5888] text-white shadow-xs"
+                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              <span aria-hidden="true">🇲🇪</span>
+              <span>{t.countryME}</span>
+              {!loading && (
+                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${
+                  selectedCountry === "ME" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
+                }`}>
+                  {countryCounts.ME}
+                </span>
+              )}
+            </button>
+          </div>
+
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center gap-3 w-full lg:w-auto">
               <div className="relative w-full sm:w-64">
@@ -1579,7 +1899,7 @@ export default function FindAgencyPage() {
                 <span>{t.filterPartner}</span>
               </label>
 
-              {(selectedAgencyId !== null || searchQuery || selectedCity || partnerOnly || stanomerOnly) && (
+              {(selectedAgencyId !== null || searchQuery || selectedCountry || selectedCity || partnerOnly || stanomerOnly) && (
                 <button
                   type="button"
                   onClick={resetFilters}
@@ -1593,8 +1913,8 @@ export default function FindAgencyPage() {
           </div>
 
           <div className="pt-2 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex-shrink-0 mr-1">Popüler:</span>
-            {POPULAR_CITIES.map((city) => (
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex-shrink-0 mr-1">{t.popularLabel}</span>
+            {popularCities.map((city) => (
               <button
                 key={city}
                 type="button"
@@ -1653,7 +1973,7 @@ export default function FindAgencyPage() {
               onClick={() => window.location.reload()}
               className="px-4 py-2 bg-rose-600 text-white font-bold rounded-xl text-sm hover:bg-rose-700 transition"
             >
-              Tekrar Deneyin
+              {t.retry}
             </button>
           </div>
         )}
@@ -1683,12 +2003,16 @@ export default function FindAgencyPage() {
         {!loading && !error && filteredAgencies.length > 1 && visibleAgencies.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {visibleAgencies.map((agency) => {
-              const phones = parseCsvList(agency.telefonlar);
+              const phoneItems = getAgencyPhoneItems(agency);
               const emails = parseCsvList(agency.eposta_adresleri);
               const websites = parseWebsites(agency.web_sitesi);
-              const phoneCount = phones.length;
+              const phoneCount = phoneItems.length;
+              const hasWhatsApp = phoneItems.some((p) => p.is_whatsapp);
+              const hasViber = phoneItems.some((p) => p.is_viber);
               const emailCount = emails.length;
               const cleanCity = (agency.sehir || "").trim();
+              const cardCountryCode = normalizeCountryCode(agency.country);
+              const cardCountryLabel = getCountryLabel(cardCountryCode);
               const cleanAddress = (agency.adres || "").trim();
               const cleanLongName = (agency.resmi_tam_unvan || "").trim();
               const hasContactActions = phoneCount > 0 || emailCount > 0 || websites.length > 0;
@@ -1774,10 +2098,12 @@ export default function FindAgencyPage() {
                           <h3 className="font-semibold text-slate-900 text-base leading-snug group-hover:text-blue-600 transition-colors truncate" title={agency.acente_adi}>
                             {agency.acente_adi}
                           </h3>
-                          {cleanCity && (
+                          {(cleanCity || cardCountryLabel) && (
                             <span className="inline-flex items-center gap-1 text-xs text-slate-500 mt-0.5">
-                              <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                              {cleanCity}
+                              <MapPin className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                              <span className="truncate">
+                                {cleanCity ? `${cleanCity}, ${cardCountryLabel}` : cardCountryLabel}
+                              </span>
                             </span>
                           )}
                         </div>
@@ -1809,19 +2135,29 @@ export default function FindAgencyPage() {
                       {phoneCount > 0 && (
                         <button
                           type="button"
-                          onClick={() => openPhoneModal(agency.acente_adi, agency.telefonlar!)}
+                          onClick={() => openPhoneModal(agency.acente_adi, phoneItems)}
                           className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 font-medium transition cursor-pointer group/btn"
                         >
-                          <div className="flex items-center gap-2">
-                            <Phone className="w-3.5 h-3.5 text-slate-500 group-hover/btn:text-blue-600 transition-colors" />
+                          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                            <Phone className="w-3.5 h-3.5 text-slate-500 group-hover/btn:text-blue-600 transition-colors flex-shrink-0" />
                             <span>{t.showPhones}</span>
                             {phoneCount > 1 && (
                               <span className="text-[10px] bg-slate-100 group-hover/btn:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">
                                 {phoneCount}
                               </span>
                             )}
+                            {hasWhatsApp && (
+                              <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold">
+                                {t.profileReqChannelWhatsapp}
+                              </span>
+                            )}
+                            {hasViber && (
+                              <span className="text-[10px] bg-violet-50 text-violet-700 border border-violet-200 px-1.5 py-0.5 rounded font-semibold">
+                                {t.profileReqChannelViber}
+                              </span>
+                            )}
                           </div>
-                          <span className="text-[11px] text-slate-400 group-hover/btn:text-slate-600 font-normal">
+                          <span className="text-[11px] text-slate-400 group-hover/btn:text-slate-600 font-normal flex-shrink-0 ml-2">
                             {t.callAction} →
                           </span>
                         </button>
@@ -1960,55 +2296,89 @@ export default function FindAgencyPage() {
             </div>
 
             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-              {modal.items.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200/80 hover:bg-white hover:border-slate-300 transition-colors gap-3"
-                >
-                  <span className="font-medium text-slate-800 text-sm tracking-normal truncate">
-                    {item}
-                  </span>
+              {modal.items.map((item, idx) => {
+                const phoneMeta = modal.type === "phone" ? modal.phoneItems?.[idx] : undefined;
+                const parsedPhone = modal.type === "phone" ? parsePhoneDisplay(item) : null;
+                const displayValue = parsedPhone ? parsedPhone.number : item;
+                const dialable = modal.type === "phone" ? (extractDialablePhone(item) || displayValue.replace(/\s+/g, "")) : "";
+                const waHref = phoneMeta?.is_whatsapp ? getWhatsAppHref(item) : null;
+                const viberHref = phoneMeta?.is_viber ? getViberHref(item) : null;
 
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(item)}
-                      className="px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 text-xs font-medium flex items-center gap-1 transition cursor-pointer"
-                      title={t.copyAction}
-                    >
-                      {copiedItem === item ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span className="text-emerald-700 font-semibold">{t.copiedAction}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5 text-slate-400" />
-                          <span className="hidden sm:inline">{t.copyAction}</span>
-                        </>
+                return (
+                  <div
+                    key={idx}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200/80 hover:bg-white hover:border-slate-300 transition-colors gap-2.5"
+                  >
+                    <div className="min-w-0">
+                      <span className={`font-medium text-slate-800 text-sm block ${modal.type === "phone" ? "tabular-nums" : "truncate"}`}>
+                        {displayValue}
+                      </span>
+                      {parsedPhone?.note && (
+                        <span className="text-xs text-slate-500 font-normal block truncate">
+                          {parsedPhone.note}
+                        </span>
                       )}
-                    </button>
+                    </div>
 
-                    {modal.type === "phone" ? (
-                      <a
-                        href={"tel:" + item.replace(/\s+/g, '')}
-                        className="px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs flex items-center gap-1.5 transition"
+                    <div className="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-center">
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(displayValue)}
+                        className="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-500 hover:text-slate-900 inline-flex items-center justify-center transition cursor-pointer"
+                        title={copiedItem === displayValue ? t.copiedAction : t.copyAction}
+                        aria-label={copiedItem === displayValue ? t.copiedAction : t.copyAction}
                       >
-                        <Phone className="w-3 h-3 text-slate-300" />
-                        <span>{t.callAction}</span>
-                      </a>
-                    ) : (
-                      <a
-                        href={"mailto:" + item}
-                        className="px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs flex items-center gap-1.5 transition"
-                      >
-                        <Mail className="w-3 h-3 text-slate-300" />
-                        <span>{t.emailAction}</span>
-                      </a>
-                    )}
+                        {copiedItem === displayValue ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+
+                      {waHref && (
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={t.profileReqChannelWhatsapp}
+                          className="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition"
+                        >
+                          <WhatsAppIcon className="w-3.5 h-3.5" />
+                          <span>{t.profileReqChannelWhatsapp}</span>
+                        </a>
+                      )}
+                      {viberHref && (
+                        <a
+                          href={viberHref}
+                          title={t.profileReqChannelViber}
+                          className="h-8 px-2.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition"
+                        >
+                          <ViberIcon className="w-3.5 h-3.5" />
+                          <span>{t.profileReqChannelViber}</span>
+                        </a>
+                      )}
+
+                      {modal.type === "phone" ? (
+                        <a
+                          href={`tel:${dialable}`}
+                          className="h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition"
+                        >
+                          <Phone className="w-3.5 h-3.5 text-slate-300" />
+                          <span>{t.callAction}</span>
+                        </a>
+                      ) : (
+                        <a
+                          href={"mailto:" + item}
+                          className="h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition"
+                        >
+                          <Mail className="w-3.5 h-3.5 text-slate-300" />
+                          <span>{t.emailAction}</span>
+                        </a>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="pt-1">
