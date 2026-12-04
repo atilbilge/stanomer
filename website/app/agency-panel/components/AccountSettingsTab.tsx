@@ -642,7 +642,7 @@ export default function AccountSettingsTab({
                 </span>
               </div>
               <p className="text-xs text-[#666666] truncate mt-0.5 font-medium">
-                {agencyEmail || user?.email || "agencija@stanomer.com"}
+                {agencyEmail || user?.email || "agencija@stanomer.online"}
               </p>
             </div>
           </div>
@@ -1538,26 +1538,25 @@ export default function AccountSettingsTab({
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {[
-                    { code: "SR_LAT", flag: "🇷🇸", codeName: "SR", sub: "Latinica" },
-                    { code: "SR_CYR", flag: "🇷🇸", codeName: "СР", sub: "Ћирилица" },
-                    { code: "EN", flag: "🇬🇧", codeName: "EN", sub: "English" },
-                    { code: "RU", flag: "🇷🇺", codeName: "RU", sub: "Русский" },
-                    { code: "TR", flag: "🇹🇷", codeName: "TR", sub: "Türkçe" },
+                    { code: "SR_LAT", codeName: "SR", sub: "Srpski (Lat)" },
+                    { code: "SR_CYR", codeName: "СРБ", sub: "Српски (Ћир)" },
+                    { code: "EN", codeName: "EN", sub: "English" },
+                    { code: "RU", codeName: "RU", sub: "Русский" },
+                    { code: "TR", codeName: "TR", sub: "Türkçe" },
                   ].map((item) => (
                     <button
                       key={item.code}
                       type="button"
                       onClick={() => setLang(item.code as any)}
-                      className={`flex flex-col items-center justify-center p-2.5 rounded-[10px] border text-center transition-all cursor-pointer ${
+                      className={`flex flex-col items-center justify-center py-3 px-2.5 rounded-[10px] border text-center transition-all cursor-pointer ${
                         lang === item.code
                           ? "bg-[#1B5888] text-white border-[#1B5888] shadow-xs font-bold"
                           : "bg-[#F8F7F5] text-[#4A4A4A] border-[#E5E3DF] hover:bg-[#E5E3DF]/50"
                       }`}
                     >
-                      <span className="text-lg leading-none mb-1">{item.flag}</span>
-                      <span className="text-xs font-bold leading-tight">{item.codeName}</span>
+                      <span className="text-sm font-bold leading-tight">{item.codeName}</span>
                       <span
-                        className={`text-[10px] leading-tight mt-0.5 truncate max-w-full ${
+                        className={`text-[10px] leading-tight mt-1 truncate max-w-full ${
                           lang === item.code ? "text-white/80" : "text-[#8A8A8A]"
                         }`}
                       >
@@ -1748,7 +1747,7 @@ export default function AccountSettingsTab({
                     {agencyName || fullName || "Stanomer Partner Agencija"}
                   </h4>
                   <p className="text-[11px] text-[#666666] mt-0.5">
-                    {agencyEmail || user?.email || "agencija@stanomer.com"}
+                    {agencyEmail || user?.email || "agencija@stanomer.online"}
                   </p>
                 </div>
               </div>

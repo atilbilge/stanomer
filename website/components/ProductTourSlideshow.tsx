@@ -174,6 +174,8 @@ export function ProductTourSlideshow({ tone = "light" }: ProductTourSlideshowPro
                 src={slide.image}
                 alt={t(slide.titleKey)}
                 loading={idx === 0 ? "eager" : "lazy"}
+                fetchPriority={idx === 0 ? "high" : "low"}
+                decoding={idx === 0 ? "sync" : "async"}
                 className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out ${
                   isActive
                     ? "opacity-100 scale-100"

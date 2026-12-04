@@ -10,13 +10,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes: { path: string; priority: number; changeFrequency: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never" }[] = [
     // 1. Core & Main Pages
     { path: "", priority: 1.0, changeFrequency: "daily" },
+    { path: "/individuals", priority: 0.9, changeFrequency: "weekly" },
     { path: "/guide", priority: 0.9, changeFrequency: "daily" },
 
     // 2. Agency Portal, Referral & Directory
     { path: "/agencies", priority: 0.9, changeFrequency: "weekly" },
     { path: "/agency-referral", priority: 0.9, changeFrequency: "weekly" },
     { path: "/agency-demo", priority: 0.8, changeFrequency: "weekly" },
-    { path: "/agency-stats", priority: 0.7, changeFrequency: "weekly" },
     { path: "/real-estate-agencies", priority: 0.8, changeFrequency: "weekly" },
     { path: "/find-agency", priority: 0.8, changeFrequency: "weekly" },
     { path: "/acente-bul", priority: 0.8, changeFrequency: "weekly" },

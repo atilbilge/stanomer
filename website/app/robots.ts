@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/app", "/dev-app", "/api"],
+      disallow: ["/app", "/dev-app", "/api", "/agency-panel", "/agency-stats", "/unsubscribe"],
     },
     sitemap: "https://www.stanomer.online/sitemap.xml",
   };

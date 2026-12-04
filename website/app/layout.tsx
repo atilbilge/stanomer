@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { DM_Mono, Nunito } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/react";
 import { LanguageProvider } from "../components/LanguageProvider";
@@ -12,9 +13,41 @@ const outfit = localFont({
   display: "swap",
 });
 
+const nunito = Nunito({
+  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+  style: ["normal", "italic"],
+  variable: "--font-nunito",
+  display: "swap",
+});
+
+const dmMono = DM_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500"],
+  variable: "--font-dm-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.stanomer.online"),
   title: "Stanomer | Posle potpisa ugovora, sve na jednom mestu",
-  description: "Zakupnina i računi, jasni za obe strane. Upravljajte ugovorima, plaćanjima i održavanjem na jednom mestu.",
+  description:
+    "Zakupnina i računi, jasni za obe strane. Upravljajte ugovorima, plaćanjima i održavanjem na jednom mestu.",
+  openGraph: {
+    type: "website",
+    siteName: "Stanomer",
+    url: "https://www.stanomer.online",
+    locale: "sr_RS",
+    alternateLocale: ["en_US", "ru_RU", "tr_TR"],
+    title: "Stanomer | Posle potpisa ugovora, sve na jednom mestu",
+    description:
+      "Zakupnina i računi, jasni za obe strane. Upravljajte ugovorima, plaćanjima i održavanjem na jednom mestu.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Stanomer | Posle potpisa ugovora, sve na jednom mestu",
+    description:
+      "Zakupnina i računi, jasni za obe strane. Upravljajte ugovorima, plaćanjima i održavanjem na jednom mestu.",
+  },
   icons: {
     icon: "/favicon.png",
     shortcut: "/favicon.ico",
@@ -35,15 +68,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="sr" className="notranslate" translate="no" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:ital,wght@0,300..800;1,300..800&display=swap"
-        />
-      </head>
-      <body className={`${outfit.variable} font-sans antialiased notranslate`} translate="no" suppressHydrationWarning>
+      <body className={`${outfit.variable} ${nunito.variable} ${dmMono.variable} font-sans antialiased notranslate`} translate="no" suppressHydrationWarning>
         <LanguageProvider>
           {children}
           <FloatingContactWidget />

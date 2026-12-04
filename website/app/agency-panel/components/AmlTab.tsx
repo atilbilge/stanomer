@@ -23,7 +23,7 @@ import {
   Clock,
   ChevronDown,
 } from "lucide-react";
-import translationsJson from "../../../lib/translations.json";
+import { getLoadedLocale, loadLocale } from "../../../lib/i18nLoader";
 import {
   AgencyClient,
   AgencyContract,
@@ -44,11 +44,6 @@ import {
   EopRecord,
 } from "../types";
 import { calculateAmlRisk, validateAmlBeforeLock } from "../../../lib/amlRiskEngine";
-
-const TRANSLATIONS: Record<string, Record<string, string>> = translationsJson as Record<
-  string,
-  Record<string, string>
->;
 
 function getLocalTodayIso(): string {
   const now = new Date();
@@ -71,7 +66,8 @@ function printOfficialUpitnik(
   registryInfo: AgencyRegistryInfo,
   script: "SR_LAT" | "SR_CYR"
 ) {
-  const pt = (key: string) => TRANSLATIONS[script]?.[key] || TRANSLATIONS.SR_LAT?.[key] || key;
+  const pt = (key: string) =>
+    getLoadedLocale(script)[key] || getLoadedLocale("SR_LAT")[key] || key;
   const uboRows = (record.ubo_list || [])
     .map(
       (u, idx) =>
@@ -1817,6 +1813,10 @@ export default function AmlTab({
   const [riskFilter, setRiskFilter] = useState<"all" | AmlRiskLevel>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [printScript, setPrintScript] = useState<"SR_LAT" | "SR_CYR">("SR_LAT");
+
+  useEffect(() => {
+    void loadLocale("SR_CYR");
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

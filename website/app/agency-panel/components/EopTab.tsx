@@ -19,7 +19,7 @@ import {
   AlertTriangle,
   ChevronDown,
 } from "lucide-react";
-import translationsJson from "../../../lib/translations.json";
+import { getLoadedLocale, loadLocale } from "../../../lib/i18nLoader";
 import {
   AgencyClient,
   AgencyListingRow,
@@ -35,11 +35,6 @@ import {
   EopStatus,
 } from "../types";
 import { findMatchingAmlForEop, findRejectedAmlForContext, isAmlMandatoryForEop } from "../../../lib/amlRiskEngine";
-
-const TRANSLATIONS: Record<string, Record<string, string>> = translationsJson as Record<
-  string,
-  Record<string, string>
->;
 
 export interface EopFormModalProps {
   isOpen: boolean;
@@ -1076,7 +1071,15 @@ export default function EopTab({
     return () => ro.disconnect();
   }, [printScript, t]);
 
-  const pt = (key: string) => TRANSLATIONS[printScript]?.[key] || TRANSLATIONS.SR_LAT?.[key] || key;
+  const [, setCyrReady] = useState(false);
+  useEffect(() => {
+    if (printScript === "SR_CYR") {
+      void loadLocale("SR_CYR").then(() => setCyrReady(true));
+    }
+  }, [printScript]);
+
+  const pt = (key: string) =>
+    getLoadedLocale(printScript)[key] || getLoadedLocale("SR_LAT")[key] || key;
 
   const availableYears = useMemo(() => {
     const set = new Set<number>([new Date().getFullYear()]);

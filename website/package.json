@@ -3,7 +3,9 @@
   "version": "0.1.2",
   "private": true,
   "scripts": {
+    "predev": "node scripts/split_translations.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/split_translations.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
@@ -13,7 +15,7 @@
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.453.0",
-    "next": "15.0.0",
+    "next": "^15.5.29",
     "qrcode": "^1.5.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",

@@ -276,13 +276,6 @@ export default function RussianGuidePage() {
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <a 
-                href="/app" 
-                className="inline-flex items-center gap-2 bg-brand-blue hover:bg-blue-600 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-all shadow-md"
-              >
-                <Smartphone className="w-4 h-4" />
-                <span>Открыть Веб-Приложение</span>
-              </a>
-              <a 
                 href="https://apps.apple.com/us/app/stanomer/id6762311157" 
                 target="_blank" 
                 rel="noopener noreferrer" 

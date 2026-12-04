@@ -108,11 +108,11 @@ export function InteractiveFlow() {
   };
 
   const infographicImages: Record<string, string> = {
-    TR: "/assets/how_it_works_tr.png",
-    EN: "/assets/how_it_works_en.png",
-    RU: "/assets/how_it_works_ru.jpg",
-    SR_LAT: "/assets/how_it_works_sr.png",
-    SR_CYR: "/assets/how_it_works_sr.png",
+    TR: "/assets/how_it_works_tr.webp",
+    EN: "/assets/how_it_works_en.webp",
+    RU: "/assets/how_it_works_ru.webp",
+    SR_LAT: "/assets/how_it_works_sr.webp",
+    SR_CYR: "/assets/how_it_works_sr.webp",
   };
 
   const currentInfographic = infographicImages[lang] || infographicImages.EN;
@@ -493,7 +493,7 @@ function renderLandlordContent(step: number, t: (k: string) => string) {
                 <QrCode className="w-14 h-14 text-blue-400" />
               </div>
             </div>
-            <p className="text-[9px] text-gray-400 mt-1.5 font-mono">stanomer.com/invite?token=c98a72f</p>
+            <p className="text-[9px] text-gray-400 mt-1.5 font-mono">stanomer.online/invite?token=c98a72f</p>
           </div>
           <button className="w-full py-1.5 bg-brand-blue text-white rounded-xl text-xs font-bold shadow-sm animate-bounce">
             {t("mockup_share")}

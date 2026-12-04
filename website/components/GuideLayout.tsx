@@ -164,13 +164,6 @@ export function GuideLayout({
                   >
                     <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" className="h-10 w-[135px] block" />
                   </a>
-                  <a 
-                    href="/app" 
-                    className="h-10 inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-blue-600 text-white font-semibold text-xs tracking-wide px-4 rounded-lg transition-all shadow-md active:scale-95"
-                  >
-                    <Smartphone className="w-4 h-4" />
-                    <span>{currentLang === "TR" ? "Web Uygulamasını Aç" : currentLang === "EN" ? "Open Web App" : currentLang === "SR_CYR" ? "Отвори Веб Апликацију" : currentLang === "RU" ? "Открыть Веб-Приложение" : "Otvori Web Aplikaciju"}</span>
-                  </a>
                 </div>
 
                 <div className="pt-1 flex items-center gap-2 text-[11px] text-gray-400 font-medium">

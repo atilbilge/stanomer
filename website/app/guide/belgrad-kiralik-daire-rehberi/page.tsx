@@ -336,20 +336,22 @@ export default function TurkishGuidePage() {
             <p className="text-xs text-gray-300">
               Stanomer&apos;i şimdi indirin ve Belgrad&apos;daki yeni evinizde ilk günden düzen kurun.
             </p>
-            <div className="pt-2 flex justify-center gap-3">
-              <a 
-                href="/app"
-                className="px-6 py-2.5 rounded-lg bg-brand-blue hover:bg-blue-600 text-white font-semibold text-xs transition-all shadow-md"
-              >
-                Web Uygulaması
-              </a>
+            <div className="pt-2 flex flex-wrap justify-center gap-3">
               <a 
                 href="https://apps.apple.com/us/app/stanomer/id6762311157" 
                 target="_blank" 
                 rel="noopener noreferrer"
+                className="px-6 py-2.5 rounded-lg bg-brand-blue hover:bg-blue-600 text-white font-semibold text-xs transition-all shadow-md"
+              >
+                App Store
+              </a>
+              <a 
+                href="https://play.google.com/store/apps/details?id=com.aboptima.stanomer" 
+                target="_blank" 
+                rel="noopener noreferrer"
                 className="px-6 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition-all"
               >
-                iOS / Android İndir
+                Google Play
               </a>
             </div>
           </div>

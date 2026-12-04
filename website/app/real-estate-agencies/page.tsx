@@ -2,17 +2,18 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import { 
-  Building2, 
-  Search, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  Globe, 
-  Filter, 
-  CheckCircle2, 
+import { useDemoGlow } from "../../lib/useDemoGlow";
+import {
+  Building2,
+  Search,
+  MapPin,
+  Phone,
+  Mail,
+  Globe,
+  Filter,
+  CheckCircle2,
   ArrowUpRight,
-  ShieldCheck, 
+  ShieldCheck,
   Sparkles,
   ChevronDown,
   X,
@@ -180,7 +181,7 @@ const PAGE_TEXTS: Record<Language, {
     copiedAction: "Kopyalandı!",
     close: "Kapat",
     ctaTitle: "Bu sizin acenteniz mi?",
-    ctaButton: "Partner olun, öne çıkın →",
+    ctaButton: "Partner olun, öne çıkın",
     optOutText: "Bu bilgiler size mi ait?",
     optOutLink: "Listeden çıkmak için bize ulaşın",
     profileReqTrigger: "Profili güncelle veya kaldır",
@@ -260,7 +261,7 @@ const PAGE_TEXTS: Record<Language, {
     copiedAction: "Kopirano!",
     close: "Zatvori",
     ctaTitle: "Da li je ovo vaša agencija?",
-    ctaButton: "Postanite partner, istaknite se →",
+    ctaButton: "Postanite partner, istaknite se",
     optOutText: "Da li su ovi podaci vaši?",
     optOutLink: "Kontaktirajte nas za uklanjanje",
     profileReqTrigger: "Ažuriraj ili ukloni profil",
@@ -340,7 +341,7 @@ const PAGE_TEXTS: Record<Language, {
     copiedAction: "Копирано!",
     close: "Затвори",
     ctaTitle: "Да ли је ово ваша агенција?",
-    ctaButton: "Постаните партнер, истакните се →",
+    ctaButton: "Постаните партнер, истакните се",
     optOutText: "Да ли су ови подаци ваши?",
     optOutLink: "Контактирајте нас за уклањање",
     profileReqTrigger: "Ажурирај или уклони профил",
@@ -420,7 +421,7 @@ const PAGE_TEXTS: Record<Language, {
     copiedAction: "Copied!",
     close: "Close",
     ctaTitle: "Is this your agency?",
-    ctaButton: "Become a partner, stand out →",
+    ctaButton: "Become a partner, stand out",
     optOutText: "Do these details belong to you?",
     optOutLink: "Contact us to remove your listing",
     profileReqTrigger: "Update or remove profile",
@@ -500,7 +501,7 @@ const PAGE_TEXTS: Record<Language, {
     copiedAction: "Скопировано!",
     close: "Закрыть",
     ctaTitle: "Это ваше агентство?",
-    ctaButton: "Станьте партнером, выделитесь →",
+    ctaButton: "Станьте партнером, выделитесь",
     optOutText: "Эти данные принадлежат вам?",
     optOutLink: "Свяжитесь с нами для удаления",
     profileReqTrigger: "Обновить или удалить профиль",
@@ -859,6 +860,7 @@ export default function FindAgencyPage() {
   const [partnerOnly, setPartnerOnly] = useState<boolean>(false);
   const [stanomerOnly, setStanomerOnly] = useState<boolean>(false);
   const urlSyncedRef = useRef<boolean>(false);
+  useDemoGlow();
 
   const [displayCount, setDisplayCount] = useState<number>(24);
 
@@ -978,7 +980,7 @@ export default function FindAgencyPage() {
       if (typeof window !== "undefined") {
         try {
           localStorage.removeItem("stanomer_agencies_cache_v2");
-        } catch (_) {}
+        } catch (_) { }
       }
 
       setLoading(true);
@@ -1276,13 +1278,12 @@ export default function FindAgencyPage() {
 
     return (
       <div
-        className={`bg-white rounded-3xl border overflow-hidden ${
-          usesStanomer
+        className={`bg-white rounded-3xl border overflow-hidden ${usesStanomer
             ? "border-amber-300 ring-1 ring-amber-200/70"
             : isPartner
-            ? "border-[#1B5888]/30"
-            : "border-[#E5E3DF]"
-        } ${isModal ? "shadow-2xl" : "shadow-md"}`}
+              ? "border-[#1B5888]/30"
+              : "border-[#E5E3DF]"
+          } ${isModal ? "shadow-2xl" : "shadow-md"}`}
       >
         {/* Prestige Editorial Cover Band */}
         <div
@@ -1364,9 +1365,8 @@ export default function FindAgencyPage() {
                   </div>
                 ) : null}
                 <div
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 shadow-lg flex items-center justify-center flex-shrink-0 text-white font-semibold text-xl sm:text-2xl tracking-tight ${
-                    brandIconUrl ? "hidden" : ""
-                  }`}
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 shadow-lg flex items-center justify-center flex-shrink-0 text-white font-semibold text-xl sm:text-2xl tracking-tight ${brandIconUrl ? "hidden" : ""
+                    }`}
                 >
                   {initials || <Building2 className="w-8 h-8" />}
                 </div>
@@ -1560,13 +1560,12 @@ export default function FindAgencyPage() {
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ${
-                            phoneItem.is_whatsapp && !phoneItem.is_viber
+                          className={`w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ${phoneItem.is_whatsapp && !phoneItem.is_viber
                               ? "bg-emerald-50 border-emerald-200/80 text-emerald-600"
                               : phoneItem.is_viber && !phoneItem.is_whatsapp
-                              ? "bg-violet-50 border-violet-200/80 text-violet-600"
-                              : "bg-white border-[#E5E3DF] text-[#1B5888]"
-                          }`}
+                                ? "bg-violet-50 border-violet-200/80 text-violet-600"
+                                : "bg-white border-[#E5E3DF] text-[#1B5888]"
+                            }`}
                         >
                           {phoneItem.is_whatsapp && !phoneItem.is_viber ? (
                             <WhatsAppIcon className="w-4 h-4" />
@@ -1722,10 +1721,10 @@ export default function FindAgencyPage() {
             {!isPartner && !usesStanomer && (
               <Link
                 href="/agencies"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B5888] hover:bg-[#12406A] text-white text-xs font-semibold transition"
+                className="st-demo-glow-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#1B5888]/45 text-[#12406A] text-xs font-bold cursor-pointer"
               >
                 <span>{t.ctaButton}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#1B5888]" />
               </Link>
             )}
           </div>
@@ -1788,18 +1787,16 @@ export default function FindAgencyPage() {
             <button
               type="button"
               onClick={() => handleSelectCountry("")}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                selectedCountry === ""
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${selectedCountry === ""
                   ? "bg-slate-900 border-slate-900 text-white shadow-xs"
                   : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-              }`}
+                }`}
             >
               <Globe className="w-3.5 h-3.5" />
               <span>{t.allCountries}</span>
               {!loading && (
-                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${
-                  selectedCountry === "" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
-                }`}>
+                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${selectedCountry === "" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
+                  }`}>
                   {countryCounts.all}
                 </span>
               )}
@@ -1808,18 +1805,16 @@ export default function FindAgencyPage() {
             <button
               type="button"
               onClick={() => handleSelectCountry("RS")}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                selectedCountry === "RS"
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${selectedCountry === "RS"
                   ? "bg-[#1B5888] border-[#1B5888] text-white shadow-xs"
                   : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-              }`}
+                }`}
             >
               <span aria-hidden="true">🇷🇸</span>
               <span>{t.countryRS}</span>
               {!loading && (
-                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${
-                  selectedCountry === "RS" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
-                }`}>
+                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${selectedCountry === "RS" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
+                  }`}>
                   {countryCounts.RS}
                 </span>
               )}
@@ -1828,18 +1823,16 @@ export default function FindAgencyPage() {
             <button
               type="button"
               onClick={() => handleSelectCountry("ME")}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                selectedCountry === "ME"
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${selectedCountry === "ME"
                   ? "bg-[#1B5888] border-[#1B5888] text-white shadow-xs"
                   : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-              }`}
+                }`}
             >
               <span aria-hidden="true">🇲🇪</span>
               <span>{t.countryME}</span>
               {!loading && (
-                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${
-                  selectedCountry === "ME" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
-                }`}>
+                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${selectedCountry === "ME" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
+                  }`}>
                   {countryCounts.ME}
                 </span>
               )}
@@ -1868,11 +1861,10 @@ export default function FindAgencyPage() {
 
             <div className="flex flex-wrap items-center gap-2.5">
               {/* PRIMARY #1 FILTER: Stanomer User Agency Toggle */}
-              <label className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer transition select-none ${
-                stanomerOnly 
-                  ? "bg-amber-50 border-amber-300 text-amber-900 shadow-xs" 
+              <label className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer transition select-none ${stanomerOnly
+                  ? "bg-amber-50 border-amber-300 text-amber-900 shadow-xs"
                   : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-              }`}>
+                }`}>
                 <input
                   type="checkbox"
                   checked={stanomerOnly}
@@ -1884,11 +1876,10 @@ export default function FindAgencyPage() {
               </label>
 
               {/* SECONDARY #2 FILTER: Partner Only Toggle */}
-              <label className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer transition select-none ${
-                partnerOnly 
-                  ? "bg-slate-900 border-slate-900 text-white shadow-xs" 
+              <label className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer transition select-none ${partnerOnly
+                  ? "bg-slate-900 border-slate-900 text-white shadow-xs"
                   : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-              }`}>
+                }`}>
                 <input
                   type="checkbox"
                   checked={partnerOnly}
@@ -1919,11 +1910,10 @@ export default function FindAgencyPage() {
                 key={city}
                 type="button"
                 onClick={() => setSelectedCity(selectedCity === city ? "" : city)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-all flex-shrink-0 cursor-pointer ${
-                  selectedCity === city
+                className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-all flex-shrink-0 cursor-pointer ${selectedCity === city
                     ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
+                  }`}
               >
                 {city}
               </button>
@@ -2037,13 +2027,12 @@ export default function FindAgencyPage() {
                       setPreviewAgency(agency);
                     }
                   }}
-                  className={`bg-white rounded-xl p-5 sm:p-6 border transition-all duration-200 flex flex-col justify-between space-y-4 group relative cursor-pointer ${
-                    usesStanomer
+                  className={`bg-white rounded-xl p-5 sm:p-6 border transition-all duration-200 flex flex-col justify-between space-y-4 group relative cursor-pointer ${usesStanomer
                       ? "border-amber-300 shadow-sm hover:border-amber-400 hover:shadow-md ring-1 ring-amber-200/60"
-                      : isPartner 
-                      ? "border-slate-300 shadow-sm hover:border-slate-400 hover:shadow-md"
-                      : "border-slate-200 hover:border-[#1B5888]/50 hover:shadow-md shadow-xs"
-                  }`}
+                      : isPartner
+                        ? "border-slate-300 shadow-sm hover:border-slate-400 hover:shadow-md"
+                        : "border-slate-200 hover:border-[#1B5888]/50 hover:shadow-md shadow-xs"
+                    }`}
                 >
                   {/* BADGES CONTAINER */}
                   {(usesStanomer || isPartner) && (
@@ -2088,9 +2077,8 @@ export default function FindAgencyPage() {
                             />
                           </div>
                         ) : null}
-                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-[#12406A]/5 border border-[#1B5888]/20 text-[#12406A] font-semibold text-xs tracking-tight ${
-                          cardBrandIconUrl ? "hidden" : ""
-                        }`}>
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-[#12406A]/5 border border-[#1B5888]/20 text-[#12406A] font-semibold text-xs tracking-tight ${cardBrandIconUrl ? "hidden" : ""
+                          }`}>
                           {cardInitials || <Building2 className="w-5 h-5 text-[#1B5888]" />}
                         </div>
 
@@ -2270,7 +2258,7 @@ export default function FindAgencyPage() {
       {/* CONTACT DETAILS POPOVER / DIALOG MODAL */}
       {modal.isOpen && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[2000] flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div 
+          <div
             className="bg-white rounded-xl max-w-md w-full p-6 shadow-md border border-slate-200 space-y-5 relative animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
@@ -2443,11 +2431,10 @@ export default function FindAgencyPage() {
                 </label>
                 <div className="grid grid-cols-1 gap-2">
                   <label
-                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition ${
-                      reqType === "UPDATE"
+                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition ${reqType === "UPDATE"
                         ? "border-[#1B5888] bg-[#1B5888]/5 text-[#12406A]"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
+                      }`}
                   >
                     <input
                       type="radio"
@@ -2460,11 +2447,10 @@ export default function FindAgencyPage() {
                     <span>{t.profileReqTypeUpdate}</span>
                   </label>
                   <label
-                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition ${
-                      reqType === "REMOVE"
+                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition ${reqType === "REMOVE"
                         ? "border-rose-400 bg-rose-50/60 text-rose-800"
                         : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
+                      }`}
                   >
                     <input
                       type="radio"
@@ -2490,8 +2476,8 @@ export default function FindAgencyPage() {
                       ch === "EMAIL"
                         ? t.profileReqChannelEmail
                         : ch === "VIBER"
-                        ? t.profileReqChannelViber
-                        : t.profileReqChannelWhatsapp;
+                          ? t.profileReqChannelViber
+                          : t.profileReqChannelWhatsapp;
                     return (
                       <button
                         key={ch}
@@ -2500,11 +2486,10 @@ export default function FindAgencyPage() {
                           setReqChannel(ch);
                           setReqError(null);
                         }}
-                        className={`py-2 px-2 rounded-lg border text-xs font-semibold transition cursor-pointer ${
-                          reqChannel === ch
+                        className={`py-2 px-2 rounded-lg border text-xs font-semibold transition cursor-pointer ${reqChannel === ch
                             ? "border-[#1B5888] bg-[#1B5888] text-white"
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                        }`}
+                          }`}
                       >
                         {label}
                       </button>

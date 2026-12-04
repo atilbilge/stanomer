@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage, Language } from "./LanguageProvider";
 import { captureUtmParams } from "../lib/utm";
+import { useDemoGlow } from "../lib/useDemoGlow";
 import {
   ChevronDown,
   Menu,
@@ -24,39 +25,6 @@ import {
   CheckCircle2,
   type LucideIcon
 } from "lucide-react";
-
-const quickGuideLabels: Record<Language, { belgrade: string; noviSad: string; lease: string; beliKarton: string }> = {
-  TR: {
-    belgrade: "Belgrad Rehberi",
-    noviSad: "Novi Sad Rehberi",
-    lease: "Kira Sözleşmesi",
-    beliKarton: "Beli Karton"
-  },
-  EN: {
-    belgrade: "Belgrade Guide",
-    noviSad: "Novi Sad Guide",
-    lease: "Lease Agreement",
-    beliKarton: "Beli Karton"
-  },
-  SR_LAT: {
-    belgrade: "Vodič za Beograd",
-    noviSad: "Vodič za Novi Sad",
-    lease: "Ugovor o zakupu",
-    beliKarton: "Beli karton"
-  },
-  SR_CYR: {
-    belgrade: "Водич за Београд",
-    noviSad: "Водич за Нови Сад",
-    lease: "Уговор о закупу",
-    beliKarton: "Бели картон"
-  },
-  RU: {
-    belgrade: "Гайд по Белграду",
-    noviSad: "Гайд по Нови-Саду",
-    lease: "Договор аренды",
-    beliKarton: "Белый картон"
-  }
-};
 
 const belgradeGuideRoutes: Record<Language, string> = {
   TR: "/guide/belgrad-kiralik-daire-rehberi",
@@ -114,39 +82,13 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navRef = useRef<HTMLDivElement>(null);
-  const demoBtnRef = useRef<HTMLAnchorElement>(null);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     captureUtmParams();
   }, []);
 
-  useEffect(() => {
-    let idleTimer: ReturnType<typeof setTimeout> | null = null;
-    const handleMouseMove = (e: MouseEvent) => {
-      const btn = demoBtnRef.current;
-      if (!btn) return;
-      const vw = Math.max(1, window.innerWidth);
-      const vh = Math.max(1, window.innerHeight);
-      const pctX = Math.max(0, Math.min(100, (e.clientX / vw) * 100));
-      const pctY = Math.max(0, Math.min(100, (e.clientY / vh) * 100));
-      btn.style.setProperty("--demo-mx", `${pctX.toFixed(1)}%`);
-      btn.style.setProperty("--demo-my", `${pctY.toFixed(1)}%`);
-      btn.style.setProperty("--demo-mx-pct", `${pctX.toFixed(1)}%`);
-      btn.style.setProperty("--demo-glow", "1");
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        if (demoBtnRef.current) {
-          demoBtnRef.current.style.setProperty("--demo-glow", "0.25");
-        }
-      }, 450);
-    };
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      if (idleTimer) clearTimeout(idleTimer);
-    };
-  }, []);
+  useDemoGlow();
 
   // Close dropdown on outside click or ESC
   useEffect(() => {
@@ -228,7 +170,6 @@ export function Navbar() {
   const isAgenciesActive = pathname?.startsWith("/agencies") || pathname?.startsWith("/agency-") || pathname?.startsWith("/agency_");
 
   const currentLangConfig = languages.find((l) => l.code === lang) || languages[0];
-  const guideLabels = quickGuideLabels[lang] || quickGuideLabels.EN;
 
   const menus: Record<"individuals" | "agencies", { href: string; icon: LucideIcon; color: string; title: string; desc?: string; badge?: string }[]> = {
     individuals: [
@@ -247,10 +188,10 @@ export function Navbar() {
     { href: "/agencies#section-pricing", icon: Calculator, color: "text-amber-600", label: t("nav_agency_pricing"), desc: t("nav_agency_pricing_sub") }
   ];
   const guideLinks = [
-    { href: belgradeGuideRoutes[lang] || belgradeGuideRoutes.EN, icon: MapPin, color: "text-rose-500", label: guideLabels.belgrade },
-    { href: noviSadGuideRoutes[lang] || noviSadGuideRoutes.EN, icon: MapPin, color: "text-rose-500", label: guideLabels.noviSad },
-    { href: leaseAgreementGuideRoutes[lang] || leaseAgreementGuideRoutes.EN, icon: FileText, color: "text-blue-600", label: guideLabels.lease },
-    { href: beliKartonGuideRoutes[lang] || beliKartonGuideRoutes.EN, icon: CheckCircle2, color: "text-emerald-600", label: guideLabels.beliKarton }
+    { href: belgradeGuideRoutes[lang] || belgradeGuideRoutes.EN, icon: MapPin, color: "text-rose-500", label: t("nav_guide_belgrade") },
+    { href: noviSadGuideRoutes[lang] || noviSadGuideRoutes.EN, icon: MapPin, color: "text-rose-500", label: t("nav_guide_novi_sad") },
+    { href: leaseAgreementGuideRoutes[lang] || leaseAgreementGuideRoutes.EN, icon: FileText, color: "text-blue-600", label: t("nav_guide_lease") },
+    { href: beliKartonGuideRoutes[lang] || beliKartonGuideRoutes.EN, icon: CheckCircle2, color: "text-emerald-600", label: t("nav_guide_beli_karton") }
   ];
 
   const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
@@ -350,15 +291,15 @@ export function Navbar() {
   return (
     <nav
       ref={navRef}
-      aria-label="Primary"
+      aria-label={t("nav_aria_primary")}
       className="h-[80px] flex items-center fixed top-0 w-full z-[1000] bg-white border-b border-slate-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex justify-between items-center">
         <div className="flex items-center gap-6">
-          <a href="/" className={`flex items-center gap-2 no-underline flex-shrink-0 rounded-md ${focus}`}>
+          <Link href="/" className={`flex items-center gap-2 no-underline flex-shrink-0 rounded-md ${focus}`}>
             <img src="/assets/logo.png" alt="Stanomer Logo" className="h-[30px] w-auto object-contain" />
             <span className="font-bold text-xl text-slate-900 tracking-tight">Stanomer</span>
-          </a>
+          </Link>
 
           <div className="hidden md:flex items-center gap-1">
             {renderDropdown("individuals", t("nav_for_individuals"), isIndividualsActive, true)}
@@ -381,7 +322,7 @@ export function Navbar() {
               type="button"
               aria-expanded={openDropdown === "language"}
               aria-controls="nav-language-menu"
-              aria-label="Language Selector"
+              aria-label={t("nav_aria_language_selector")}
               onClick={() => setOpenDropdown(openDropdown === "language" ? null : "language")}
               className={`inline-flex items-center gap-1 px-2.5 py-2 rounded-md text-sm text-slate-600 hover:text-slate-900 cursor-pointer ${focus}`}
             >
@@ -410,11 +351,10 @@ export function Navbar() {
 
           {/* Launch Interactive Demo */}
           <Link
-            ref={demoBtnRef}
             href="/agency-panel?launch_demo=1"
-            className={`st-demo-glow-btn hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#1B5888]/45 text-sm font-bold text-[#12406A] cursor-pointer ${focus}`}
+            className={`st-demo-glow-btn hidden md:inline-flex items-center gap-1.5 px-2.5 lg:px-3.5 py-2 rounded-[10px] border border-[#1B5888]/45 text-sm font-bold text-[#12406A] cursor-pointer whitespace-nowrap ${focus}`}
           >
-            <Play className="w-3.5 h-3.5 text-[#1B5888] fill-[#1B5888]" aria-hidden="true" />
+            <Play className="w-3.5 h-3.5 text-[#1B5888] fill-[#1B5888] shrink-0" aria-hidden="true" />
             <span>{t("lp_hero_cta_demo")}</span>
           </Link>
 
@@ -486,7 +426,7 @@ export function Navbar() {
           <button
             type="button"
             aria-expanded={mobileMenuOpen}
-            aria-label="Toggle Menu"
+            aria-label={t("nav_aria_toggle_menu")}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className={`md:hidden p-2 rounded-md text-slate-700 hover:bg-slate-100 ${focus}`}
           >
@@ -498,6 +438,16 @@ export function Navbar() {
       {/* Mobile drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden fixed top-[80px] left-0 w-full h-[calc(100dvh-80px)] bg-white z-[999] overflow-y-auto px-5 py-4">
+          <div className="pb-4 mb-1 border-b border-slate-100">
+            <Link
+              href="/agency-panel?launch_demo=1"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`st-demo-glow-btn w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[10px] border border-[#1B5888]/45 text-sm font-bold text-[#12406A] ${focus}`}
+            >
+              <Play className="w-4 h-4 text-[#1B5888] fill-[#1B5888] shrink-0" aria-hidden="true" />
+              <span>{t("lp_hero_cta_demo")}</span>
+            </Link>
+          </div>
           {(["individuals", "agencies"] as const).map((key) => (
             <section key={key} className="py-3 border-b border-slate-100">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">

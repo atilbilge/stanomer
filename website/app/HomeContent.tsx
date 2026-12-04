@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "../components/LanguageProvider";
+import { useDemoGlow } from "../lib/useDemoGlow";
 import { ProductTourSlideshow } from "../components/ProductTourSlideshow";
 import {
   ArrowRight,
@@ -40,36 +41,7 @@ export function HomeContent() {
   };
   const [step, setStep] = useState<ApartmentStep>("ledger");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const heroDemoBtnRef = useRef<HTMLAnchorElement | null>(null);
-  const closingDemoBtnRef = useRef<HTMLAnchorElement | null>(null);
-
-  useEffect(() => {
-    let idleTimer: ReturnType<typeof setTimeout> | null = null;
-    const handleMouseMove = (e: MouseEvent) => {
-      const vw = Math.max(1, window.innerWidth);
-      const vh = Math.max(1, window.innerHeight);
-      const pctX = Math.max(0, Math.min(100, (e.clientX / vw) * 100));
-      const pctY = Math.max(0, Math.min(100, (e.clientY / vh) * 100));
-      [heroDemoBtnRef.current, closingDemoBtnRef.current].forEach((btn) => {
-        if (!btn) return;
-        btn.style.setProperty("--demo-mx", `${pctX.toFixed(1)}%`);
-        btn.style.setProperty("--demo-my", `${pctY.toFixed(1)}%`);
-        btn.style.setProperty("--demo-mx-pct", `${pctX.toFixed(1)}%`);
-        btn.style.setProperty("--demo-glow", "1");
-      });
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        [heroDemoBtnRef.current, closingDemoBtnRef.current].forEach((btn) => {
-          if (btn) btn.style.setProperty("--demo-glow", "0.25");
-        });
-      }, 450);
-    };
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      if (idleTimer) clearTimeout(idleTimer);
-    };
-  }, []);
+  useDemoGlow();
 
   const steps: { id: ApartmentStep; label: string }[] = [
     { id: "listing", label: t("lp_card_step1") },
@@ -105,7 +77,6 @@ export function HomeContent() {
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                ref={heroDemoBtnRef}
                 href="/agency-panel?launch_demo=1"
                 className="st-demo-glow-btn inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[10px] border border-[#1B5888]/45 text-[#12406A] font-bold text-sm cursor-pointer"
               >
@@ -440,13 +411,6 @@ export function HomeContent() {
                   />
                 </a>
               </div>
-              <a
-                href="/app"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5EEF6] hover:text-white underline underline-offset-4"
-              >
-                <span>{t("lp_mobile_web_btn")}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
         </div>
@@ -464,21 +428,32 @@ export function HomeContent() {
           <div className="divide-y divide-[#E5E3DF] border border-[#E5E3DF] rounded-[12px] overflow-hidden">
             {faqs.map((item, idx) => {
               const isOpen = openFaq === idx;
+              const panelId = `lp-faq-panel-${idx}`;
+              const btnId = `lp-faq-btn-${idx}`;
               return (
                 <div key={item.q} className="bg-white">
                   <button
+                    id={btnId}
                     type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#F8F7F5]/60 transition-colors"
                   >
                     <span className="text-sm font-bold text-[#1A1A1A]">{item.q}</span>
                     <ChevronDown
+                      aria-hidden="true"
                       className={`w-4 h-4 text-[#666666] shrink-0 transition-transform ${isOpen ? "rotate-180 text-[#1B5888]" : ""
                         }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-xs sm:text-sm text-[#4A4A4A] leading-relaxed">
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={btnId}
+                      className="px-5 pb-4 text-xs sm:text-sm text-[#4A4A4A] leading-relaxed"
+                    >
                       {item.a}
                     </div>
                   )}
@@ -505,7 +480,6 @@ export function HomeContent() {
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
-              ref={closingDemoBtnRef}
               href="/agency-panel?launch_demo=1"
               className="st-demo-glow-btn inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[10px] border border-[#1B5888]/45 text-[#12406A] font-bold text-sm cursor-pointer"
             >
@@ -543,21 +517,21 @@ export function HomeContent() {
             <Link href="/agencies#section-pricing" className="hover:text-[#1B5888] transition-colors font-semibold">
               {t("nav_agency_pricing")}
             </Link>
-            <a href="/guide" className="hover:text-[#1B5888] transition-colors font-semibold">
+            <Link href="/guide" className="hover:text-[#1B5888] transition-colors font-semibold">
               {t("footer_guide")}
-            </a>
-            <a href="/privacy" className="hover:text-[#1B5888] transition-colors">
+            </Link>
+            <Link href="/privacy" className="hover:text-[#1B5888] transition-colors">
               {t("footer_privacy")}
-            </a>
-            <a href="/terms" className="hover:text-[#1B5888] transition-colors">
+            </Link>
+            <Link href="/terms" className="hover:text-[#1B5888] transition-colors">
               {t("footer_terms")}
-            </a>
-            <a href="/changelog" className="hover:text-[#1B5888] transition-colors">
+            </Link>
+            <Link href="/changelog" className="hover:text-[#1B5888] transition-colors">
               {t("footer_changelog")}
-            </a>
-            <a href="/support" className="hover:text-[#1B5888] transition-colors">
+            </Link>
+            <Link href="/support" className="hover:text-[#1B5888] transition-colors">
               {t("footer_support")}
-            </a>
+            </Link>
           </div>
 
           <p className="text-[#666666] text-xs">© 2026 Stanomer. {t("footer_rights")}</p>

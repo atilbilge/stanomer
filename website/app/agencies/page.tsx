@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Navbar } from "../../components/Navbar";
 import { ProductTourSlideshow } from "../../components/ProductTourSlideshow";
 import { useLanguage } from "../../components/LanguageProvider";
+import { useDemoGlow } from "../../lib/useDemoGlow";
 import { AgencyPricingSection } from "../../components/AgencyPricingSection";
 import {
   ArrowRight,
@@ -41,7 +42,6 @@ export default function AgenciesPage() {
     );
   };
   const router = useRouter();
-  const demoBtnRef = useRef<HTMLAnchorElement | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hash) {
@@ -58,32 +58,7 @@ export default function AgenciesPage() {
     }
   }, []);
 
-  useEffect(() => {
-    let idleTimer: ReturnType<typeof setTimeout> | null = null;
-    const handleMouseMove = (e: MouseEvent) => {
-      const btn = demoBtnRef.current;
-      if (!btn) return;
-      const vw = Math.max(1, window.innerWidth);
-      const vh = Math.max(1, window.innerHeight);
-      const pctX = Math.max(0, Math.min(100, (e.clientX / vw) * 100));
-      const pctY = Math.max(0, Math.min(100, (e.clientY / vh) * 100));
-      btn.style.setProperty("--demo-mx", `${pctX.toFixed(1)}%`);
-      btn.style.setProperty("--demo-my", `${pctY.toFixed(1)}%`);
-      btn.style.setProperty("--demo-mx-pct", `${pctX.toFixed(1)}%`);
-      btn.style.setProperty("--demo-glow", "1");
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        if (demoBtnRef.current) {
-          demoBtnRef.current.style.setProperty("--demo-glow", "0.25");
-        }
-      }, 450);
-    };
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      if (idleTimer) clearTimeout(idleTimer);
-    };
-  }, []);
+  useDemoGlow();
 
   const portfolioCards = [
     {
@@ -167,7 +142,6 @@ export default function AgenciesPage() {
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
-                  ref={demoBtnRef}
                   href="/agency-panel?launch_demo=1"
                   className="st-demo-glow-btn inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[10px] border border-white/60 text-[#0E3152] font-bold text-sm cursor-pointer"
                 >

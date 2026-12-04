@@ -1031,7 +1031,7 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
         {/* CTA Bar */}
         <div className="bg-blue-900 text-white rounded-3xl p-8 sm:p-12 shadow-md space-y-6 text-center sm:text-left sm:flex sm:items-center sm:justify-between sm:space-y-0 gap-6">
           <div className="space-y-2 max-w-xl">
-            <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               {texts.h2c}
             </h3>
             <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">

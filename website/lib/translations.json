@@ -3452,8 +3452,8 @@
     "agencies_serbia_ui_currency_label": "Paralel Muhasebe",
     "agencies_serbia_ui_bills_label": "Fatura Şablonları",
     "agencies_serbia_ui_lang_label": "5 Dilde Tam Arayüz",
-    "lp_hero_title_line1": "Bir kez ilan girin. Kiralayın.",
-    "lp_hero_title_accent": "Her ay tahsil edin.",
+    "lp_hero_title_line1": "İlan ve portallar, kira yönetimi ya da ikisi birden.",
+    "lp_hero_title_accent": "Acenteniz için tek sistem.",
     "help_hero_title_line1": "Size nasıl",
     "help_hero_title_accent": "yardımcı olabiliriz?",
     "agencies_ref_title": "Kendi QR tavsiye kodunuzla Stanomer partneri olun",
@@ -3467,7 +3467,14 @@
     "nav_agency_pricing_sub": "Modül ve birim sayısına göre şeffaf fiyat hesaplayıcı",
     "floating_contact_title": "Hızlı İletişim",
     "floating_contact_status": "WhatsApp ve Viber üzerinden bize ulaşabilirsiniz.",
-    "floating_contact_aria": "İletişim seçeneklerini aç"
+    "floating_contact_aria": "İletişim seçeneklerini aç",
+    "nav_guide_belgrade": "Belgrad Rehberi",
+    "nav_guide_novi_sad": "Novi Sad Rehberi",
+    "nav_guide_lease": "Kira Sözleşmesi",
+    "nav_guide_beli_karton": "Beli Karton",
+    "nav_aria_primary": "Ana gezinme",
+    "nav_aria_language_selector": "Dil seçici",
+    "nav_aria_toggle_menu": "Menüyü aç/kapat"
   },
   "EN": {
     "privacy_title": "Privacy Policy",
@@ -6922,8 +6929,8 @@
     "agencies_serbia_ui_currency_label": "Dual-Currency Ledger",
     "agencies_serbia_ui_bills_label": "Utility Templates",
     "agencies_serbia_ui_lang_label": "5-Language Native UI",
-    "lp_hero_title_line1": "List once. Lease fast.",
-    "lp_hero_title_accent": "Collect every month.",
+    "lp_hero_title_line1": "Listings & portals, lease management, or both.",
+    "lp_hero_title_accent": "One system for your entire agency.",
     "help_hero_title_line1": "How can we",
     "help_hero_title_accent": "help you?",
     "agencies_ref_title": "Become a Stanomer partner with your own QR recommendation code",
@@ -6937,7 +6944,14 @@
     "nav_agency_pricing_sub": "Transparent calculator by active modules & unit count",
     "floating_contact_title": "Quick Contact",
     "floating_contact_status": "Reach our team directly on WhatsApp & Viber.",
-    "floating_contact_aria": "Open contact options"
+    "floating_contact_aria": "Open contact options",
+    "nav_guide_belgrade": "Belgrade Guide",
+    "nav_guide_novi_sad": "Novi Sad Guide",
+    "nav_guide_lease": "Lease Agreement",
+    "nav_guide_beli_karton": "Beli Karton",
+    "nav_aria_primary": "Primary navigation",
+    "nav_aria_language_selector": "Language selector",
+    "nav_aria_toggle_menu": "Toggle menu"
   },
   "SR_LAT": {
     "privacy_title": "Politika privatnosti",
@@ -10392,8 +10406,8 @@
     "agencies_serbia_ui_currency_label": "Paralelno knjigovodstvo",
     "agencies_serbia_ui_bills_label": "Šabloni računa",
     "agencies_serbia_ui_lang_label": "Interfejs na 5 jezika",
-    "lp_hero_title_line1": "Objavite jednom. Izdajte brzo.",
-    "lp_hero_title_accent": "Naplatite svakog meseca.",
+    "lp_hero_title_line1": "Oglasi i portali, upravljanje zakupom ili oba.",
+    "lp_hero_title_accent": "Jedan sistem za celu vašu agenciju.",
     "help_hero_title_line1": "Kako možemo",
     "help_hero_title_accent": "da vam pomognemo?",
     "agencies_ref_title": "Postanite Stanomer partner sa sopstvenim QR kodom za preporuku",
@@ -10407,7 +10421,14 @@
     "nav_agency_pricing_sub": "Transparentan kalkulator po modulima i broju jedinica",
     "floating_contact_title": "Brzi kontakt",
     "floating_contact_status": "Dostupni smo na WhatsApp-u i Viber-u.",
-    "floating_contact_aria": "Otvori opcije kontakta"
+    "floating_contact_aria": "Otvori opcije kontakta",
+    "nav_guide_belgrade": "Vodič za Beograd",
+    "nav_guide_novi_sad": "Vodič za Novi Sad",
+    "nav_guide_lease": "Ugovor o zakupu",
+    "nav_guide_beli_karton": "Beli karton",
+    "nav_aria_primary": "Glavna navigacija",
+    "nav_aria_language_selector": "Izbor jezika",
+    "nav_aria_toggle_menu": "Otvori ili zatvori meni"
   },
   "SR_CYR": {
     "privacy_title": "Политика приватности",
@@ -13862,8 +13883,8 @@
     "agencies_serbia_ui_currency_label": "Паралелно књиговодство",
     "agencies_serbia_ui_bills_label": "Шаблони рачуна",
     "agencies_serbia_ui_lang_label": "Интерфејс на 5 језика",
-    "lp_hero_title_line1": "Објавите једном. Издајте брзо.",
-    "lp_hero_title_accent": "Наплатите сваког месеца.",
+    "lp_hero_title_line1": "Огласи и портали, управљање закупом или оба.",
+    "lp_hero_title_accent": "Један систем за целу вашу агенцију.",
     "help_hero_title_line1": "Како можемо",
     "help_hero_title_accent": "да вам помогнемо?",
     "agencies_ref_title": "Постаните Станомер партнер са сопственим QR кодом за препоруку",
@@ -13877,7 +13898,14 @@
     "nav_agency_pricing_sub": "Транспарентан калкулатор по модулима и броју јединица",
     "floating_contact_title": "Брзи контакт",
     "floating_contact_status": "Доступни смо на WhatsApp-у и Viber-у.",
-    "floating_contact_aria": "Отвори опције контакта"
+    "floating_contact_aria": "Отвори опције контакта",
+    "nav_guide_belgrade": "Водич за Београд",
+    "nav_guide_novi_sad": "Водич за Нови Сад",
+    "nav_guide_lease": "Уговор о закупу",
+    "nav_guide_beli_karton": "Бели картон",
+    "nav_aria_primary": "Главна навигација",
+    "nav_aria_language_selector": "Избор језика",
+    "nav_aria_toggle_menu": "Отвори или затвори мени"
   },
   "RU": {
     "privacy_title": "Политика приватности",
@@ -17332,8 +17360,8 @@
     "agencies_serbia_ui_currency_label": "Бивалютный учет",
     "agencies_serbia_ui_bills_label": "Шаблоны коммунальных",
     "agencies_serbia_ui_lang_label": "Интерфейс на 5 языках",
-    "lp_hero_title_line1": "Разместите раз. Сдайте быстро.",
-    "lp_hero_title_accent": "Собирайте аренду каждый месяц.",
+    "lp_hero_title_line1": "Объявления и порталы, управление арендой или всё сразу.",
+    "lp_hero_title_accent": "Единая система для вашего агентства.",
     "help_hero_title_line1": "Чем мы можем",
     "help_hero_title_accent": "вам помочь?",
     "agencies_ref_title": "Станьте партнером Stanomer со своим QR-кодом рекомендации",
@@ -17347,6 +17375,13 @@
     "nav_agency_pricing_sub": "Прозрачный калькулятор по модулям и числу объектов",
     "floating_contact_title": "Быстрая связь",
     "floating_contact_status": "Мы на связи в WhatsApp и Viber.",
-    "floating_contact_aria": "Открыть способы связи"
+    "floating_contact_aria": "Открыть способы связи",
+    "nav_guide_belgrade": "Гайд по Белграду",
+    "nav_guide_novi_sad": "Гайд по Нови-Саду",
+    "nav_guide_lease": "Договор аренды",
+    "nav_guide_beli_karton": "Белый картон",
+    "nav_aria_primary": "Основная навигация",
+    "nav_aria_language_selector": "Выбор языка",
+    "nav_aria_toggle_menu": "Открыть или закрыть меню"
   }
 }

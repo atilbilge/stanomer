@@ -94,27 +94,6 @@ export function IndividualsContent() {
                       className="h-10 w-[135px] block"
                     />
                   </a>
-                  <a
-                    href="/app"
-                    className="h-10 inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white active:scale-[0.98] font-semibold text-xs tracking-wide px-5 rounded-xl border border-slate-900 shadow-md transition-all"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <line x1="2" y1="12" x2="22" y2="12"></line>
-                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                    </svg>
-                    <span>{t("btn_web_app")}</span>
-                  </a>
                 </div>
               ) : deviceOS === "ios" ? (
                 <div className="flex flex-wrap gap-3">
@@ -561,13 +540,30 @@ export function IndividualsContent() {
                 </div>
               </div>
 
-              <div className="pt-6">
+              <div className="pt-6 flex flex-wrap items-center gap-2.5">
                 <a
-                  href="/app"
-                  className="w-full inline-flex justify-center items-center gap-2 px-6 py-3.5 rounded-xl text-white bg-blue-600 hover:bg-blue-700 font-bold text-sm shadow-md transition"
+                  href="https://apps.apple.com/us/app/stanomer/id6762311157"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex transition-opacity hover:opacity-85"
                 >
-                  <span>{t("pricing_free_btn")}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/9/91/Download_on_the_App_Store_RGB_blk.svg"
+                    alt="Download on the App Store"
+                    className="h-10 w-[130px] block"
+                  />
+                </a>
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.aboptima.stanomer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex transition-opacity hover:opacity-85"
+                >
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
+                    alt="Get it on Google Play"
+                    className="h-10 w-[135px] block"
+                  />
                 </a>
               </div>
             </div>
@@ -665,13 +661,6 @@ export function IndividualsContent() {
                       alt="Get it on Google Play"
                       className="h-11 w-[145px] block"
                     />
-                  </a>
-                  <a
-                    href="/app"
-                    className="h-11 inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm px-6 rounded-xl shadow-lg transition"
-                  >
-                    <span>{t("btn_web_app")}</span>
-                    <ArrowRight className="w-4 h-4" />
                   </a>
                 </>
               ) : deviceOS === "ios" ? (

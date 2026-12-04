@@ -1,9 +1,15 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import translations from "../lib/translations.json";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import {
+  Language,
+  TranslationDict,
+  getLoadedLocale,
+  isLocaleLoaded,
+  loadLocale,
+} from "../lib/i18nLoader";
 
-export type Language = "TR" | "EN" | "SR_LAT" | "SR_CYR" | "RU";
+export type { Language };
 
 interface LanguageContextType {
   lang: Language;
@@ -11,52 +17,107 @@ interface LanguageContextType {
   t: (key: string, params?: Record<string, any>) => string;
 }
 
+const VALID_LANGS: Language[] = ["TR", "EN", "SR_LAT", "SR_CYR", "RU"];
+const LANG_COOKIE_NAME = "stanomer_lang";
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+function readLangCookie(): Language | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${LANG_COOKIE_NAME}=([^;]+)`));
+  if (!match) return null;
+  const val = decodeURIComponent(match[1]) as Language;
+  return VALID_LANGS.includes(val) ? val : null;
+}
+
+function persistLang(targetLang: Language) {
+  try {
+    localStorage.setItem(LANG_COOKIE_NAME, targetLang);
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+  try {
+    document.cookie = `${LANG_COOKIE_NAME}=${encodeURIComponent(targetLang)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  } catch {
+    // Ignore cookie write errors
+  }
+}
+
+function detectPreferredLanguage(): { lang: Language; fromUrl: boolean } {
+  if (typeof window === "undefined") return { lang: "SR_LAT", fromUrl: false };
+
+  try {
+    // 1. Check URL query param (?lang=EN or ?lang=SR_LAT)
+    const params = new URLSearchParams(window.location.search);
+    const urlLangRaw = params.get("lang") || params.get("locale");
+    if (urlLangRaw) {
+      let urlLang = urlLangRaw.toUpperCase().replace("-", "_");
+      if (urlLang === "SR" || urlLang === "RS" || urlLang === "SRB") urlLang = "SR_LAT";
+      if (VALID_LANGS.includes(urlLang as Language)) {
+        return { lang: urlLang as Language, fromUrl: true };
+      }
+    }
+
+    // 2. Check localStorage
+    const saved = localStorage.getItem(LANG_COOKIE_NAME) as Language | null;
+    if (saved && VALID_LANGS.includes(saved)) {
+      return { lang: saved, fromUrl: false };
+    }
+
+    // 3. Check cookie fallback
+    const cookieLang = readLangCookie();
+    if (cookieLang) {
+      return { lang: cookieLang, fromUrl: false };
+    }
+
+    // 4. Fallback to browser language
+    const navLang = (window.navigator.language || "").toLowerCase();
+    if (navLang.startsWith("sr")) return { lang: "SR_LAT", fromUrl: false };
+    if (navLang.startsWith("ru")) return { lang: "RU", fromUrl: false };
+    if (navLang.startsWith("en")) return { lang: "EN", fromUrl: false };
+    if (navLang.startsWith("tr")) return { lang: "TR", fromUrl: false };
+  } catch (e) {
+    console.error("LanguageProvider detection error:", e);
+  }
+
+  return { lang: "SR_LAT", fromUrl: false };
+}
+
+// Start fetching non-default locale chunk immediately at module evaluation (in parallel with React hydration)
+if (typeof window !== "undefined") {
+  const { lang: predetected } = detectPreferredLanguage();
+  if (predetected !== "SR_LAT") {
+    void loadLocale(predetected);
+  }
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Language>("SR_LAT");
-  const [isMounted, setIsMounted] = useState(false);
+  const [lang, setLangState] = useState<Language>("SR_LAT");
+  const [dict, setDict] = useState<TranslationDict>(() => getLoadedLocale("SR_LAT"));
+  const activeLangRef = useRef<Language>("SR_LAT");
 
-  useEffect(() => {
-    setIsMounted(true);
-    try {
-      // 1. Check URL query param (?lang=EN or ?lang=SR_LAT)
-      const params = new URLSearchParams(window.location.search);
-      const urlLangRaw = params.get("lang") || params.get("locale");
-      if (urlLangRaw) {
-        let urlLang = urlLangRaw.toUpperCase().replace("-", "_");
-        if (urlLang === "SR" || urlLang === "RS" || urlLang === "SRB") urlLang = "SR_LAT";
-        if (["TR", "EN", "SR_LAT", "SR_CYR", "RU"].includes(urlLang)) {
-          setLang(urlLang as Language);
-          localStorage.setItem("stanomer_lang", urlLang);
-          return;
+  const activateLang = useCallback((targetLang: Language) => {
+    activeLangRef.current = targetLang;
+    setLangState(targetLang);
+    if (isLocaleLoaded(targetLang)) {
+      setDict(getLoadedLocale(targetLang));
+    } else {
+      void loadLocale(targetLang).then((loaded) => {
+        if (activeLangRef.current === targetLang) {
+          setDict(loaded);
         }
-      }
-
-      // 2. Check localStorage
-      const saved = localStorage.getItem("stanomer_lang") as Language;
-      if (saved && ["TR", "EN", "SR_LAT", "SR_CYR", "RU"].includes(saved)) {
-        setLang(saved);
-        return;
-      }
-
-      // 3. Fallback to browser language
-      const navLang = (window.navigator.language || "").toLowerCase();
-      if (navLang.startsWith("sr")) {
-        setLang("SR_LAT");
-      } else if (navLang.startsWith("ru")) {
-        setLang("RU");
-      } else if (navLang.startsWith("en")) {
-        setLang("EN");
-      } else if (navLang.startsWith("tr")) {
-        setLang("TR");
-      } else {
-        setLang("SR_LAT");
-      }
-    } catch (e) {
-      console.error("LanguageProvider initialization error:", e);
+      });
     }
   }, []);
+
+  useEffect(() => {
+    const { lang: detected, fromUrl } = detectPreferredLanguage();
+    if (detected !== "SR_LAT") {
+      activateLang(detected);
+    }
+    if (fromUrl) {
+      persistLang(detected);
+    }
+  }, [activateLang]);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -65,45 +126,32 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, [lang]);
 
-  const handleSetLang = (newLang: Language) => {
-    setLang(newLang);
-    try {
-      localStorage.setItem("stanomer_lang", newLang);
-    } catch (e) {
-      console.error("Failed to save language to localStorage:", e);
-    }
-  };
+  const handleSetLang = useCallback(
+    (newLang: Language) => {
+      activateLang(newLang);
+      persistLang(newLang);
+    },
+    [activateLang]
+  );
 
-  const t = (key: string, params?: Record<string, any>): string => {
-    let result = key;
-    // @ts-ignore
-    const langDict = translations[lang];
-    if (langDict && langDict[key] !== undefined) {
-      result = langDict[key];
-    } else {
-      // Fallback to SR_LAT dictionary
-      // @ts-ignore
-      const srDict = translations["SR_LAT"];
-      if (srDict && srDict[key] !== undefined) {
-        result = srDict[key];
-      } else {
-        // Fallback to TR dictionary
-        // @ts-ignore
-        const trDict = translations["TR"];
-        if (trDict && trDict[key] !== undefined) {
-          result = trDict[key];
+  const t = useCallback(
+    (key: string, params?: Record<string, any>): string => {
+      let result = dict[key];
+      if (result === undefined) {
+        const srDict = getLoadedLocale("SR_LAT");
+        result = srDict[key] !== undefined ? srDict[key] : key;
+      }
+
+      if (params && typeof result === "string") {
+        for (const [rKey, rVal] of Object.entries(params)) {
+          result = result.replace(new RegExp(`\\{${rKey}\\}`, "g"), String(rVal ?? ""));
         }
       }
-    }
 
-    if (params && typeof result === "string") {
-      for (const [rKey, rVal] of Object.entries(params)) {
-        result = result.replace(new RegExp(`\\{${rKey}\\}`, "g"), String(rVal ?? ""));
-      }
-    }
-
-    return result;
-  };
+      return result;
+    },
+    [dict]
+  );
 
   return (
     <LanguageContext.Provider value={{ lang, setLang: handleSetLang, t }}>
@@ -117,4 +165,3 @@ export function useLanguage() {
   if (!context) throw new Error("useLanguage must be used within LanguageProvider");
   return context;
 }
-

@@ -42,7 +42,7 @@ import DemoVerificationModal from "./components/DemoVerificationModal";
 import DemoFloatingNudge from "./components/DemoFloatingNudge";
 import { MAINTENANCE_CATEGORIES } from "./categoryAndPaymentIcons";
 import { useLanguage, Language } from "../../components/LanguageProvider";
-import translations from "../../lib/translations.json";
+import { useDemoGlow } from "../../lib/useDemoGlow";
 import { supabase, prodPublicClient } from "../../lib/supabaseClient";
 import {
   SERBIAN_LOCATIONS,
@@ -389,30 +389,12 @@ export default function AgencyPanelPage() {
     []
   );
 
-  // Safe i18n helper with required fallback order: selected locale -> sr (SR_LAT) -> en (EN)
+  // Safe i18n helper delegating to dynamically loaded LanguageProvider dictionary
   const tSafe = useCallback(
     (key: string, replacements?: Record<string, string | number>): string => {
-      let text = (translations as any)[lang]?.[key];
-      if (!text) {
-        if ((translations as any)["SR_LAT"]?.[key]) {
-          console.warn(`[i18n Fallback] Missing key "${key}" in "${lang}", fallback to SR_LAT`);
-          text = (translations as any)["SR_LAT"][key];
-        } else if ((translations as any)["EN"]?.[key]) {
-          console.warn(`[i18n Fallback] Missing key "${key}" in "${lang}", fallback to EN`);
-          text = (translations as any)["EN"][key];
-        } else {
-          console.warn(`[i18n Missing] Key "${key}" not found in any translation dictionary`);
-          return key;
-        }
-      }
-      if (replacements) {
-        for (const [rKey, rVal] of Object.entries(replacements)) {
-          text = text.replace(new RegExp(`\\{${rKey}\\}`, "g"), String(rVal));
-        }
-      }
-      return text;
+      return t(key, replacements);
     },
-    [lang]
+    [t]
   );
 
   // Active locale code passed to demo environment and consent log
@@ -1078,36 +1060,8 @@ export default function AgencyPanelPage() {
   }, [maintenanceRequests, maintStatusFilter, maintSearchQuery]);
 
   // Leads & CRM State
-  const demoBtnRef = useRef<HTMLButtonElement | null>(null);
   const [leads, setListingsLeads] = useState<AgencyLead[]>([]);
-
-  useEffect(() => {
-    if (userId) return;
-    let idleTimer: ReturnType<typeof setTimeout> | null = null;
-    const handleWindowMouseMove = (e: MouseEvent) => {
-      const btn = demoBtnRef.current;
-      if (!btn) return;
-      const vw = Math.max(1, window.innerWidth);
-      const vh = Math.max(1, window.innerHeight);
-      const pctX = Math.max(0, Math.min(100, (e.clientX / vw) * 100));
-      const pctY = Math.max(0, Math.min(100, (e.clientY / vh) * 100));
-      btn.style.setProperty("--demo-mx", `${pctX.toFixed(1)}%`);
-      btn.style.setProperty("--demo-my", `${pctY.toFixed(1)}%`);
-      btn.style.setProperty("--demo-mx-pct", `${pctX.toFixed(1)}%`);
-      btn.style.setProperty("--demo-glow", "1");
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        if (demoBtnRef.current) {
-          demoBtnRef.current.style.setProperty("--demo-glow", "0.25");
-        }
-      }, 450);
-    };
-    window.addEventListener("mousemove", handleWindowMouseMove, { passive: true });
-    return () => {
-      window.removeEventListener("mousemove", handleWindowMouseMove);
-      if (idleTimer) clearTimeout(idleTimer);
-    };
-  }, [userId]);
+  useDemoGlow(!userId);
   const [leadPoolFilter, setLeadPoolFilter] = useState<"all" | LeadType>("all");
   const [leadStatusFilter, setLeadStatusFilter] = useState<string>("all");
   const [leadSearchQuery, setLeadSearchQuery] = useState<string>("");
@@ -6791,20 +6745,18 @@ export default function AgencyPanelPage() {
               <button
                 type="button"
                 id="header-lang-btn"
-                aria-label="Language Selector"
+                aria-label={t("nav_aria_language_selector")}
                 aria-expanded={isLangMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => {
                   setIsLangMenuOpen((prev) => !prev);
                   setIsProfileMenuOpen(false);
                 }}
-                className="flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 rounded-lg border border-[#E5E3DF] bg-white text-[#4A4A4A] hover:border-[#8A8A8A] hover:bg-slate-50 text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+                className="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5E3DF] bg-white text-[#4A4A4A] hover:border-[#8A8A8A] hover:bg-slate-50 text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
               >
-                <span className="text-sm leading-none">
-                  {lang === "SR_LAT" ? "🇷🇸" : lang === "SR_CYR" ? "🇷🇸" : lang === "EN" ? "🇬🇧" : lang === "RU" ? "🇷🇺" : "🇹🇷"}
-                </span>
+                <Globe className="w-3.5 h-3.5 text-[#4A4A4A] shrink-0" aria-hidden="true" />
                 <span className="font-bold text-[11px] sm:text-xs text-[#1A1A1A]">
-                  {lang === "SR_LAT" ? "SR" : lang === "SR_CYR" ? "СР" : lang === "EN" ? "EN" : lang === "RU" ? "RU" : "TR"}
+                  {lang === "SR_LAT" ? "SR" : lang === "SR_CYR" ? "СРБ" : lang === "EN" ? "EN" : lang === "RU" ? "RU" : "TR"}
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-[#8A8A8A] transition-transform duration-150 ${isLangMenuOpen ? "rotate-180" : ""
@@ -6819,11 +6771,11 @@ export default function AgencyPanelPage() {
                   className="absolute right-0 top-full mt-1.5 w-44 bg-white rounded-xl border border-[#E5E3DF] shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
                 >
                   {[
-                    { code: "SR_LAT", label: "Srpski (Lat)", flag: "🇷🇸" },
-                    { code: "SR_CYR", label: "Српски (Ћир)", flag: "🇷🇸" },
-                    { code: "EN", label: "English", flag: "🇬🇧" },
-                    { code: "RU", label: "Русский", flag: "🇷🇺" },
-                    { code: "TR", label: "Türkçe", flag: "🇹🇷" },
+                    { code: "SR_LAT", label: "Srpski (Lat)" },
+                    { code: "SR_CYR", label: "Српски (Ћир)" },
+                    { code: "EN", label: "English" },
+                    { code: "RU", label: "Русский" },
+                    { code: "TR", label: "Türkçe" },
                   ].map((item) => (
                     <button
                       key={item.code}
@@ -6837,10 +6789,7 @@ export default function AgencyPanelPage() {
                         : "text-[#4A4A4A] hover:bg-[#F8F7F5] hover:text-[#1A1A1A]"
                         }`}
                     >
-                      <div className="flex items-center gap-2">
-                        <span className="text-base leading-none">{item.flag}</span>
-                        <span>{item.label}</span>
-                      </div>
+                      <span>{item.label}</span>
                       {lang === item.code && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
                     </button>
                   ))}
@@ -6961,11 +6910,11 @@ export default function AgencyPanelPage() {
                       </p>
                       <div className="grid grid-cols-5 gap-1.5">
                         {[
-                          { code: "SR_LAT", label: "SR", flag: "🇷🇸" },
-                          { code: "SR_CYR", label: "СР", flag: "🇷🇸" },
-                          { code: "EN", label: "EN", flag: "🇬🇧" },
-                          { code: "RU", label: "RU", flag: "🇷🇺" },
-                          { code: "TR", label: "TR", flag: "🇹🇷" },
+                          { code: "SR_LAT", label: "SR" },
+                          { code: "SR_CYR", label: "СРБ" },
+                          { code: "EN", label: "EN" },
+                          { code: "RU", label: "RU" },
+                          { code: "TR", label: "TR" },
                         ].map((l) => (
                           <button
                             key={l.code}
@@ -6974,13 +6923,12 @@ export default function AgencyPanelPage() {
                               setLang(l.code as any);
                               setIsProfileMenuOpen(false);
                             }}
-                            className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-xs transition-all cursor-pointer ${lang === l.code
+                            className={`flex items-center justify-center py-2 px-1 rounded-xl text-xs transition-all cursor-pointer ${lang === l.code
                               ? "bg-[#1B5888] text-white font-bold shadow-xs scale-102"
                               : "bg-[#F8F7F5] text-[#4A4A4A] hover:bg-[#E5E3DF] border border-[#E5E3DF]"
                               }`}
                           >
-                            <span className="text-base leading-none mb-1">{l.flag}</span>
-                            <span className="text-[10px] font-bold leading-none">{l.label}</span>
+                            <span className="text-[11px] font-bold leading-none">{l.label}</span>
                           </button>
                         ))}
                       </div>
@@ -7456,16 +7404,6 @@ export default function AgencyPanelPage() {
                                 <Smartphone className="w-3.5 h-3.5 shrink-0" />
                                 <span>{t("agency_panel_role_err_android")}</span>
                               </a>
-                              {/* Web App */}
-                              <a
-                                href="/app"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#1B5888] text-white hover:bg-blue-700 transition-colors text-center font-semibold text-xs shadow-xs"
-                              >
-                                <Globe className="w-3.5 h-3.5 shrink-0" />
-                                <span>{t("agency_panel_role_err_web")}</span>
-                              </a>
                             </div>
                           </div>
                         )}
@@ -7854,7 +7792,6 @@ export default function AgencyPanelPage() {
                 </div>
 
                 <button
-                  ref={demoBtnRef}
                   type="button"
                   onClick={() => {
                     setDemoFormAgencyName("");

@@ -23,6 +23,10 @@ const STATIC_OR_SYSTEM_PATHS = [
   "/track",
 ];
 
+const HOSTNAME_REGEX =
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+const SAFE_SLUG_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
+
 export async function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
@@ -37,9 +41,10 @@ export async function middleware(request: NextRequest) {
   }
 
   // 3. Determine effective hostname
-  // Supports local dev testing via ?__domain=kristalnekretnine.rs or x-custom-domain header
-  const paramDomain = searchParams.get("__domain");
-  const headerDomain = request.headers.get("x-custom-domain");
+  // Local dev testing via ?__domain= or x-custom-domain is restricted to non-production
+  const isDev = process.env.NODE_ENV !== "production";
+  const paramDomain = isDev ? searchParams.get("__domain") : null;
+  const headerDomain = isDev ? request.headers.get("x-custom-domain") : null;
   const rawHost =
     paramDomain ||
     headerDomain ||
@@ -49,54 +54,60 @@ export async function middleware(request: NextRequest) {
 
   const host = rawHost.toLowerCase().replace(/:\d+$/, "").trim();
 
-  // If host is empty or main platform host (or *.vercel.app), allow standard routing
-  if (!host || MAIN_HOSTNAMES.has(host) || host.endsWith(".vercel.app")) {
+  // If host is empty, malformed, or main platform host (or *.vercel.app), allow standard routing
+  if (
+    !host ||
+    host.length > 253 ||
+    !HOSTNAME_REGEX.test(host) ||
+    MAIN_HOSTNAMES.has(host) ||
+    host.endsWith(".vercel.app")
+  ) {
     return NextResponse.next();
   }
 
   // 4. Resolve agency slug for this custom domain
   let agencySlug: string | null = null;
 
-  try {
-    const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      "https://nbcbfmhztnnhfnapvaet.supabase.co";
-    const supabaseAnonKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      "sb_publishable_kY2aoizXZkGz2DsG6-sg-Q_Vm2Ef2mq";
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    // Clean domain for lookup (also check without www)
-    const cleanHost = host.replace(/^www\./, "");
+  if (supabaseUrl && supabaseAnonKey) {
+    try {
+      // Clean domain for lookup (also check without www)
+      const cleanHost = host.replace(/^www\./, "");
+      const filter = encodeURIComponent(
+        `(color_scheme->>custom_domain.eq.${cleanHost},color_scheme->>custom_domain.eq.${host},color_scheme->>slug.eq.${cleanHost})`
+      );
 
-    const res = await fetch(
-      `${supabaseUrl}/rest/v1/profiles?select=id,color_scheme&or=(color_scheme->>custom_domain.eq.${cleanHost},color_scheme->>custom_domain.eq.${host},color_scheme->>slug.eq.${cleanHost})&limit=1`,
-      {
-        headers: {
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
-        },
-        // Cache lookup in Next.js fetch for 30s
-        next: { revalidate: 30 },
-      }
-    );
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/profiles?select=id,color_scheme&or=${filter}&limit=1`,
+        {
+          headers: {
+            apikey: supabaseAnonKey,
+            Authorization: `Bearer ${supabaseAnonKey}`,
+          },
+          // Cache lookup in Next.js fetch for 30s
+          next: { revalidate: 30 },
+        }
+      );
 
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.length > 0) {
-        const scheme = data[0].color_scheme;
-        if (scheme?.slug) {
-          agencySlug = scheme.slug;
-        } else if (data[0].id) {
-          agencySlug = data[0].id;
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.length > 0) {
+          const scheme = data[0].color_scheme;
+          const candidate = scheme?.slug || data[0].id;
+          if (typeof candidate === "string" && SAFE_SLUG_REGEX.test(candidate)) {
+            agencySlug = candidate;
+          }
         }
       }
+    } catch (err) {
+      console.error("Custom domain middleware lookup error:", err);
     }
-  } catch (err) {
-    console.error("Custom domain middleware lookup error:", err);
   }
 
-  // Fallback for demo or development testing
-  if (!agencySlug) {
+  // Fallback for demo or development testing (non-production only)
+  if (!agencySlug && isDev) {
     if (
       host === "demo.rs" ||
       host === "kristalnekretnine.rs" ||
