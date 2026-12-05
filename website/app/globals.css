@@ -227,4 +227,22 @@ body {
   .st-demo-glow-btn::after {
     display: none;
   }
+  .st-tour-progress {
+    animation: none !important;
+    transform: scaleX(1) !important;
+  }
+}
+
+@keyframes st-tour-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.st-tour-progress {
+  transform-origin: left center;
+  animation: st-tour-progress 5000ms linear forwards;
 }

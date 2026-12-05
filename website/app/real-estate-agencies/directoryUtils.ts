@@ -1,0 +1,327 @@
+import { supabase, prodPublicClient } from "../../lib/supabaseClient";
+
+export interface PhoneItem {
+  phone: string;
+  is_whatsapp?: boolean;
+  is_viber?: boolean;
+}
+
+export interface CleanAgency {
+  id: number;
+  acente_adi: string;
+  resmi_tam_unvan: string | null;
+  sehir: string | null;
+  adres: string | null;
+  web_sitesi: string | null;
+  telefonlar: string | null;
+  eposta_adresleri: string | null;
+  is_partner?: boolean | null;
+  uses_stanomer?: boolean | null;
+  logo_url?: string | null;
+  notes?: string | null;
+  country?: string | null;
+  phone_items?: PhoneItem[] | null;
+}
+
+export type CountryCode = "RS" | "ME" | "BA" | "HR";
+
+export const POPULAR_CITIES_BY_COUNTRY: Record<"" | CountryCode, string[]> = {
+  "": ["Beograd", "Novi Sad", "Budva", "Podgorica", "Sarajevo", "Mostar", "Zagreb", "Rijeka"],
+  RS: ["Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Pančevo", "Šabac", "Kruševac", "Inđija"],
+  ME: ["Budva", "Podgorica", "Tivat", "Kotor", "Herceg Novi", "Bar", "Ulcinj", "Nikšić", "Kolašin"],
+  BA: ["Sarajevo", "Mostar", "Tuzla", "Zenica", "Ilidža", "Međugorje"],
+  HR: ["Zagreb", "Rijeka", "Šibenik", "Bjelovar"],
+};
+
+export const COUNTRY_SEARCH_ALIASES: Record<CountryCode, string[]> = {
+  RS: ["rs", "serbia", "srbija", "sırbistan", "sirbistan", "србија", "сербия"],
+  ME: ["me", "montenegro", "crna gora", "karadağ", "karadag", "црна гора", "черногория"],
+  BA: ["ba", "bih", "bosna", "bosnia", "hercegovina", "herzegovina", "bosna i hercegovina", "bosna-hersek", "bosna hersek", "босна", "босния"],
+  HR: ["hr", "croatia", "hrvatska", "hırvatistan", "hirvatistan", "хрватска", "хорватия"],
+};
+
+const SUPABASE_PAGE_SIZE = 1000;
+
+export function normalizeCountryCode(value?: string | null): CountryCode {
+  const code = (value || "").trim().toUpperCase();
+  if (code === "ME" || code === "BA" || code === "HR") return code;
+  return "RS";
+}
+
+export function getMapsCountryName(code: CountryCode): string {
+  switch (code) {
+    case "ME":
+      return "Montenegro";
+    case "BA":
+      return "Bosnia and Herzegovina";
+    case "HR":
+      return "Croatia";
+    default:
+      return "Serbia";
+  }
+}
+
+export function parseCsvList(value?: string | null): string[] {
+  if (!value) return [];
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+export function getAgencyPhoneItems(agency: CleanAgency): PhoneItem[] {
+  if (Array.isArray(agency.phone_items) && agency.phone_items.length > 0) {
+    return agency.phone_items
+      .filter((p) => p && typeof p.phone === "string" && p.phone.trim())
+      .map((p) => ({
+        phone: p.phone.trim(),
+        is_whatsapp: Boolean(p.is_whatsapp) || /\b(whatsapp|wa)\b/i.test(p.phone),
+        is_viber: Boolean(p.is_viber) || /\bviber\b/i.test(p.phone),
+      }));
+  }
+  return parseCsvList(agency.telefonlar).map((phone) => ({
+    phone,
+    is_whatsapp: /\b(whatsapp|wa)\b/i.test(phone),
+    is_viber: /\bviber\b/i.test(phone),
+  }));
+}
+
+export function extractDialablePhone(raw: string): string {
+  const normalized = raw.replace(/\(\s*0\s*\)/g, "");
+  const match = normalized.match(/\+?\d[\d\s\-/.()]{5,}/);
+  const target = match ? match[0] : normalized;
+  const hasPlus = target.trim().startsWith("+");
+  const digits = target.replace(/\D/g, "");
+  return digits ? (hasPlus ? `+${digits}` : digits) : "";
+}
+
+export function getWhatsAppHref(raw: string): string | null {
+  const dialable = extractDialablePhone(raw).replace(/^\+/, "");
+  return dialable.length >= 7 ? `https://wa.me/${dialable}` : null;
+}
+
+export function getViberHref(raw: string): string | null {
+  const dialable = extractDialablePhone(raw);
+  const digits = dialable.replace(/^\+/, "");
+  return digits.length >= 7 ? `viber://chat?number=${encodeURIComponent(`+${digits}`)}` : null;
+}
+
+export function parsePhoneDisplay(raw: string): { number: string; note: string | null } {
+  const withoutChannel = raw
+    .replace(/\(\s*(whatsapp|whats\s*app|wa|viber)(\s*[,/&+]\s*(whatsapp|whats\s*app|wa|viber))*\s*\)/gi, "")
+    .replace(/\b(whatsapp|whats\s*app|viber)\b\s*[:\-]?\s*/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  const phoneMatch = withoutChannel.match(/\+?\d[\d\s\-/.()]{5,}\d/);
+  if (!phoneMatch) {
+    return { number: withoutChannel || raw.trim(), note: null };
+  }
+
+  const number = phoneMatch[0].replace(/\s{2,}/g, " ").trim();
+  const remainder = withoutChannel
+    .replace(phoneMatch[0], " ")
+    .replace(/[()]/g, " ")
+    .replace(/^[\s,:;\-/]+|[\s,:;\-/]+$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  return {
+    number,
+    note: remainder.length > 0 ? remainder : null,
+  };
+}
+
+export function parseWebsites(value?: string | null): string[] {
+  return parseCsvList(value).filter((w) => w.includes(".") && !/\s/.test(w));
+}
+
+export function getPrimaryWebsiteHost(websites: string[]): string | null {
+  const first = websites[0];
+  if (!first) return null;
+  const href = /^https?:\/\//i.test(first) ? first : "https://" + first;
+  try {
+    return new URL(href).hostname.replace(/^www\./i, "");
+  } catch {
+    return null;
+  }
+}
+
+export function getAgencyFaviconUrl(websites: string[]): string | null {
+  const host = getPrimaryWebsiteHost(websites);
+  return host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128` : null;
+}
+
+export function getAgencyInitials(name?: string | null): string {
+  return (name || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || "")
+    .join("");
+}
+
+const ALLOWED_RICH_TAGS = new Set([
+  "p", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li", "h3", "h4", "a", "blockquote", "span",
+]);
+
+function escapeHtmlText(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function sanitizeRichNotes(raw?: string | null): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return "";
+
+  const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(trimmed);
+  if (!looksLikeHtml) {
+    return trimmed
+      .split(/\n{2,}/)
+      .map((para) => {
+        const escaped = escapeHtmlText(para)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\n/g, "<br/>");
+        return `<p>${escaped}</p>`;
+      })
+      .join("");
+  }
+
+  const stripped = trimmed
+    .replace(/<(script|style|iframe|object|embed)[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<(script|style|iframe|object|embed)[^>]*\/?>/gi, "");
+
+  if (typeof window === "undefined" || typeof DOMParser === "undefined") {
+    return escapeHtmlText(stripped);
+  }
+
+  const doc = new DOMParser().parseFromString(stripped, "text/html");
+  const cleanNode = (node: Node): string => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return escapeHtmlText(node.textContent || "");
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+
+    const el = node as HTMLElement;
+    const tag = el.tagName.toLowerCase();
+    const childrenHtml = Array.from(el.childNodes).map(cleanNode).join("");
+
+    if (!ALLOWED_RICH_TAGS.has(tag)) return childrenHtml;
+    if (tag === "br") return "<br/>";
+    if (tag === "a") {
+      const href = (el.getAttribute("href") || "").trim();
+      const safeHref = /^(https?:\/\/|mailto:|tel:)/i.test(href) ? href : "";
+      if (!safeHref) return childrenHtml;
+      return `<a href="${escapeHtmlText(safeHref)}" target="_blank" rel="noopener noreferrer" class="text-[#1B5888] underline underline-offset-2 hover:text-[#12406A]">${childrenHtml}</a>`;
+    }
+    return `<${tag}>${childrenHtml}</${tag}>`;
+  };
+
+  return Array.from(doc.body.childNodes).map(cleanNode).join("");
+}
+
+export function getCompletenessScore(agency: CleanAgency): number {
+  const hasWebsite = parseWebsites(agency.web_sitesi).length > 0;
+  const hasEmail = parseCsvList(agency.eposta_adresleri).length > 0;
+  const hasPhone =
+    (Array.isArray(agency.phone_items) && agency.phone_items.length > 0) ||
+    parseCsvList(agency.telefonlar).length > 0;
+  const hasAddress = Boolean((agency.adres || "").trim());
+
+  let score = 0;
+  if (agency.uses_stanomer === true) score += 1000;
+  if (agency.is_partner === true) score += 500;
+  if (agency.notes && agency.notes.trim()) score += 60;
+  if (agency.logo_url && agency.logo_url.trim()) score += 30;
+  if (hasWebsite && hasEmail) score += 40;
+  if (hasWebsite) score += 20;
+  if (hasEmail) score += 15;
+  if (hasPhone) score += 5;
+  if (hasAddress) score += 2;
+  return score;
+}
+
+async function fetchAllCleanAgencies(
+  client: typeof supabase
+): Promise<{ rows: CleanAgency[]; error: any }> {
+  const SELECT_VARIANTS = [
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items",
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country",
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes",
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer",
+  ];
+
+  const runPaged = async (selectCols: string) => {
+    const rows: CleanAgency[] = [];
+    let totalCount: number | null = null;
+    let from = 0;
+
+    while (true) {
+      const to = from + SUPABASE_PAGE_SIZE - 1;
+      const { data, count, error } = await client
+        .from("view_clean_agencies")
+        .select(selectCols, { count: "exact" })
+        .order("id", { ascending: true })
+        .range(from, to);
+
+      if (error) return { rows, error };
+      if (typeof count === "number") totalCount = count;
+
+      const chunk = (data || []) as unknown as CleanAgency[];
+      rows.push(...chunk);
+
+      if (chunk.length < SUPABASE_PAGE_SIZE || (totalCount !== null && rows.length >= totalCount)) {
+        break;
+      }
+      from += SUPABASE_PAGE_SIZE;
+    }
+
+    return { rows, error: null };
+  };
+
+  for (const cols of SELECT_VARIANTS) {
+    const res = await runPaged(cols);
+    if (!res.error) return res;
+    if (res.error.code !== "42703" && !/phone_items|country|logo_url|notes/i.test(res.error.message || "")) {
+      return res;
+    }
+  }
+  return { rows: [], error: null };
+}
+
+/**
+ * Loads and pre-sorts all public directory agencies (server or client).
+ * Falls back to read-only prodPublicClient if local/dev DB has 0 directory rows.
+ */
+export async function loadDirectoryAgencies(): Promise<CleanAgency[]> {
+  try {
+    let { rows, error } = await fetchAllCleanAgencies(supabase);
+
+    if (error || rows.length === 0) {
+      const prodRes = await fetchAllCleanAgencies(prodPublicClient);
+      if (!prodRes.error && prodRes.rows.length > 0) {
+        rows = prodRes.rows;
+      }
+    }
+
+    const normalized = rows.map((a) => ({
+      ...a,
+      country: normalizeCountryCode(a.country),
+    }));
+
+    // Pre-sort once on load so client filtering never re-sorts 1800+ rows on every keystroke
+    normalized.sort((a, b) => {
+      const scoreDiff = getCompletenessScore(b) - getCompletenessScore(a);
+      if (scoreDiff !== 0) return scoreDiff;
+      return a.id - b.id;
+    });
+
+    return normalized;
+  } catch (err) {
+    console.error("[Directory] Failed to load agencies:", err);
+    return [];
+  }
+}

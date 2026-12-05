@@ -1,5 +1,1 @@
-import FindAgencyPage from "../real-estate-agencies/page";
-
-export default function AgencyDirectoryAliasPage() {
-  return <FindAgencyPage />;
-}
+export { default, revalidate, metadata } from "../real-estate-agencies/page";

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage, Language } from "./LanguageProvider";
 import { captureUtmParams } from "../lib/utm";
-import { useDemoGlow } from "../lib/useDemoGlow";
 import {
   ChevronDown,
   Menu,
@@ -87,8 +86,6 @@ export function Navbar() {
   useEffect(() => {
     captureUtmParams();
   }, []);
-
-  useDemoGlow();
 
   // Close dropdown on outside click or ESC
   useEffect(() => {
@@ -292,8 +289,14 @@ export function Navbar() {
     <nav
       ref={navRef}
       aria-label={t("nav_aria_primary")}
-      className="h-[80px] flex items-center fixed top-0 w-full z-[1000] bg-white border-b border-slate-200"
+      className="h-[80px] flex items-center fixed top-0 w-full z-[1000] bg-white border-b border-[#E5E3DF]"
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[1100] focus:px-4 focus:py-2.5 focus:rounded-[10px] focus:bg-[#1B5888] focus:text-white focus:text-sm focus:font-semibold focus:shadow-md"
+      >
+        {t("nav_skip_to_content")}
+      </a>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex justify-between items-center">
         <div className="flex items-center gap-6">
           <Link href="/" className={`flex items-center gap-2 no-underline flex-shrink-0 rounded-md ${focus}`}>
@@ -307,10 +310,9 @@ export function Navbar() {
             <Link
               href="/real-estate-agencies"
               aria-current={isDirectoryActive ? "page" : undefined}
-              className={`${topCls(!!isDirectoryActive)} group text-[#1B5888] hover:text-[#12406A] hover:bg-[#E5EEF6]/70 active:bg-[#E5EEF6] transition-colors`}
+              className={`${topCls(!!isDirectoryActive)} transition-colors`}
             >
-              <span className="underline-offset-4 group-hover:underline">{t("nav_ind_agencies_title")}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 opacity-60 transition group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+              <span>{t("nav_ind_agencies_title")}</span>
             </Link>
           </div>
         </div>
@@ -352,9 +354,11 @@ export function Navbar() {
           {/* Launch Interactive Demo */}
           <Link
             href="/agency-panel?launch_demo=1"
-            className={`st-demo-glow-btn hidden md:inline-flex items-center gap-1.5 px-2.5 lg:px-3.5 py-2 rounded-[10px] border border-[#1B5888]/45 text-sm font-bold text-[#12406A] cursor-pointer whitespace-nowrap ${focus}`}
+            className={`group hidden md:inline-flex items-center gap-2 px-3.5 lg:px-4 py-2 rounded-[10px] bg-[#1B5888] hover:bg-[#12406A] text-white text-sm font-semibold shadow-[0_1px_2px_rgba(14,49,82,0.18),0_4px_12px_rgba(14,49,82,0.14),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_2px_4px_rgba(14,49,82,0.22),0_8px_18px_rgba(14,49,82,0.18),inset_0_1px_0_rgba(255,255,255,0.22)] hover:-translate-y-px active:translate-y-0 transition-all duration-150 cursor-pointer whitespace-nowrap ${focus}`}
           >
-            <Play className="w-3.5 h-3.5 text-[#1B5888] fill-[#1B5888] shrink-0" aria-hidden="true" />
+            <span className="w-5 h-5 rounded-full bg-white/15 inline-flex items-center justify-center shrink-0">
+              <Play className="w-2.5 h-2.5 fill-current translate-x-[0.5px]" aria-hidden="true" />
+            </span>
             <span>{t("lp_hero_cta_demo")}</span>
           </Link>
 
@@ -365,10 +369,10 @@ export function Navbar() {
               aria-expanded={openDropdown === "app"}
               aria-controls="nav-app-menu"
               onClick={() => setOpenDropdown(openDropdown === "app" ? null : "app")}
-              className={`inline-flex items-center gap-1.5 bg-[#1B5888] hover:bg-[#12406A] text-white text-sm font-semibold px-4 py-2 rounded-[10px] transition-colors cursor-pointer ${focus}`}
+              className={`inline-flex items-center gap-1.5 bg-transparent hover:bg-[#F1EFEA] border border-[#E5E3DF] hover:border-[#CFCBC4] text-[#4A4A4A] hover:text-[#1A1A1A] text-sm font-medium px-3.5 py-2 rounded-[10px] transition-colors cursor-pointer whitespace-nowrap ${focus}`}
             >
               {t("nav_btn_get_app")}
-              <ChevronDown className="w-4 h-4" />
+              <ChevronDown className="w-4 h-4 text-[#575551]" />
             </button>
             {openDropdown === "app" && (
               <div id="nav-app-menu" className={`${panel} right-0 w-72`}>
@@ -442,15 +446,17 @@ export function Navbar() {
             <Link
               href="/agency-panel?launch_demo=1"
               onClick={() => setMobileMenuOpen(false)}
-              className={`st-demo-glow-btn w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[10px] border border-[#1B5888]/45 text-sm font-bold text-[#12406A] ${focus}`}
+              className={`w-full inline-flex items-center justify-center gap-2.5 px-4 py-3 rounded-[10px] bg-[#1B5888] hover:bg-[#12406A] text-white text-sm font-semibold shadow-[0_1px_2px_rgba(14,49,82,0.18),0_4px_12px_rgba(14,49,82,0.14),inset_0_1px_0_rgba(255,255,255,0.2)] active:translate-y-0 transition-all duration-150 ${focus}`}
             >
-              <Play className="w-4 h-4 text-[#1B5888] fill-[#1B5888] shrink-0" aria-hidden="true" />
+              <span className="w-5 h-5 rounded-full bg-white/15 inline-flex items-center justify-center shrink-0">
+                <Play className="w-2.5 h-2.5 fill-current translate-x-[0.5px]" aria-hidden="true" />
+              </span>
               <span>{t("lp_hero_cta_demo")}</span>
             </Link>
           </div>
           {(["individuals", "agencies"] as const).map((key) => (
             <section key={key} className="py-3 border-b border-slate-100">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">
+              <h2 className="text-xs font-medium text-slate-400 mb-1">
                 {key === "individuals" ? t("nav_for_individuals") : t("nav_for_agencies")}
               </h2>
               {menus[key].map((m) => (
@@ -509,7 +515,7 @@ export function Navbar() {
           </Link>
 
           <section className="py-3 border-b border-slate-100">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">{t("nav_btn_get_app")}</h2>
+            <h2 className="text-xs font-medium text-slate-400 mb-1">{t("nav_btn_get_app")}</h2>
             <Link href={WEB_APP_URL} onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-slate-900">
               {t("nav_web_app_title")}
             </Link>
@@ -518,7 +524,7 @@ export function Navbar() {
           </section>
 
           <section className="py-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">{t("language") || "Language"}</h2>
+            <h2 className="text-xs font-medium text-slate-400 mb-2">{t("language") || "Language"}</h2>
             <div className="flex flex-wrap gap-2">
               {languages.map((l) => (
                 <button

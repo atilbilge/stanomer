@@ -83,10 +83,10 @@ export function ProductTourSlideshow({ tone = "light" }: ProductTourSlideshowPro
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`rounded-[12px] overflow-hidden border transition-colors ${
+      className={`rounded-[14px] overflow-hidden border transition-colors ${
         isDark
           ? "bg-white/10 backdrop-blur-xs border-white/20 text-white"
-          : "bg-white border-[#E5E3DF] shadow-[0_8px_28px_rgba(18,64,106,0.06)] text-[#1A1A1A]"
+          : "bg-white border-[#E5E3DF] shadow-sm text-[#1A1A1A]"
       }`}
     >
       {/* Compact Top Bar: Active Step Tag + Controls */}
@@ -116,49 +116,49 @@ export function ProductTourSlideshow({ tone = "light" }: ProductTourSlideshowPro
           </span>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setIsPlaying((p) => !p)}
             aria-label={isPlaying ? t("tour_pause") : t("tour_play")}
             title={isPlaying ? t("tour_pause") : t("tour_play")}
-            className={`w-7 h-7 rounded-[7px] border inline-flex items-center justify-center transition-colors cursor-pointer ${
+            className={`w-9 h-9 rounded-[8px] border inline-flex items-center justify-center transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5888] ${
               isDark
                 ? "border-white/20 bg-white/10 hover:bg-white/20 text-white"
-                : "border-[#E5E3DF] bg-white hover:border-[#1B5888] text-[#1B5888]"
+                : "border-[#E5E3DF] bg-white hover:bg-[#F1EFEA] hover:border-[#1B5888]/50 text-[#1B5888]"
             }`}
           >
-            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            {isPlaying ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
           </button>
           <button
             type="button"
             onClick={handlePrev}
-            aria-label="Previous slide"
-            className={`w-7 h-7 rounded-[7px] border inline-flex items-center justify-center transition-colors cursor-pointer ${
+            aria-label={t("tour_prev_slide")}
+            className={`w-9 h-9 rounded-[8px] border inline-flex items-center justify-center transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5888] ${
               isDark
                 ? "border-white/20 bg-white/10 hover:bg-white/20 text-white"
-                : "border-[#E5E3DF] bg-white hover:border-[#1B5888] text-[#1A1A1A] hover:text-[#1B5888]"
+                : "border-[#E5E3DF] bg-white hover:bg-[#F1EFEA] hover:border-[#1B5888]/50 text-[#1A1A1A] hover:text-[#1B5888]"
             }`}
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={handleNext}
-            aria-label="Next slide"
-            className={`w-7 h-7 rounded-[7px] border inline-flex items-center justify-center transition-colors cursor-pointer ${
+            aria-label={t("tour_next_slide")}
+            className={`w-9 h-9 rounded-[8px] border inline-flex items-center justify-center transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5888] ${
               isDark
                 ? "border-white/20 bg-white/10 hover:bg-white/20 text-white"
-                : "border-[#E5E3DF] bg-white hover:border-[#1B5888] text-[#1A1A1A] hover:text-[#1B5888]"
+                : "border-[#E5E3DF] bg-white hover:bg-[#F1EFEA] hover:border-[#1B5888]/50 text-[#1A1A1A] hover:text-[#1B5888]"
             }`}
           >
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Compact 16:9 Visual Stage */}
-      <div className={isDark ? "p-2.5 bg-white/10" : "p-2.5 bg-[#F8F7F5]"}>
+      <div className={isDark ? "p-2 bg-white/10" : "p-2 bg-[#F1EFEA]"}>
         <div
           className={`relative aspect-[16/9] w-full rounded-[8px] overflow-hidden border ${
             isDark
@@ -176,10 +176,10 @@ export function ProductTourSlideshow({ tone = "light" }: ProductTourSlideshowPro
                 loading={idx === 0 ? "eager" : "lazy"}
                 fetchPriority={idx === 0 ? "high" : "low"}
                 decoding={idx === 0 ? "sync" : "async"}
-                className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out ${
+                className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-300 ease-out ${
                   isActive
-                    ? "opacity-100 scale-100"
-                    : "opacity-0 scale-[1.03] pointer-events-none"
+                    ? "opacity-100"
+                    : "opacity-0 pointer-events-none"
                 }`}
               />
             );
@@ -204,8 +204,9 @@ export function ProductTourSlideshow({ tone = "light" }: ProductTourSlideshowPro
 
       {/* 4 Compact Step Selector Tabs */}
       <div
+        role="tablist"
         className={`grid grid-cols-4 border-t ${
-          isDark ? "border-white/15 bg-white/5" : "border-[#E5E3DF] bg-[#F8F7F5]/60"
+          isDark ? "border-white/15 bg-white/5" : "border-[#E5E3DF] bg-[#F1EFEA]/70"
         }`}
       >
         {TOUR_SLIDES.map((slide, idx) => {
@@ -214,22 +215,28 @@ export function ProductTourSlideshow({ tone = "light" }: ProductTourSlideshowPro
             <button
               key={slide.id}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveIndex(idx)}
-              className={`relative py-2.5 px-2 text-center text-xs font-bold transition-colors cursor-pointer truncate border-r last:border-r-0 ${
+              className={`relative min-h-[44px] py-2.5 px-2 text-center text-xs font-semibold transition-colors cursor-pointer truncate border-r last:border-r-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1B5888] ${
                 isDark
                   ? isActive
                     ? "border-white/15 bg-white/15 text-white"
                     : "border-white/15 text-[#C8DDF0]/80 hover:text-white hover:bg-white/10"
                   : isActive
                     ? "border-[#E5E3DF] bg-white text-[#1B5888]"
-                    : "border-[#E5E3DF] text-[#666666] hover:text-[#1A1A1A] hover:bg-white/60"
+                    : "border-[#E5E3DF] text-[#575551] hover:text-[#1A1A1A] hover:bg-white/70"
               }`}
             >
               {t(slide.tabKey)}
               {isActive && (
                 <span
+                  key={`${slide.id}-${activeIndex}`}
                   aria-hidden="true"
-                  className={`absolute left-0 right-0 top-0 h-[2px] ${
+                  style={{
+                    animationPlayState: isPlaying && !isHovered ? "running" : "paused",
+                  }}
+                  className={`st-tour-progress absolute left-0 right-0 top-0 h-[2px] ${
                     isDark ? "bg-white" : "bg-[#1B5888]"
                   }`}
                 />
