@@ -40,7 +40,7 @@ export function HelpArticleView({ slug }: { slug: string }) {
     return (
       <HelpDocsShell>
         <div className="st-card p-10 text-center bg-white">
-          <h1 className="font-[family-name:var(--font-outfit)] text-2xl font-bold text-[#1A1A1A] mb-3">
+          <h1 className="font-semibold text-2xl font-bold text-[#1A1A1A] mb-3">
             {t("help_not_found_title")}
           </h1>
           <p className="text-[#4A4A4A] mb-6">{t("help_not_found_desc")}</p>
@@ -164,7 +164,7 @@ export function HelpArticleView({ slug }: { slug: string }) {
             </span>
           </div>
 
-          <h1 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl font-bold text-[#1A1A1A] tracking-tight mb-3 leading-[1.2]">
+          <h1 className="font-semibold text-2xl sm:text-3xl font-bold text-[#1A1A1A] tracking-tight mb-3 leading-[1.2]">
             {t(article.titleKey)}
           </h1>
 

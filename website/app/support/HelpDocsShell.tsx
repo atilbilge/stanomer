@@ -421,7 +421,7 @@ export function HelpDocsShell({
               <span className="w-7 h-7 rounded-[8px] bg-[#E5EEF6] border border-[#1B5888]/20 text-[#1B5888] inline-flex items-center justify-center flex-shrink-0">
                 <Headphones className="w-3.5 h-3.5" />
               </span>
-              <span className="font-[family-name:var(--font-outfit)] tracking-tight truncate">
+              <span className="font-semibold tracking-tight truncate">
                 {t("help_badge")}
               </span>
             </Link>

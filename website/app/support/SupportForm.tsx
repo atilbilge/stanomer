@@ -68,15 +68,16 @@ export function SupportForm() {
 
   if (result?.success) {
     return (
-      <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center animate-in zoom-in-95 duration-300">
-        <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto mb-4" />
-        <h3 className="text-xl font-bold text-emerald-900 mb-2">{t("success_msg")}</h3>
-        <button 
+      <div className="bg-[#E6F3EA] border border-[#2A6E43]/25 rounded-[14px] p-8 text-center">
+        <CheckCircle2 className="w-10 h-10 text-[#2A6E43] mx-auto mb-3" aria-hidden="true" />
+        <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">{t("success_msg")}</h3>
+        <button
+          type="button"
           onClick={() => {
             setResult(null);
             setCaptcha({ num1: Math.floor(Math.random() * 10), num2: Math.floor(Math.random() * 10) });
           }}
-          className="text-emerald-600 font-semibold hover:underline"
+          className="text-sm text-[#1B5888] font-semibold hover:underline cursor-pointer"
         >
           {t("send")}
         </button>
@@ -85,70 +86,73 @@ export function SupportForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-5">
       {/* Honeypot field (hidden from users) */}
       <input type="text" name="website" className="hidden" tabIndex={-1} autoComplete="off" />
 
       {result?.success === false && (
-        <div className="bg-red-50 border border-red-200/60 rounded-xl p-4 flex items-center gap-3 text-red-900 text-sm">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-500" />
+        <div
+          role="alert"
+          className="bg-[#FBEAE6] border border-[#B5432E]/25 rounded-[10px] p-4 flex items-center gap-3 text-[#A33C29] text-sm font-medium"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <p>{result.message}</p>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-2">
-          <label className="text-sm font-bold text-gray-700 ml-1">{t("subject")}</label>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-[#1A1A1A]">{t("subject")}</label>
           <input
             required
             name="subject"
             type="text"
             placeholder={t("subject")}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/5 transition-all outline-none shadow-sm"
+            className="w-full min-h-[44px] px-4 py-2.5 rounded-[10px] border border-[#E5E3DF] hover:border-[#CFCBC4] bg-[#F8F7F5] text-sm text-[#1A1A1A] placeholder:text-[#575551] focus:bg-white focus:border-[#1B5888] focus:ring-2 focus:ring-[#1B5888]/20 transition-colors outline-none"
           />
         </div>
 
-        <div className="space-y-2">
-          <label className="text-sm font-bold text-gray-700 ml-1">{t("email")}</label>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-[#1A1A1A]">{t("email")}</label>
           <input
             required
             name="email"
             type="email"
             placeholder="example@mail.com"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/5 transition-all outline-none shadow-sm"
+            className="w-full min-h-[44px] px-4 py-2.5 rounded-[10px] border border-[#E5E3DF] hover:border-[#CFCBC4] bg-[#F8F7F5] text-sm text-[#1A1A1A] placeholder:text-[#575551] focus:bg-white focus:border-[#1B5888] focus:ring-2 focus:ring-[#1B5888]/20 transition-colors outline-none"
           />
         </div>
       </div>
 
-      <div className="space-y-2">
-        <label className="text-sm font-bold text-gray-700 ml-1">{t("category")}</label>
+      <div className="space-y-1.5">
+        <label className="block text-xs font-semibold text-[#1A1A1A]">{t("category")}</label>
         <select
           name="category"
-          className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/5 transition-all outline-none appearance-none shadow-sm"
+          className="w-full min-h-[44px] px-4 py-2.5 rounded-[10px] border border-[#E5E3DF] hover:border-[#CFCBC4] bg-[#F8F7F5] text-sm text-[#1A1A1A] focus:bg-white focus:border-[#1B5888] focus:ring-2 focus:ring-[#1B5888]/20 transition-colors outline-none appearance-none cursor-pointer"
         >
-          <option value="Support" className="bg-white text-gray-900">{t("cat_support")}</option>
-          <option value="Bug" className="bg-white text-gray-900">{t("cat_bug")}</option>
-          <option value="Other" className="bg-white text-gray-900">{t("cat_other")}</option>
+          <option value="Support" className="bg-white text-[#1A1A1A]">{t("cat_support")}</option>
+          <option value="Bug" className="bg-white text-[#1A1A1A]">{t("cat_bug")}</option>
+          <option value="Other" className="bg-white text-[#1A1A1A]">{t("cat_other")}</option>
         </select>
       </div>
 
-      <div className="space-y-2">
-        <label className="text-sm font-bold text-gray-700 ml-1">{t("message")}</label>
+      <div className="space-y-1.5">
+        <label className="block text-xs font-semibold text-[#1A1A1A]">{t("message")}</label>
         <textarea
           required
           name="message"
           rows={4}
           placeholder={t("message")}
-          className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/5 transition-all outline-none resize-none shadow-sm"
+          className="w-full px-4 py-3 rounded-[10px] border border-[#E5E3DF] hover:border-[#CFCBC4] bg-[#F8F7F5] text-sm text-[#1A1A1A] placeholder:text-[#575551] focus:bg-white focus:border-[#1B5888] focus:ring-2 focus:ring-[#1B5888]/20 transition-colors outline-none resize-none"
         />
       </div>
 
       {/* Captcha Section */}
-      <div className="p-4 bg-gray-50 border border-gray-200 rounded-2xl flex flex-col sm:flex-row items-center gap-4">
+      <div className="p-4 bg-[#F8F7F5] border border-[#E5E3DF] rounded-[12px] flex flex-col sm:flex-row items-center gap-4">
         <div className="flex items-center gap-3">
-          <Shield className="w-5 h-5 text-brand-blue" />
-          <span className="text-sm font-bold text-gray-700">{t("captcha_label")}:</span>
-          <span className="px-3 py-1 bg-white border border-gray-200 rounded-lg font-mono font-bold text-brand-blue min-w-[80px] text-center shadow-sm">
+          <Shield className="w-4 h-4 text-[#1B5888]" aria-hidden="true" />
+          <span className="text-xs font-semibold text-[#1A1A1A]">{t("captcha_label")}:</span>
+          <span className="px-3 py-1 bg-white border border-[#E5E3DF] rounded-lg font-mono tabular-nums font-semibold text-[#12406A] min-w-[80px] text-center">
             {captcha ? `${captcha.num1} + ${captcha.num2} = ?` : "..."}
           </span>
         </div>
@@ -157,7 +161,7 @@ export function SupportForm() {
           name="captcha_answer"
           type="number"
           placeholder={t("captcha_placeholder")}
-          className="w-full sm:w-32 px-4 py-2 rounded-xl border border-gray-200 bg-white text-gray-900 focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/5 transition-all outline-none shadow-sm"
+          className="w-full sm:w-32 min-h-[40px] px-4 py-2 rounded-[10px] border border-[#E5E3DF] bg-white text-sm text-[#1A1A1A] placeholder:text-[#575551] focus:border-[#1B5888] focus:ring-2 focus:ring-[#1B5888]/20 transition-colors outline-none"
         />
       </div>
 
@@ -165,14 +169,14 @@ export function SupportForm() {
         type="submit"
         disabled={isPending}
         className={cn(
-          "w-full md:w-auto px-10 py-4 bg-gray-900 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all hover:bg-black active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none shadow-sm",
+          "w-full md:w-auto min-h-[46px] px-8 py-3 bg-[#1B5888] hover:bg-[#12406A] text-white rounded-[10px] font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none cursor-pointer",
           isPending && ""
         )}
       >
         {isPending ? t("sending") : (
           <>
-            {t("send")}
-            <Send className="w-4 h-4" />
+            <span>{t("send")}</span>
+            <Send className="w-4 h-4" aria-hidden="true" />
           </>
         )}
       </button>

@@ -17,7 +17,6 @@ import {
   Play, 
   Pause,
   ShieldCheck,
-  Sparkles,
   Wifi,
   Signal,
   Battery,
@@ -146,36 +145,35 @@ export function InteractiveFlow() {
       <div id="kak-rabotaet-stanomer" className="absolute -top-24" />
 
       <div className="text-center mb-6">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-brand-blue/10 border border-brand-blue/20 text-brand-blue text-[11px] font-bold uppercase tracking-wider mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-brand-blue" />
+        <p className="text-xs font-semibold text-[#1B5888] mb-1.5">
           {t("how_it_works_label")}
-        </div>
-        <h2 className="text-[22px] sm:text-[26px] font-semibold text-gray-900 leading-tight tracking-tight mb-1.5">
-          <a href={`#${t("how_it_works_slug")}`} className="hover:text-brand-blue transition-colors">
+        </p>
+        <h2 className="text-[22px] sm:text-[26px] font-semibold text-[#1A1A1A] leading-tight tracking-tight mb-1.5">
+          <a href={`#${t("how_it_works_slug")}`} className="hover:text-[#1B5888] transition-colors">
             {t("how_it_works_title")}
           </a>
         </h2>
-        <p className="text-[13px] text-gray-600 max-w-[500px] mx-auto leading-relaxed">
+        <p className="text-[13px] text-[#4A4A4A] max-w-[500px] mx-auto leading-relaxed">
           {t("how_it_works_subtitle")}
         </p>
       </div>
 
       {/* Language Specific Process Infographic */}
-      <div className="mb-8 bg-white/80 backdrop-blur-[16px] border border-gray-200/90 rounded-2xl p-2.5 shadow-sm overflow-hidden group">
-        <div 
+      <div className="mb-8 bg-white border border-[#E5E3DF] rounded-[14px] p-2.5 overflow-hidden group">
+        <div
           onClick={() => setIsZoomed(true)}
-          className="relative cursor-pointer overflow-hidden rounded-xl bg-gray-50 border border-gray-100 hover:shadow-md transition-all duration-300"
+          className="relative cursor-pointer overflow-hidden rounded-[10px] bg-[#F8F7F5] border border-[#E5E3DF] transition-colors"
         >
-          <img 
-            src={currentInfographic} 
-            alt={t("how_it_works_title")} 
-            className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-300"
+          <img
+            src={currentInfographic}
+            alt={t("how_it_works_title")}
+            className="w-full h-auto object-cover"
             loading="lazy"
           />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors flex items-center justify-center">
-            <span className="opacity-0 group-hover:opacity-100 bg-black/75 text-white text-[11px] font-semibold px-3 py-1.5 rounded-full backdrop-blur-md transition-opacity shadow-lg flex items-center gap-1.5">
-              <ZoomIn className="w-3.5 h-3.5" />
-              <span>{lang === "TR" ? "Büyütmek için tıklayın" : lang === "RU" ? "Нажмите для увеличения" : lang === "SR_LAT" || lang === "SR_CYR" ? "Kliknite za uvećanje" : "Click to enlarge"}</span>
+            <span className="opacity-0 group-hover:opacity-100 bg-[#12406A]/90 text-white text-xs font-semibold px-3 py-1.5 rounded-full transition-opacity flex items-center gap-1.5">
+              <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t("how_it_works_title")}</span>
             </span>
           </div>
         </div>
@@ -183,51 +181,50 @@ export function InteractiveFlow() {
 
       {/* Lightbox / Zoom Modal */}
       {isZoomed && (
-        <div 
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out animate-fadeIn"
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
           onClick={() => setIsZoomed(false)}
         >
           <div className="relative max-w-5xl w-full max-h-[90vh] flex flex-col items-center">
-            <button 
+            <button
+              type="button"
               onClick={() => setIsZoomed(false)}
-              className="absolute -top-10 right-0 text-white font-bold text-sm bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full backdrop-blur-md transition-colors"
+              className="absolute -top-10 right-0 text-white font-semibold text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
             >
-              ✕ {lang === "TR" ? "Kapat" : lang === "RU" ? "Закрыть" : lang === "SR_LAT" || lang === "SR_CYR" ? "Zatvori" : "Close"}
+              ✕ {t("dir_close")}
             </button>
-            <img 
-              src={currentInfographic} 
-              alt={t("how_it_works_title")} 
-              className="w-full h-auto max-h-[85vh] object-contain rounded-xl shadow-md"
+            <img
+              src={currentInfographic}
+              alt={t("how_it_works_title")}
+              className="w-full h-auto max-h-[85vh] object-contain rounded-[12px]"
             />
           </div>
         </div>
       )}
 
       {/* Control & Step Selection Bar */}
-      <div className="bg-white/80 backdrop-blur-[16px] border border-gray-200 rounded-2xl p-3.5 mb-6 shadow-sm">
+      <div className="bg-white border border-[#E5E3DF] rounded-[14px] p-3.5 mb-6">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5">
-
-          {/* ── Main step navigator ── */}
+          {/* Main step navigator */}
           <div className="flex flex-col items-center gap-1.5 w-full sm:w-auto">
-
             {/* Row 1: Main dots 1-6 */}
             <div className="flex items-center gap-1.5 justify-center">
               {[1, 2, 3, 4, 5, 6].map((main) => {
                 const isActive = activeMain === main;
-                const isPast  = activeMain > main;
-                const hasSubs = main === 4 || main === 5;
+                const isPast = activeMain > main;
                 return (
                   <button
                     key={main}
+                    type="button"
                     onClick={() => goToMain(main)}
                     title={`Step ${main}`}
-                    className={`flex-shrink-0 w-7 h-7 rounded-full text-[11px] font-bold transition-all duration-200 flex items-center justify-center gap-0.5
-                      ${isActive
-                        ? "bg-brand-blue text-white shadow-md shadow-brand-blue/30 scale-105"
+                    className={`flex-shrink-0 w-7 h-7 rounded-full font-mono text-[11px] font-semibold transition-colors flex items-center justify-center cursor-pointer ${
+                      isActive
+                        ? "bg-[#1B5888] text-white"
                         : isPast
-                        ? "bg-brand-blue/15 text-brand-blue hover:bg-brand-blue/25"
-                        : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                      }`}
+                          ? "bg-[#E5EEF6] text-[#12406A] hover:bg-[#D4E4F2]"
+                          : "bg-[#F1EFEA] text-[#575551] hover:bg-[#E5E3DF]"
+                    }`}
                   >
                     {main}
                   </button>
@@ -235,29 +232,26 @@ export function InteractiveFlow() {
               })}
             </div>
 
-            {/* Row 2: Sub-step dots — only shown when step 4 or 5 is active */}
+            {/* Row 2: Sub-step dots */}
             {(activeMain === 4 || activeMain === 5) && (
-              <div className="flex items-center gap-1 justify-center animate-fadeIn">
+              <div className="flex items-center gap-1 justify-center">
                 {(activeMain === 4
-                  ? [["4a",0],["4b",1],["4c",2]]
-                  : [["5a",0],["5b",1],["5c",2]]
+                  ? [["4a", 0], ["4b", 1], ["4c", 2]]
+                  : [["5a", 0], ["5b", 1], ["5c", 2]]
                 ).map(([label, sub]) => {
                   const idx = (activeMain === 4 ? 3 : 6) + (sub as number);
                   return (
                     <button
                       key={label as string}
+                      type="button"
                       onClick={() => goToSub(activeMain, sub as number)}
-                      className={`flex-shrink-0 w-9 h-5 rounded-full text-[10px] font-bold transition-all duration-200 flex items-center justify-center
-                        ${currentStep === idx
-                          ? activeMain === 4
-                            ? "bg-amber-500 text-white shadow-sm scale-105"
-                            : "bg-sky-500 text-white shadow-sm scale-105"
+                      className={`flex-shrink-0 w-9 h-5 rounded-full font-mono text-[10px] font-semibold transition-colors flex items-center justify-center cursor-pointer ${
+                        currentStep === idx
+                          ? "bg-[#12406A] text-white"
                           : currentStep > idx
-                          ? activeMain === 4
-                            ? "bg-amber-100 text-amber-700 hover:bg-amber-200"
-                            : "bg-sky-100 text-sky-700 hover:bg-sky-200"
-                          : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                        }`}
+                            ? "bg-[#E5EEF6] text-[#12406A]"
+                            : "bg-[#F1EFEA] text-[#575551] hover:bg-[#E5E3DF]"
+                      }`}
                     >
                       {label as string}
                     </button>
@@ -268,62 +262,58 @@ export function InteractiveFlow() {
           </div>
 
           {/* Navigation Controls */}
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-100">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-[#E5E3DF]">
             <button
+              type="button"
               onClick={() => setIsPlaying(!isPlaying)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border border-[#E5E3DF] bg-[#F8F7F5] hover:bg-[#F1EFEA] text-[#1A1A1A] text-xs font-semibold transition-colors cursor-pointer"
             >
-              {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              {isPlaying ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
               {isPlaying ? t("flow_btn_pause") : t("flow_btn_play")}
             </button>
             <div className="flex items-center gap-1">
               <button
+                type="button"
                 onClick={() => {
                   handlePrev();
                   setIsPlaying(false);
                 }}
-                className="w-7 h-7 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-700 transition-colors"
+                className="w-7 h-7 rounded-[8px] border border-[#E5E3DF] bg-white hover:bg-[#F8F7F5] flex items-center justify-center text-[#1A1A1A] transition-colors cursor-pointer"
                 aria-label="Previous step"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
+                type="button"
                 onClick={() => {
                   handleNext();
                   setIsPlaying(false);
                 }}
-                className="w-7 h-7 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-700 transition-colors"
+                className="w-7 h-7 rounded-[8px] border border-[#E5E3DF] bg-white hover:bg-[#F8F7F5] flex items-center justify-center text-[#1A1A1A] transition-colors cursor-pointer"
                 aria-label="Next step"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
         </div>
 
         {/* Current Step Description Card */}
-        <div className="mt-2.5 pt-2.5 border-t border-gray-150 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+        <div className="mt-2.5 pt-2.5 border-t border-[#E5E3DF] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
           <div className="flex items-start gap-2">
-            <div className={`min-w-[22px] h-5 rounded-md font-bold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5 px-1
-              ${currentStep >= 3 && currentStep <= 5
-                ? "bg-amber-100 text-amber-700"
-                : currentStep >= 6 && currentStep <= 8
-                ? "bg-blue-100 text-blue-700"
-                : currentStep === 9
-                ? "bg-rose-100 text-rose-700"
-                : "bg-brand-blue/10 text-brand-blue"}`}>
+            <div className="min-w-[24px] h-5 rounded font-mono font-semibold flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5 px-1 bg-[#E5EEF6] text-[#12406A]">
               {getStepLabel(currentStep)}
             </div>
             <div>
-              <h3 className="text-xs font-bold text-gray-900">
+              <h3 className="text-xs font-semibold text-[#1A1A1A]">
                 {t(`${stepKey}_title`)}
               </h3>
-              <p className="text-[11px] text-gray-600 leading-snug mt-0.5">
+              <p className="text-[11px] text-[#4A4A4A] leading-snug mt-0.5">
                 {t(`${stepKey}_desc`)}
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-semibold text-gray-400 self-end sm:self-center flex-shrink-0">
+          <span className="font-mono tabular-nums text-[11px] font-medium text-[#575551] self-end sm:self-center flex-shrink-0">
             {currentStep + 1} / {TOTAL_STEPS}
           </span>
         </div>
@@ -334,55 +324,48 @@ export function InteractiveFlow() {
         {/* Left Side: Landlord Phone Frame */}
         <div className="flex flex-col items-center w-full max-w-[250px] sm:max-w-[260px]">
           <div className="flex items-center gap-1.5 mb-2.5">
-            <span className="w-2 h-2 rounded-full bg-brand-blue animate-pulse" />
-            <h4 className="text-[11px] font-bold text-gray-900 uppercase tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-[#1B5888]" aria-hidden="true" />
+            <h4 className="text-xs font-semibold text-[#1A1A1A]">
               {t("role_landlord_badge")}
             </h4>
           </div>
 
-          <div className="relative w-full bg-slate-950 border-[8px] border-slate-900 rounded-[46px] shadow-[0_25px_60px_-15px_rgba(15,23,42,0.35)] overflow-hidden transition-all duration-300 ring-1 ring-slate-800/80">
-            {/* Hardware Side Buttons */}
-            <div className="absolute -left-[11px] top-20 w-[3px] h-7 bg-slate-700/80 rounded-l-sm z-30" />
-            <div className="absolute -left-[11px] top-30 w-[3px] h-7 bg-slate-700/80 rounded-l-sm z-30" />
-            <div className="absolute -right-[11px] top-24 w-[3px] h-11 bg-slate-700/80 rounded-r-sm z-30" />
-
+          <div className="relative w-full bg-[#1A1A1A] border-[8px] border-[#1A1A1A] rounded-[42px] shadow-md overflow-hidden">
             {/* Dynamic Island / Notch */}
-            <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-4 bg-black rounded-full z-30 flex items-center justify-between px-2.5 shadow-sm border border-slate-900/50">
-              <div className="w-2 h-2 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center">
-                <div className="w-1 h-1 bg-blue-900/60 rounded-full" />
-              </div>
-              <div className="w-1.5 h-1.5 rounded-full bg-slate-900 border border-slate-800" />
+            <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-4 bg-black rounded-full z-30 flex items-center justify-between px-2.5">
+              <div className="w-2 h-2 rounded-full bg-[#1A1A1A]" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[#1A1A1A]" />
             </div>
 
             {/* Status Bar */}
-            <div className="pt-3 px-4 pb-1.5 flex justify-between items-center text-[10px] font-bold text-gray-800 z-20 relative bg-white border-b border-gray-100">
-              <span className="font-semibold tracking-tight">09:41</span>
-              <div className="flex items-center gap-1.5 text-gray-700">
-                <Signal className="w-3 h-3" />
-                <Wifi className="w-3 h-3" />
-                <Battery className="w-3.5 h-3.5 text-gray-800" />
+            <div className="pt-3 px-4 pb-1.5 flex justify-between items-center text-[10px] font-semibold text-[#1A1A1A] z-20 relative bg-white border-b border-[#E5E3DF]">
+              <span className="font-mono">09:41</span>
+              <div className="flex items-center gap-1.5 text-[#4A4A4A]">
+                <Signal className="w-3 h-3" aria-hidden="true" />
+                <Wifi className="w-3 h-3" aria-hidden="true" />
+                <Battery className="w-3.5 h-3.5" aria-hidden="true" />
               </div>
             </div>
 
             {/* App Top Header Bar */}
-            <div className="px-3.5 py-2 bg-white border-b border-gray-100 flex items-center justify-between shadow-xs">
+            <div className="px-3.5 py-2 bg-white border-b border-[#E5E3DF] flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <img src="/assets/logo.png" alt="Stanomer" className="w-3.5 h-3.5 object-contain" />
-                <span className="text-xs font-bold text-gray-900">Stanomer</span>
+                <span className="text-xs font-bold text-[#1A1A1A]">Stanomer</span>
               </div>
-              <span className="text-[9px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-bold border border-blue-100">
+              <span className="text-[9px] bg-[#E5EEF6] text-[#12406A] px-2 py-0.5 rounded-full font-semibold">
                 {t("mockup_landlord_badge")}
               </span>
             </div>
 
-            {/* Simulated Phone Screen Viewport (19.5:9 ratio viewport) */}
-            <div className="bg-slate-50 p-3.5 h-[450px] overflow-y-auto flex flex-col justify-start gap-3 relative scrollbar-none">
+            {/* Simulated Phone Screen Viewport */}
+            <div className="bg-[#F8F7F5] p-3.5 h-[450px] overflow-y-auto flex flex-col justify-start gap-3 relative scrollbar-none">
               {renderLandlordContent(currentStep, t)}
             </div>
 
             {/* Home Indicator Bar */}
-            <div className="py-2 bg-white flex justify-center border-t border-gray-100">
-              <div className="w-24 h-1 bg-gray-300 rounded-full" />
+            <div className="py-2 bg-white flex justify-center border-t border-[#E5E3DF]">
+              <div className="w-24 h-1 bg-[#CFCBC4] rounded-full" />
             </div>
           </div>
         </div>
@@ -390,55 +373,48 @@ export function InteractiveFlow() {
         {/* Right Side: Tenant Phone Frame */}
         <div className="flex flex-col items-center w-full max-w-[250px] sm:max-w-[260px]">
           <div className="flex items-center gap-1.5 mb-2.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <h4 className="text-[11px] font-bold text-gray-900 uppercase tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-[#2A6E43]" aria-hidden="true" />
+            <h4 className="text-xs font-semibold text-[#1A1A1A]">
               {t("role_tenant_badge")}
             </h4>
           </div>
 
-          <div className="relative w-full bg-slate-950 border-[8px] border-slate-900 rounded-[46px] shadow-[0_25px_60px_-15px_rgba(16,185,129,0.2)] overflow-hidden transition-all duration-300 ring-1 ring-slate-800/80">
-            {/* Hardware Side Buttons */}
-            <div className="absolute -left-[11px] top-20 w-[3px] h-7 bg-slate-700/80 rounded-l-sm z-30" />
-            <div className="absolute -left-[11px] top-30 w-[3px] h-7 bg-slate-700/80 rounded-l-sm z-30" />
-            <div className="absolute -right-[11px] top-24 w-[3px] h-11 bg-slate-700/80 rounded-r-sm z-30" />
-
+          <div className="relative w-full bg-[#1A1A1A] border-[8px] border-[#1A1A1A] rounded-[42px] shadow-md overflow-hidden">
             {/* Dynamic Island / Notch */}
-            <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-4 bg-black rounded-full z-30 flex items-center justify-between px-2.5 shadow-sm border border-slate-900/50">
-              <div className="w-2 h-2 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center">
-                <div className="w-1 h-1 bg-emerald-900/60 rounded-full" />
-              </div>
-              <div className="w-1.5 h-1.5 rounded-full bg-slate-900 border border-slate-800" />
+            <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-4 bg-black rounded-full z-30 flex items-center justify-between px-2.5">
+              <div className="w-2 h-2 rounded-full bg-[#1A1A1A]" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[#1A1A1A]" />
             </div>
 
             {/* Status Bar */}
-            <div className="pt-3 px-4 pb-1.5 flex justify-between items-center text-[10px] font-bold text-gray-800 z-20 relative bg-white border-b border-gray-100">
-              <span className="font-semibold tracking-tight">09:41</span>
-              <div className="flex items-center gap-1.5 text-gray-700">
-                <Signal className="w-3 h-3" />
-                <Wifi className="w-3 h-3" />
-                <Battery className="w-3.5 h-3.5 text-gray-800" />
+            <div className="pt-3 px-4 pb-1.5 flex justify-between items-center text-[10px] font-semibold text-[#1A1A1A] z-20 relative bg-white border-b border-[#E5E3DF]">
+              <span className="font-mono">09:41</span>
+              <div className="flex items-center gap-1.5 text-[#4A4A4A]">
+                <Signal className="w-3 h-3" aria-hidden="true" />
+                <Wifi className="w-3 h-3" aria-hidden="true" />
+                <Battery className="w-3.5 h-3.5" aria-hidden="true" />
               </div>
             </div>
 
             {/* App Top Header Bar */}
-            <div className="px-3.5 py-2 bg-white border-b border-gray-100 flex items-center justify-between shadow-xs">
+            <div className="px-3.5 py-2 bg-white border-b border-[#E5E3DF] flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <img src="/assets/logo.png" alt="Stanomer" className="w-3.5 h-3.5 object-contain" />
-                <span className="text-xs font-bold text-gray-900">Stanomer</span>
+                <span className="text-xs font-bold text-[#1A1A1A]">Stanomer</span>
               </div>
-              <span className="text-[9px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold border border-emerald-100">
+              <span className="text-[9px] bg-[#E6F3EA] text-[#2A6E43] px-2 py-0.5 rounded-full font-semibold">
                 {t("mockup_tenant_badge")}
               </span>
             </div>
 
-            {/* Simulated Phone Screen Viewport (19.5:9 ratio viewport) */}
-            <div className="bg-slate-50 p-3.5 h-[450px] overflow-y-auto flex flex-col justify-start gap-3 relative scrollbar-none">
+            {/* Simulated Phone Screen Viewport */}
+            <div className="bg-[#F8F7F5] p-3.5 h-[450px] overflow-y-auto flex flex-col justify-start gap-3 relative scrollbar-none">
               {renderTenantContent(currentStep, t)}
             </div>
 
             {/* Home Indicator Bar */}
-            <div className="py-2 bg-white flex justify-center border-t border-gray-100">
-              <div className="w-24 h-1 bg-gray-300 rounded-full" />
+            <div className="py-2 bg-white flex justify-center border-t border-[#E5E3DF]">
+              <div className="w-24 h-1 bg-[#CFCBC4] rounded-full" />
             </div>
           </div>
         </div>

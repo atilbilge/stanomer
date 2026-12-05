@@ -1,25 +1,15 @@
-"use client";
+import type { Metadata } from "next";
+import { TrSupportClient } from "./TrSupportClient";
 
-import React, { useEffect } from "react";
-import { SupportContent } from "../../support/SupportContent";
-import { LanguageProvider, useLanguage } from "../../../components/LanguageProvider";
-
-/**
- * Localized wrapper for /tr/support/
- * This component ensures that when someone enters via /tr/spport,
- * the language state is forced to TR.
- */
-function TrSupportInner() {
-  const { setLang } = useLanguage();
-
-  useEffect(() => {
-    // Force language to TR when landing on this specific URL
-    setLang("TR");
-  }, [setLang]);
-
-  return <SupportContent />;
-}
+export const metadata: Metadata = {
+  title: "Destek Merkezi ve Yardım | Stanomer",
+  description:
+    "Emlak ofisleri, ev sahipleri ve kiracılar için adım adım Stanomer kullanım rehberleri, SSS ve destek formu.",
+  alternates: {
+    canonical: "/tr/support",
+  },
+};
 
 export default function TrSupportPage() {
-  return <TrSupportInner />;
+  return <TrSupportClient />;
 }

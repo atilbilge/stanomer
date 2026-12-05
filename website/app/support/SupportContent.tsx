@@ -27,7 +27,7 @@ import {
   Crown,
   Trash2,
   BookOpen,
-  Sparkles,
+  Compass,
   ListChecks,
   Layers,
   PlayCircle,
@@ -183,7 +183,7 @@ export function SupportContent() {
                       {t("help_articles_count", { count: visibleArticles.length })}
                     </span>
                   </div>
-                  <h1 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl font-bold text-[#1A1A1A] tracking-tight mb-1.5">
+                  <h1 className="font-semibold text-2xl sm:text-3xl font-bold text-[#1A1A1A] tracking-tight mb-1.5">
                     {t(selectedCategory.titleKey)}
                   </h1>
                   <p className="text-sm sm:text-base text-[#4A4A4A] max-w-2xl leading-relaxed">
@@ -298,10 +298,10 @@ export function SupportContent() {
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div>
                       <div className="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-xs font-bold bg-[#E5EEF6] text-[#1B5888] border border-[#1B5888]/20 mb-2.5">
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Compass className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t("help_agency_start_badge")}</span>
                       </div>
-                      <h2 className="font-[family-name:var(--font-outfit)] text-xl font-bold text-[#1A1A1A] mb-1">
+                      <h2 className="font-semibold text-xl font-bold text-[#1A1A1A] mb-1">
                         {t("help_agency_start_title")}
                       </h2>
                       <p className="text-sm text-[#4A4A4A] max-w-2xl leading-relaxed">
@@ -372,7 +372,7 @@ export function SupportContent() {
                 {/* Two Modules at a Glance */}
                 <div className="st-card p-6 bg-white space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-[family-name:var(--font-outfit)] text-lg font-bold text-[#1A1A1A] inline-flex items-center gap-2">
+                    <h2 className="font-semibold text-lg font-bold text-[#1A1A1A] inline-flex items-center gap-2">
                       <Layers className="w-4 h-4 text-[#1B5888]" />
                       <span>{t("help_agency_mod_overview_title")}</span>
                     </h2>
@@ -415,7 +415,7 @@ export function SupportContent() {
             {/* Categories Grid (Editorial Ledger Cards with Nested Guide Links) */}
             <section>
               <div className="flex items-center justify-between gap-3 mb-4">
-                <h2 className="font-[family-name:var(--font-outfit)] text-xl font-bold text-[#1A1A1A]">
+                <h2 className="font-semibold text-xl font-bold text-[#1A1A1A]">
                   {t("help_categories_title")}
                 </h2>
               </div>
@@ -504,7 +504,7 @@ export function SupportContent() {
         {/* FAQ Accordion */}
         <section id="faq" className="scroll-mt-44">
           <div className="mb-5">
-            <h2 className="font-[family-name:var(--font-outfit)] text-xl font-bold text-[#1A1A1A] mb-1">
+            <h2 className="font-semibold text-xl font-bold text-[#1A1A1A] mb-1">
               {t("help_faq_title")}
             </h2>
             <p className="text-sm text-[#4A4A4A]">{t("help_faq_subtitle")}</p>
@@ -560,7 +560,7 @@ export function SupportContent() {
                 <Headphones className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="font-[family-name:var(--font-outfit)] text-xl sm:text-2xl font-bold text-[#1A1A1A] mb-1">
+                <h2 className="font-semibold text-xl sm:text-2xl font-bold text-[#1A1A1A] mb-1">
                   {t("help_contact_title")}
                 </h2>
                 <p className="text-sm text-[#4A4A4A]">
@@ -600,8 +600,8 @@ export function SupportContent() {
               </div>
             </div>
 
-            <div className="mt-4 p-4 rounded-[10px] border-l-[3px] border-[#1B5888] bg-[#E5EEF6]/50 text-xs sm:text-sm text-[#1B5888] font-semibold flex items-start gap-2.5">
-              <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <div className="mt-4 p-4 rounded-[10px] border-l-[3px] border-[#1B5888] bg-[#E5EEF6]/50 text-xs sm:text-sm text-[#12406A] font-medium flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-[#1B5888] flex-shrink-0 mt-0.5" aria-hidden="true" />
               <span>{t("help_mobile_tip")}</span>
             </div>
           </div>
@@ -609,7 +609,7 @@ export function SupportContent() {
 
         {/* Account Self-Service Cards (Semantic Success & Alert tokens per Brand Kit) */}
         <section>
-          <h2 className="font-[family-name:var(--font-outfit)] text-base font-bold text-[#1A1A1A] mb-3.5">
+          <h2 className="font-semibold text-base font-bold text-[#1A1A1A] mb-3.5">
             {t("help_quick_links_title")}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -3582,7 +3582,15 @@
     "demo_verify_next_desc": "Panel açıldığında üst çubuktan \"Temayı Al\" ile web sitenizden logonuzu ve kurumsal renklerinizi çekebilir; \"Örnek Portföy Üret\" ile 5 mülk, ev sahibi ve kiracıdan oluşan canlı portföyü anında test edebilirsiniz.",
     "demo_verify_expired_title": "Test Verileriniz Silindi veya Süresi Doldu",
     "demo_verify_expired_desc": "7 günlük deneme süreniz sona erdiği için demo verileriniz güvenlik gereği silinmiştir. Dilediğiniz an yeni bir demo ortamı oluşturabilirsiniz.",
-    "demo_verify_request_new_btn": "Yeni Demo Talebi Gönder"
+    "demo_verify_request_new_btn": "Yeni Demo Talebi Gönder",
+    "guide_hub_tag": "Stanomer Emlak ve Kiralık Rehberleri",
+    "guide_hub_title": "Sırbistan Emlak ve Mülk Yönetimi Rehberleri",
+    "guide_hub_sub": "Seçtiğiniz dile uygun rehberler aşağıda listelenir. Dili üst menüden istediğiniz zaman değiştirebilirsiniz.",
+    "guide_hub_featured": "Sizin dilinizdeki rehberler",
+    "guide_hub_other": "Diğer dillerdeki rehberler",
+    "guide_hub_read": "Rehberi oku",
+    "terms_eula_heading": "Stanomer Son Kullanıcı Lisans Sözleşmesi (EULA)",
+    "terms_apple_eula_link": "Apple Standart Lisanslı Uygulama EULA"
   },
   "EN": {
     "privacy_title": "Privacy Policy",
@@ -7167,7 +7175,15 @@
     "demo_verify_next_desc": "Once inside, use \"Fetch Theme\" to pull your agency logo and colors automatically, and \"Generate Sample Portfolio\" to test 5 realistic properties with owners and tenants.",
     "demo_verify_expired_title": "Demo Link Expired or Cleared",
     "demo_verify_expired_desc": "Your 7-day trial period has ended and sandbox data was cleared. You can request a fresh demo environment anytime.",
-    "demo_verify_request_new_btn": "Request New Demo Access"
+    "demo_verify_request_new_btn": "Request New Demo Access",
+    "guide_hub_tag": "Stanomer Real Estate & Rental Guides",
+    "guide_hub_title": "Serbia Real Estate & Property Management Guides",
+    "guide_hub_sub": "Guides in your selected language are listed below. You can change the language anytime from the top menu.",
+    "guide_hub_featured": "Guides in your language",
+    "guide_hub_other": "Guides in other languages",
+    "guide_hub_read": "Read guide",
+    "terms_eula_heading": "Stanomer End User License Agreement (EULA)",
+    "terms_apple_eula_link": "Apple Standard Licensed Application EULA"
   },
   "SR_LAT": {
     "privacy_title": "Politika privatnosti",
@@ -10752,7 +10768,15 @@
     "demo_verify_next_desc": "Kada se panel otvori, kliknite na \"Preuzmi temu\" da automatski povučete vaš logo i boje, ili \"Generiši primer portfolija\" za trenutni test sa 5 nekretnina, vlasnicima i zakupcima.",
     "demo_verify_expired_title": "Test podaci su obrisani ili je link istekao",
     "demo_verify_expired_desc": "Vaš 7-dnevni test period je istekao i podaci su obrisani. Možete u bilo kom trenutku ponovo kreirati novi demo nalog.",
-    "demo_verify_request_new_btn": "Zatražite novi demo"
+    "demo_verify_request_new_btn": "Zatražite novi demo",
+    "guide_hub_tag": "Stanomer vodiči za nekretnine i izdavanje",
+    "guide_hub_title": "Vodiči za nekretnine i upravljanje u Srbiji",
+    "guide_hub_sub": "Ispod su vodiči na izabranom jeziku. Jezik možete promeniti u bilo kom trenutku u gornjem meniju.",
+    "guide_hub_featured": "Vodiči na vašem jeziku",
+    "guide_hub_other": "Vodiči na drugim jezicima",
+    "guide_hub_read": "Pročitaj vodič",
+    "terms_eula_heading": "Stanomer licencni ugovor sa krajnjim korisnikom (EULA)",
+    "terms_apple_eula_link": "Apple standardni EULA za licencirane aplikacije"
   },
   "SR_CYR": {
     "privacy_title": "Политика приватности",
@@ -14337,7 +14361,15 @@
     "demo_verify_next_desc": "Када се панел отвори, кликните на \"Преузми тему\" да аутоматски повучете ваш лого и боје, или \"Генериши пример портфолија\" за тренутни тест са 5 некретнина, власницима и закупцима.",
     "demo_verify_expired_title": "Тест подаци су обрисани или је линк истекао",
     "demo_verify_expired_desc": "Ваш 7-дневни тест период је истекао и подаци су обрисани. Можете у било ком тренутку поново креирати нови демо налог.",
-    "demo_verify_request_new_btn": "Затражите нови демо"
+    "demo_verify_request_new_btn": "Затражите нови демо",
+    "guide_hub_tag": "Станомер водичи за некретнине и издавање",
+    "guide_hub_title": "Водичи за некретнине и управљање у Србији",
+    "guide_hub_sub": "Испод су водичи на изабраном језику. Језик можете променити у било ком тренутку у горњем менију.",
+    "guide_hub_featured": "Водичи на вашем језику",
+    "guide_hub_other": "Водичи на другим језицима",
+    "guide_hub_read": "Прочитај водич",
+    "terms_eula_heading": "Станомер лиценцни уговор са крајњим корисником (EULA)",
+    "terms_apple_eula_link": "Apple стандардни EULA за лиценциране апликације"
   },
   "RU": {
     "privacy_title": "Политика приватности",
@@ -17922,6 +17954,14 @@
     "demo_verify_next_desc": "После входа используйте «Загрузить тему», чтобы подтянуть логотип и цвета сайта, и «Создать пример портфеля» для теста 5 объектов с владельцами и арендаторами.",
     "demo_verify_expired_title": "Срок действия ссылки истёк",
     "demo_verify_expired_desc": "7-дневный пробный период завершён, и тестовые данные очищены. Вы можете в любой момент запросить новый демо-доступ.",
-    "demo_verify_request_new_btn": "Запросить новый демо-доступ"
+    "demo_verify_request_new_btn": "Запросить новый демо-доступ",
+    "guide_hub_tag": "Руководства Stanomer по аренде и недвижимости",
+    "guide_hub_title": "Руководства по недвижимости и управлению в Сербии",
+    "guide_hub_sub": "Ниже перечислены руководства на выбранном языке. Язык можно сменить в любой момент в верхнем меню.",
+    "guide_hub_featured": "Руководства на вашем языке",
+    "guide_hub_other": "Руководства на других языках",
+    "guide_hub_read": "Читать",
+    "terms_eula_heading": "Лицензионное соглашение Stanomer с конечным пользователем (EULA)",
+    "terms_apple_eula_link": "Стандартное EULA Apple для лицензированных приложений"
   }
 }
