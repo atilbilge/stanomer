@@ -18,6 +18,7 @@ import {
   Award,
   Zap,
   Play,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useLanguage } from "../../components/LanguageProvider";
 import {
@@ -33,6 +34,7 @@ import {
   getPrimaryWebsiteHost,
   getAgencyFaviconUrl,
   getAgencyInitials,
+  buildAgencySlug,
   loadDirectoryAgencies,
 } from "./directoryUtils";
 import {
@@ -65,6 +67,8 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
   const [stanomerOnly, setStanomerOnly] = useState<boolean>(false);
   const [displayCount, setDisplayCount] = useState<number>(24);
   const urlSyncedRef = useRef<boolean>(false);
+  const filterBarRef = useRef<HTMLDivElement | null>(null);
+  const [filterBarPassed, setFilterBarPassed] = useState<boolean>(false);
 
   const [modal, setModal] = useState<ContactModalState>({
     isOpen: false,
@@ -138,6 +142,20 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
       window.history.replaceState(null, "", nextUrl);
     }
   }, [selectedAgencyId, searchQuery, selectedCountry, selectedCity, partnerOnly, stanomerOnly]);
+
+  // Track when the full filter bar has scrolled past the 80px navbar
+  useEffect(() => {
+    const el = filterBarRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setFilterBarPassed(!entry.isIntersecting && entry.boundingClientRect.top < 80);
+      },
+      { rootMargin: "-80px 0px 0px 0px", threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Close open modals on ESC
   useEffect(() => {
@@ -337,9 +355,9 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
       </header>
 
       {/* ===================================================================== */}
-      {/* UNIFIED STICKY CONTROL BAR                                            */}
+      {/* FULL FILTER CONTROL BAR (Scrolls away naturally)                      */}
       {/* ===================================================================== */}
-      <div className="sticky top-[80px] z-30 bg-[#F8F7F5]/95 backdrop-blur-sm border-b border-[#E5E3DF]">
+      <div ref={filterBarRef} className="bg-[#F8F7F5] border-b border-[#E5E3DF] scroll-mt-[80px]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
           {/* Row 1: Search + Country Pills */}
           <div className="flex flex-col lg:flex-row lg:items-center gap-3">
@@ -541,6 +559,133 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
       </div>
 
       {/* ===================================================================== */}
+      {/* COMPACT STICKY ACTIVE-FILTER SUMMARY BAR (only when scrolled & active)*/}
+      {/* ===================================================================== */}
+      {filterBarPassed && hasActiveFilters && (
+        <div
+          role="region"
+          aria-label={t("dir_filters_btn")}
+          className="fixed top-[80px] left-0 right-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#E5E3DF] shadow-[0_2px_8px_rgba(26,26,26,0.06)]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none min-w-0">
+              {searchQuery.trim() && (
+                <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[#F1EFEA] border border-[#E5E3DF] text-xs font-medium text-[#1A1A1A] shrink-0">
+                  <Search className="w-3 h-3 text-[#575551]" aria-hidden="true" />
+                  <span className="max-w-[140px] truncate">{searchQuery.trim()}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label={t("dir_close")}
+                    className={`w-5 h-5 inline-flex items-center justify-center rounded-full text-[#575551] hover:text-[#1A1A1A] hover:bg-[#E5E3DF] transition-colors cursor-pointer ${focusRing}`}
+                  >
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+
+              {selectedCountry && (
+                <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[#E5EEF6] border border-[#1B5888]/25 text-xs font-semibold text-[#12406A] shrink-0">
+                  <span>{getCountryLabel(selectedCountry)}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectCountry("")}
+                    aria-label={t("dir_close")}
+                    className={`w-5 h-5 inline-flex items-center justify-center rounded-full text-[#12406A] hover:bg-[#1B5888]/15 transition-colors cursor-pointer ${focusRing}`}
+                  >
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+
+              {selectedCity && (
+                <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[#E5EEF6] border border-[#1B5888]/25 text-xs font-semibold text-[#12406A] shrink-0">
+                  <MapPin className="w-3 h-3 text-[#1B5888]" aria-hidden="true" />
+                  <span>{selectedCity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCity("")}
+                    aria-label={t("dir_close")}
+                    className={`w-5 h-5 inline-flex items-center justify-center rounded-full text-[#12406A] hover:bg-[#1B5888]/15 transition-colors cursor-pointer ${focusRing}`}
+                  >
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+
+              {stanomerOnly && (
+                <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[#FBF1DC] border border-[#E0A63A] text-xs font-medium text-[#8A5206] shrink-0">
+                  <Zap className="w-3 h-3 fill-[#E0A63A] text-[#8A5206]" aria-hidden="true" />
+                  <span>{t("dir_filterStanomer")}</span>
+                  <button
+                    type="button"
+                    onClick={() => setStanomerOnly(false)}
+                    aria-label={t("dir_close")}
+                    className={`w-5 h-5 inline-flex items-center justify-center rounded-full text-[#8A5206] hover:bg-[#E0A63A]/20 transition-colors cursor-pointer ${focusRing}`}
+                  >
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+
+              {partnerOnly && (
+                <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[#1A1A1A] text-xs font-medium text-white shrink-0">
+                  <Award className="w-3 h-3 text-[#E0A63A]" aria-hidden="true" />
+                  <span>{t("dir_filterPartner")}</span>
+                  <button
+                    type="button"
+                    onClick={() => setPartnerOnly(false)}
+                    aria-label={t("dir_close")}
+                    className={`w-5 h-5 inline-flex items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer ${focusRing}`}
+                  >
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+
+              {selectedAgencyId !== null && (
+                <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[#F1EFEA] border border-[#E5E3DF] font-mono text-xs font-medium text-[#1A1A1A] shrink-0">
+                  <span>#{selectedAgencyId}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAgencyId(null)}
+                    aria-label={t("dir_close")}
+                    className={`w-5 h-5 inline-flex items-center justify-center rounded-full text-[#575551] hover:text-[#1A1A1A] hover:bg-[#E5E3DF] transition-colors cursor-pointer ${focusRing}`}
+                  >
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {!loading && !error && (
+                <span className="hidden md:inline font-mono tabular-nums text-xs text-[#575551]">
+                  {filteredAgencies.length.toLocaleString("en-US")} {t("dir_agenciesFound")}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={resetFilters}
+                className={`min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[#575551] hover:text-[#1A1A1A] hover:bg-[#F1EFEA] transition-colors cursor-pointer ${focusRing}`}
+              >
+                <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                <span className="hidden sm:inline">{t("dir_clearFilters")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => filterBarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className={`min-h-[32px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F7F5] hover:bg-[#E5EEF6] border border-[#E5E3DF] hover:border-[#1B5888]/40 text-xs font-semibold text-[#12406A] transition-colors cursor-pointer ${focusRing}`}
+              >
+                <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
+                <span>{t("dir_filters_btn")}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
       {/* MAIN CONTENT                                                          */}
       {/* ===================================================================== */}
       <main id="main-content" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 w-full flex-grow space-y-6">
@@ -710,10 +855,15 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
 
                           <div className="min-w-0">
                             <h2
-                              className="font-semibold text-[#1A1A1A] text-[15px] leading-snug group-hover:text-[#1B5888] transition-colors truncate"
+                              className="font-semibold text-[#1A1A1A] text-[15px] leading-snug truncate"
                               title={agency.acente_adi}
                             >
-                              {agency.acente_adi}
+                              <Link
+                                href={`/real-estate-agencies/${buildAgencySlug(agency)}`}
+                                className={`hover:text-[#1B5888] hover:underline underline-offset-2 transition-colors rounded ${focusRing}`}
+                              >
+                                {agency.acente_adi}
+                              </Link>
                             </h2>
                             {(cleanCity || cardCountryLabel) && (
                               <p className="inline-flex items-center gap-1 text-xs text-[#575551] mt-0.5 max-w-full">
@@ -811,17 +961,16 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
 
                     {/* Layer 3: Calm Hairline Footer */}
                     <div className="px-5 py-3 bg-[#F8F7F5]/70 border-t border-[#E5E3DF] rounded-b-[12px] flex items-center justify-between gap-2 text-xs">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewAgency(agency)}
-                        className={`inline-flex items-center gap-1 font-semibold text-[#1B5888] hover:text-[#12406A] transition-colors cursor-pointer rounded ${focusRing}`}
+                      <Link
+                        href={`/real-estate-agencies/${buildAgencySlug(agency)}`}
+                        className={`inline-flex items-center gap-1 font-semibold text-[#1B5888] hover:text-[#12406A] transition-colors rounded ${focusRing}`}
                       >
                         <span>{t("dir_view_profile")}</span>
                         <ArrowRight
                           className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
                           aria-hidden="true"
                         />
-                      </button>
+                      </Link>
 
                       <button
                         type="button"

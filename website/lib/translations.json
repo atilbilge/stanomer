@@ -3565,7 +3565,8 @@
     "dir_invite_band_title": "Acenteniz bu dizinde yer alıyor mu?",
     "dir_invite_band_desc": "Profil bilgilerinizi ücretsiz güncelleyin veya 4zida/Halo Oglasi XML, CRM, EOP ve kira yönetimini 7 günlük canlı demoda inceleyin.",
     "dir_agenciesFound": "acente listeleniyor",
-    "dir_profileReqErrContact": "Lütfen geçerli bir iletişim bilgisi girin."
+    "dir_profileReqErrContact": "Lütfen geçerli bir iletişim bilgisi girin.",
+    "dir_filters_btn": "Filtreler"
   },
   "EN": {
     "privacy_title": "Privacy Policy",
@@ -7133,7 +7134,8 @@
     "dir_invite_band_title": "Is your agency listed in this directory?",
     "dir_invite_band_desc": "Update your public profile for free, or test 4zida/Halo Oglasi XML, CRM, EOP, and lease management in our 7-day interactive demo.",
     "dir_agenciesFound": "agencies found",
-    "dir_profileReqErrContact": "Please enter a valid contact detail."
+    "dir_profileReqErrContact": "Please enter a valid contact detail.",
+    "dir_filters_btn": "Filters"
   },
   "SR_LAT": {
     "privacy_title": "Politika privatnosti",
@@ -10701,7 +10703,8 @@
     "dir_invite_band_title": "Vaša agencija je u ovom registru?",
     "dir_invite_band_desc": "Besplatno ažurirajte podatke profila ili isprobajte 4zida/Halo Oglasi XML, CRM, EOP i upravljanje zakupom u 7-dnevnom demou uživo.",
     "dir_agenciesFound": "agencija pronađeno",
-    "dir_profileReqErrContact": "Unesite ispravan kontakt podatak."
+    "dir_profileReqErrContact": "Unesite ispravan kontakt podatak.",
+    "dir_filters_btn": "Filteri"
   },
   "SR_CYR": {
     "privacy_title": "Политика приватности",
@@ -14269,7 +14272,8 @@
     "dir_invite_band_title": "Ваша агенција је у овом регистру?",
     "dir_invite_band_desc": "Бесплатно ажурирајте податке профила или испробајте 4zida/Halo Oglasi XML, CRM, EOP и управљање закупом у 7-дневном дему уживо.",
     "dir_agenciesFound": "агенција пронађено",
-    "dir_profileReqErrContact": "Унесите исправан контакт податак."
+    "dir_profileReqErrContact": "Унесите исправан контакт податак.",
+    "dir_filters_btn": "Филтери"
   },
   "RU": {
     "privacy_title": "Политика приватности",
@@ -17837,6 +17841,7 @@
     "dir_invite_band_title": "Ваше агентство есть в этом каталоге?",
     "dir_invite_band_desc": "Обновите профиль бесплатно или протестируйте XML-выгрузку, CRM, EOP и управление арендой в 7-дневном интерактивном демо.",
     "dir_agenciesFound": "агентств найдено",
-    "dir_profileReqErrContact": "Пожалуйста, укажите корректный контакт."
+    "dir_profileReqErrContact": "Пожалуйста, укажите корректный контакт.",
+    "dir_filters_btn": "Фильтры"
   }
 }

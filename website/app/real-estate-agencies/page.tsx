@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar } from "../../components/Navbar";
 import { DirectoryClient } from "./DirectoryClient";
-import { loadDirectoryAgencies } from "./directoryUtils";
+import { buildAgencySlug, loadDirectoryAgencies } from "./directoryUtils";
 
 export const revalidate = 300;
 
@@ -49,7 +49,7 @@ export default async function RealEstateAgenciesPage() {
         item: {
           "@type": "RealEstateAgent",
           name: agency.acente_adi,
-          url: `${SITE_URL}/real-estate-agencies?id=${agency.id}`,
+          url: `${SITE_URL}/real-estate-agencies/${buildAgencySlug(agency)}`,
           address: agency.sehir || undefined,
         },
       })),

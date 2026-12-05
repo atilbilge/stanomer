@@ -161,6 +161,41 @@ export function getAgencyInitials(name?: string | null): string {
     .join("");
 }
 
+export function buildAgencySlug(agency: Pick<CleanAgency, "id" | "acente_adi">): string {
+  const base = (agency.acente_adi || "agency")
+    .toLowerCase()
+    .replace(/đ/g, "dj")
+    .replace(/[čć]/g, "c")
+    .replace(/š/g, "s")
+    .replace(/ž/g, "z")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 72);
+  return `${base || "agency"}-${agency.id}`;
+}
+
+export function parseAgencyIdFromSlug(slug: string): number | null {
+  const clean = decodeURIComponent(slug || "").trim();
+  const match = clean.match(/(?:^|-)(\d+)$/);
+  if (!match) return null;
+  const id = Number(match[1]);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+/**
+ * Hybrid SEO quality gate: index agencies that have at least one verified
+ * contact channel or rich description; keep bare/empty records noindex,follow.
+ */
+export function isIndexableAgency(agency: CleanAgency): boolean {
+  const hasPhone = getAgencyPhoneItems(agency).length > 0;
+  const hasEmail = parseCsvList(agency.eposta_adresleri).length > 0;
+  const hasWebsite = parseWebsites(agency.web_sitesi).length > 0;
+  const hasNotes = Boolean((agency.notes || "").trim());
+  return hasPhone || hasEmail || hasWebsite || hasNotes;
+}
+
 const ALLOWED_RICH_TAGS = new Set([
   "p", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li", "h3", "h4", "a", "blockquote", "span",
 ]);
@@ -292,24 +327,65 @@ async function fetchAllCleanAgencies(
   return { rows: [], error: null };
 }
 
+function normalizeNameKey(value?: string | null): string {
+  return (value || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("sr-Latn");
+}
+
+async function fetchProfileLogoMap(client: typeof supabase): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  try {
+    const { data, error } = await client
+      .from("profiles")
+      .select("company_name, logo_url")
+      .not("company_name", "is", null)
+      .not("logo_url", "is", null);
+
+    if (error || !Array.isArray(data)) return map;
+    for (const row of data as { company_name?: string | null; logo_url?: string | null }[]) {
+      const key = normalizeNameKey(row.company_name);
+      const url = (row.logo_url || "").trim();
+      if (key && url && !map.has(key)) {
+        map.set(key, url);
+      }
+    }
+  } catch {
+    // Best-effort logo enrichment from profiles; never block directory load
+  }
+  return map;
+}
+
+function resolveProfileLogo(agency: CleanAgency, logoMap: Map<string, string>): string | null {
+  if (agency.logo_url && agency.logo_url.trim()) return agency.logo_url.trim();
+  return (
+    logoMap.get(normalizeNameKey(agency.acente_adi)) ||
+    logoMap.get(normalizeNameKey(agency.resmi_tam_unvan)) ||
+    null
+  );
+}
+
 /**
  * Loads and pre-sorts all public directory agencies (server or client).
  * Falls back to read-only prodPublicClient if local/dev DB has 0 directory rows.
  */
 export async function loadDirectoryAgencies(): Promise<CleanAgency[]> {
   try {
+    let activeClient = supabase;
     let { rows, error } = await fetchAllCleanAgencies(supabase);
 
     if (error || rows.length === 0) {
       const prodRes = await fetchAllCleanAgencies(prodPublicClient);
       if (!prodRes.error && prodRes.rows.length > 0) {
         rows = prodRes.rows;
+        activeClient = prodPublicClient;
       }
     }
+
+    const profileLogos = await fetchProfileLogoMap(activeClient);
 
     const normalized = rows.map((a) => ({
       ...a,
       country: normalizeCountryCode(a.country),
+      logo_url: resolveProfileLogo(a, profileLogos),
     }));
 
     // Pre-sort once on load so client filtering never re-sorts 1800+ rows on every keystroke
@@ -323,5 +399,62 @@ export async function loadDirectoryAgencies(): Promise<CleanAgency[]> {
   } catch (err) {
     console.error("[Directory] Failed to load agencies:", err);
     return [];
+  }
+}
+
+async function fetchSingleCleanAgency(
+  client: typeof supabase,
+  id: number
+): Promise<CleanAgency | null> {
+  const SELECT_VARIANTS = [
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items",
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country",
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes",
+    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer",
+  ];
+
+  for (const cols of SELECT_VARIANTS) {
+    const { data, error } = await client
+      .from("view_clean_agencies")
+      .select(cols)
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!error) {
+      if (!data) return null;
+      const row = data as unknown as CleanAgency;
+      return { ...row, country: normalizeCountryCode(row.country) };
+    }
+    if (error.code !== "42703" && !/phone_items|country|logo_url|notes/i.test(error.message || "")) {
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * Fast single-row lookup for on-demand ISR profile pages (/real-estate-agencies/[slug]).
+ */
+export async function loadAgencyById(id: number): Promise<CleanAgency | null> {
+  try {
+    let activeClient = supabase;
+    let agency = await fetchSingleCleanAgency(supabase, id);
+    if (!agency) {
+      agency = await fetchSingleCleanAgency(prodPublicClient, id);
+      activeClient = prodPublicClient;
+    }
+    if (!agency) return null;
+
+    if (!agency.logo_url || !agency.logo_url.trim()) {
+      const profileLogos = await fetchProfileLogoMap(activeClient);
+      const fallbackLogo = resolveProfileLogo(agency, profileLogos);
+      if (fallbackLogo) {
+        agency = { ...agency, logo_url: fallbackLogo };
+      }
+    }
+    return agency;
+  } catch (err) {
+    console.error("[Directory] Failed to load agency by id:", id, err);
+    return null;
   }
 }

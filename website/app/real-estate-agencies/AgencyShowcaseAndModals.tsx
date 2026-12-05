@@ -16,6 +16,7 @@ import {
   Award,
   Zap,
   ArrowLeft,
+  Link2,
 } from "lucide-react";
 import {
   CleanAgency,
@@ -32,6 +33,7 @@ import {
   getPrimaryWebsiteHost,
   getAgencyFaviconUrl,
   getAgencyInitials,
+  buildAgencySlug,
   sanitizeRichNotes,
 } from "./directoryUtils";
 
@@ -101,6 +103,9 @@ export function AgencyShowcase({
     : null;
   const hasAnyContact = phones.length > 0 || emails.length > 0 || websites.length > 0;
   const richNotesHtml = sanitizeRichNotes(agency.notes);
+  const profilePath = `/real-estate-agencies/${buildAgencySlug(agency)}`;
+  const profileUrl = `https://www.stanomer.online${profilePath}`;
+  const isProfileUrlCopied = copiedItem === profileUrl;
 
   return (
     <div
@@ -114,7 +119,7 @@ export function AgencyShowcase({
     >
       {/* Clean Institutional Header */}
       <div className="bg-[#12406A] text-white px-6 sm:px-8 py-6 sm:py-7 border-b border-[#0E3152]">
-        <div className="flex items-center justify-between gap-3 mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           {isModal ? (
             <span className="text-xs font-medium text-[#C8DDF0]">
               {t("dir_previewDirectoryLabel")}
@@ -130,8 +135,29 @@ export function AgencyShowcase({
             </button>
           )}
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 border border-white/15 text-[#E6F3EA] text-xs font-medium">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onCopy(profileUrl)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-medium transition-colors cursor-pointer ${focusRing}`}
+            >
+              {isProfileUrlCopied ? (
+                <Check className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
+              ) : (
+                <Link2 className="w-3.5 h-3.5 text-[#C8DDF0]" aria-hidden="true" />
+              )}
+              <span>{isProfileUrlCopied ? t("dir_previewLinkCopied") : t("dir_previewShareLink")}</span>
+            </button>
+            {isModal && (
+              <Link
+                href={profilePath}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white text-[#12406A] hover:bg-[#E5EEF6] text-xs font-semibold transition-colors ${focusRing}`}
+              >
+                <span>{t("dir_view_profile")}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            )}
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 border border-white/15 text-[#E6F3EA] text-xs font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
               <span>{t("dir_verifiedBadge")}</span>
             </span>

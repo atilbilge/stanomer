@@ -1,9 +1,14 @@
 import { MetadataRoute } from "next";
 import { HELP_ARTICLES } from "../lib/helpCenterData";
+import {
+  buildAgencySlug,
+  isIndexableAgency,
+  loadDirectoryAgencies,
+} from "./real-estate-agencies/directoryUtils";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.stanomer.online";
   const lastModified = new Date();
 
@@ -62,10 +67,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/terms", priority: 0.5, changeFrequency: "monthly" }
   ];
 
-  return routes.map((r) => ({
+  const staticEntries: MetadataRoute.Sitemap = routes.map((r) => ({
     url: `${baseUrl}${r.path}`,
     lastModified,
     changeFrequency: r.changeFrequency,
-    priority: r.priority
+    priority: r.priority,
   }));
+
+  const agencies = await loadDirectoryAgencies();
+  const agencyEntries: MetadataRoute.Sitemap = agencies
+    .filter(isIndexableAgency)
+    .map((agency) => ({
+      url: `${baseUrl}/real-estate-agencies/${buildAgencySlug(agency)}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: agency.uses_stanomer || agency.is_partner ? 0.75 : 0.65,
+    }));
+
+  return [...staticEntries, ...agencyEntries];
 }
