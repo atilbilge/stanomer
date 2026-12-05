@@ -53,7 +53,7 @@ interface CleanAgency {
   phone_items?: PhoneItem[] | null;
 }
 
-type CountryCode = "RS" | "ME";
+type CountryCode = "RS" | "ME" | "BA" | "HR";
 
 
 interface ContactModalState {
@@ -72,6 +72,8 @@ const PAGE_TEXTS: Record<Language, {
   allCountries: string;
   countryRS: string;
   countryME: string;
+  countryBA: string;
+  countryHR: string;
   allCities: string;
   popularLabel: string;
   loadError: string;
@@ -145,13 +147,15 @@ const PAGE_TEXTS: Record<Language, {
   previewAboutLabel: string;
 }> = {
   TR: {
-    badge: "Sırbistan & Karadağ Emlak Rehberi",
+    badge: "Balkanlar Emlak Rehberi",
     title: "Emlak Acenteleri",
-    subtitle: "Sırbistan ve Karadağ genelindeki doğrulanmış emlak acentelerini inceleyin, telefon, e-posta veya web adresleri üzerinden iletişime geçin.",
+    subtitle: "Sırbistan, Karadağ, Bosna-Hersek ve Hırvatistan genelindeki doğrulanmış emlak acentelerini inceleyin, telefon, e-posta veya web adresleri üzerinden iletişime geçin.",
     searchPlaceholder: "Acente adı, ülke, şehir veya adres ara...",
     allCountries: "Tüm Ülkeler",
     countryRS: "Sırbistan",
     countryME: "Karadağ",
+    countryBA: "Bosna-Hersek",
+    countryHR: "Hırvatistan",
     allCities: "Tüm Şehirler",
     popularLabel: "Popüler:",
     loadError: "Veriler yüklenirken bir hata oluştu.",
@@ -217,7 +221,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "Bu acente için kayıtlı iletişim bilgisi bulunmuyor.",
     previewVisitWebsite: "Web Sitesini Ziyaret Et",
     previewOpenMap: "Haritada Aç",
-    previewDirectoryLabel: "Sırbistan & Karadağ Emlak Rehberi",
+    previewDirectoryLabel: "Balkanlar Emlak Rehberi",
     previewChannelsLabel: "Doğrudan İletişim Kanalları",
     previewAllAgencies: "Tüm Acenteleri Gör",
     previewOwnerPrompt: "Bu acenteyi mi temsil ediyorsunuz?",
@@ -225,13 +229,15 @@ const PAGE_TEXTS: Record<Language, {
     previewAboutLabel: "Acente Hakkında"
   },
   SR_LAT: {
-    badge: "Registar Agencija — Srbija i Crna Gora",
+    badge: "Regionalni Registar Agencija — Balkan",
     title: "Agencije Za Nekretnine",
-    subtitle: "Pretražite registrovane agencije za nekretnine u Srbiji i Crnoj Gori i kontaktirajte ih direktno putem telefona, email-a ili veb sajta.",
+    subtitle: "Pretražite registrovane agencije za nekretnine u Srbiji, Crnoj Gori, Bosni i Hercegovini i Hrvatskoj i kontaktirajte ih direktno putem telefona, email-a ili veb sajta.",
     searchPlaceholder: "Pretraži po nazivu, državi, gradu ili adresi...",
     allCountries: "Sve države",
     countryRS: "Srbija",
     countryME: "Crna Gora",
+    countryBA: "Bosna i Hercegovina",
+    countryHR: "Hrvatska",
     allCities: "Svi gradovi",
     popularLabel: "Popularno:",
     loadError: "Došlo je do greške pri učitavanju podataka.",
@@ -297,7 +303,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "Nema unetih kontakt podataka za ovu agenciju.",
     previewVisitWebsite: "Poseti veb sajt",
     previewOpenMap: "Otvori na mapi",
-    previewDirectoryLabel: "Registar agencija — Srbija i Crna Gora",
+    previewDirectoryLabel: "Regionalni registar agencija — Balkan",
     previewChannelsLabel: "Direktni kanali kontakta",
     previewAllAgencies: "Prikaži sve agencije",
     previewOwnerPrompt: "Predstavljate ovu agenciju?",
@@ -305,13 +311,15 @@ const PAGE_TEXTS: Record<Language, {
     previewAboutLabel: "O agenciji"
   },
   SR_CYR: {
-    badge: "Регистар Агенција — Србија и Црна Гора",
+    badge: "Регионални Регистар Агенција — Балкан",
     title: "Агенције За Некретнине",
-    subtitle: "Претражите регистроване агенције за некретнине у Србији и Црној Гори и контактирајте их директно путем телефона, емаил-а или веб сајта.",
+    subtitle: "Претражите регистроване агенције за некретнине у Србији, Црној Гори, Босни и Херцеговини и Хрватској и контактирајте их директно путем телефона, емаил-а или веб сајта.",
     searchPlaceholder: "Претражи по називу, држави, граду или адреси...",
     allCountries: "Све државе",
     countryRS: "Србија",
     countryME: "Црна Гора",
+    countryBA: "Босна и Херцеговина",
+    countryHR: "Хрватска",
     allCities: "Сви градови",
     popularLabel: "Популарно:",
     loadError: "Дошло је до грешке при учитавању података.",
@@ -377,7 +385,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "Нема унетих контакт података за ову агенцију.",
     previewVisitWebsite: "Посети веб сајт",
     previewOpenMap: "Отвори на мапи",
-    previewDirectoryLabel: "Регистар агенција — Србија и Црна Гора",
+    previewDirectoryLabel: "Регионални регистар агенција — Балкан",
     previewChannelsLabel: "Директни канали контакта",
     previewAllAgencies: "Прикажи све агенције",
     previewOwnerPrompt: "Представљате ову агенцију?",
@@ -385,13 +393,15 @@ const PAGE_TEXTS: Record<Language, {
     previewAboutLabel: "О агенцији"
   },
   EN: {
-    badge: "Serbia & Montenegro Real Estate Directory",
+    badge: "Balkans Real Estate Directory",
     title: "Real Estate Agencies",
-    subtitle: "Explore registered real estate agencies across Serbia and Montenegro and contact them directly via phone, email, or official website.",
+    subtitle: "Explore registered real estate agencies across Serbia, Montenegro, Bosnia & Herzegovina, and Croatia and contact them directly via phone, email, or official website.",
     searchPlaceholder: "Search by agency name, country, city or address...",
     allCountries: "All Countries",
     countryRS: "Serbia",
     countryME: "Montenegro",
+    countryBA: "Bosnia & Herzegovina",
+    countryHR: "Croatia",
     allCities: "All Cities",
     popularLabel: "Popular:",
     loadError: "An error occurred while loading agencies.",
@@ -457,7 +467,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "No contact details listed for this agency yet.",
     previewVisitWebsite: "Visit Website",
     previewOpenMap: "Open in Maps",
-    previewDirectoryLabel: "Serbia & Montenegro Real Estate Directory",
+    previewDirectoryLabel: "Balkans Real Estate Directory",
     previewChannelsLabel: "Direct Contact Channels",
     previewAllAgencies: "View All Agencies",
     previewOwnerPrompt: "Representing this agency?",
@@ -465,13 +475,15 @@ const PAGE_TEXTS: Record<Language, {
     previewAboutLabel: "About the Agency"
   },
   RU: {
-    badge: "Каталог Агентств Сербии и Черногории",
+    badge: "Каталог Агентств Балкан",
     title: "Агентства Недвижимости",
-    subtitle: "Ищите зарегистрированные агентства недвижимости по всей Сербии и Черногории и связывайтесь с ними напрямую по телефону, email или через сайт.",
+    subtitle: "Ищите зарегистрированные агентства недвижимости по Сербии, Черногории, Боснии и Герцеговине и Хорватии и связывайтесь с ними напрямую по телефону, email или через сайт.",
     searchPlaceholder: "Поиск по названию, стране, городу или адресу...",
     allCountries: "Все страны",
     countryRS: "Сербия",
     countryME: "Черногория",
+    countryBA: "Босния и Герцеговина",
+    countryHR: "Хорватия",
     allCities: "Все города",
     popularLabel: "Популярные:",
     loadError: "Произошла ошибка при загрузке данных.",
@@ -537,7 +549,7 @@ const PAGE_TEXTS: Record<Language, {
     previewNoContact: "Контактные данные для этого агентства не указаны.",
     previewVisitWebsite: "Перейти на сайт",
     previewOpenMap: "Открыть на карте",
-    previewDirectoryLabel: "Каталог агентств Сербии и Черногории",
+    previewDirectoryLabel: "Каталог агентств Балкан",
     previewChannelsLabel: "Прямые каналы связи",
     previewAllAgencies: "Все агентства",
     previewOwnerPrompt: "Вы представляете это агентство?",
@@ -547,19 +559,25 @@ const PAGE_TEXTS: Record<Language, {
 };
 
 const POPULAR_CITIES_BY_COUNTRY: Record<"" | CountryCode, string[]> = {
-  "": ["Beograd", "Novi Sad", "Niš", "Budva", "Podgorica", "Tivat", "Kotor", "Herceg Novi"],
+  "": ["Beograd", "Novi Sad", "Budva", "Podgorica", "Sarajevo", "Mostar", "Zagreb", "Rijeka"],
   RS: ["Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Pančevo", "Šabac", "Kruševac", "Inđija"],
   ME: ["Budva", "Podgorica", "Tivat", "Kotor", "Herceg Novi", "Bar", "Ulcinj", "Nikšić", "Kolašin"],
+  BA: ["Sarajevo", "Mostar", "Tuzla", "Zenica", "Ilidža", "Međugorje"],
+  HR: ["Zagreb", "Rijeka", "Šibenik", "Bjelovar"],
 };
 const SUPABASE_PAGE_SIZE = 1000;
 
 function normalizeCountryCode(value?: string | null): CountryCode {
-  return (value || "").trim().toUpperCase() === "ME" ? "ME" : "RS";
+  const code = (value || "").trim().toUpperCase();
+  if (code === "ME" || code === "BA" || code === "HR") return code;
+  return "RS";
 }
 
 const COUNTRY_SEARCH_ALIASES: Record<CountryCode, string[]> = {
   RS: ["rs", "serbia", "srbija", "sırbistan", "sirbistan", "србија", "сербия"],
   ME: ["me", "montenegro", "crna gora", "karadağ", "karadag", "црна гора", "черногория"],
+  BA: ["ba", "bih", "bosna", "bosnia", "hercegovina", "herzegovina", "bosna i hercegovina", "bosna-hersek", "bosna hersek", "босна", "босния"],
+  HR: ["hr", "croatia", "hrvatska", "hırvatistan", "hirvatistan", "хрватска", "хорватия"],
 };
 
 function parseCsvList(value?: string | null): string[] {
@@ -1098,7 +1116,7 @@ export default function FindAgencyPage() {
 
     if (idParam && /^\d+$/.test(idParam.trim())) setSelectedAgencyId(Number(idParam.trim()));
     if (qParam) setSearchQuery(qParam);
-    if (countryParam === "RS" || countryParam === "ME") setSelectedCountry(countryParam);
+    if (countryParam === "RS" || countryParam === "ME" || countryParam === "BA" || countryParam === "HR") setSelectedCountry(countryParam);
     if (cityParam) setSelectedCity(cityParam);
     if (partnerParam === "1" || partnerParam === "true") setPartnerOnly(true);
     if (stanomerParam === "1" || stanomerParam === "true") setStanomerOnly(true);
@@ -1155,7 +1173,9 @@ export default function FindAgencyPage() {
       }
 
       if (selectedCity) {
-        if ((item.sehir || "").trim().toLowerCase() !== selectedCity.toLowerCase()) {
+        const normItemCity = (item.sehir || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("sr-Latn");
+        const normSelectedCity = selectedCity.trim().replace(/\s+/g, " ").toLocaleLowerCase("sr-Latn");
+        if (normItemCity !== normSelectedCity) {
           return false;
         }
       }
@@ -1168,26 +1188,37 @@ export default function FindAgencyPage() {
   }, [agencies, selectedAgencyId, selectedCountry, searchQuery, selectedCity, partnerOnly, stanomerOnly]);
 
   const countryCounts = useMemo(() => {
-    let rs = 0;
-    let me = 0;
+    const counts: Record<CountryCode, number> = { RS: 0, ME: 0, BA: 0, HR: 0 };
     agencies.forEach((a) => {
-      if (normalizeCountryCode(a.country) === "ME") me += 1;
-      else rs += 1;
+      counts[normalizeCountryCode(a.country)] += 1;
     });
-    return { all: agencies.length, RS: rs, ME: me };
+    return { all: agencies.length, ...counts };
   }, [agencies]);
 
   const citiesList = useMemo(() => {
-    const set = new Set<string>();
+    const byKey = new Map<string, string>();
+    const isMixedCase = (s: string) =>
+      s !== s.toLocaleUpperCase("sr-Latn") && s !== s.toLocaleLowerCase("sr-Latn");
+    const toTitleCase = (s: string) =>
+      s
+        .toLocaleLowerCase("sr-Latn")
+        .replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase("sr-Latn"));
+
     agencies.forEach((a) => {
       if (selectedCountry && normalizeCountryCode(a.country) !== selectedCountry) {
         return;
       }
-      if (a.sehir && a.sehir.trim()) {
-        set.add(a.sehir.trim());
+      const raw = (a.sehir || "").trim().replace(/\s+/g, " ");
+      if (!raw) return;
+      const key = raw.toLocaleLowerCase("sr-Latn");
+      const existing = byKey.get(key);
+      if (!existing) {
+        byKey.set(key, isMixedCase(raw) ? raw : toTitleCase(raw));
+      } else if (!isMixedCase(existing) && isMixedCase(raw)) {
+        byKey.set(key, raw);
       }
     });
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
+    return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b, "sr-Latn"));
   }, [agencies, selectedCountry]);
 
   const popularCities = POPULAR_CITIES_BY_COUNTRY[selectedCountry];
@@ -1205,8 +1236,18 @@ export default function FindAgencyPage() {
     setDisplayCount(24);
   };
 
-  const getCountryLabel = (code?: string | null) =>
-    normalizeCountryCode(code) === "ME" ? t.countryME : t.countryRS;
+  const getCountryLabel = (code?: string | null) => {
+    switch (normalizeCountryCode(code)) {
+      case "ME":
+        return t.countryME;
+      case "BA":
+        return t.countryBA;
+      case "HR":
+        return t.countryHR;
+      default:
+        return t.countryRS;
+    }
+  };
 
   const visibleAgencies = filteredAgencies.slice(0, displayCount);
 
@@ -1268,7 +1309,14 @@ export default function FindAgencyPage() {
     const brandIconUrl = agency.logo_url || faviconUrl;
     const agencyCountry = normalizeCountryCode(agency.country);
     const agencyCountryLabel = getCountryLabel(agencyCountry);
-    const mapsCountryName = agencyCountry === "ME" ? "Montenegro" : "Serbia";
+    const mapsCountryName =
+      agencyCountry === "ME"
+        ? "Montenegro"
+        : agencyCountry === "BA"
+          ? "Bosnia and Herzegovina"
+          : agencyCountry === "HR"
+            ? "Croatia"
+            : "Serbia";
     const mapsQuery = [agency.acente_adi, cleanAddress, cleanCity, mapsCountryName].filter(Boolean).join(", ");
     const mapsHref = cleanAddress || cleanCity
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`
@@ -1782,7 +1830,7 @@ export default function FindAgencyPage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-grow space-y-8">
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-5">
-          {/* Country Filter Pills (All / RS / ME) */}
+          {/* Country Filter Pills (All / RS / ME / BA / HR) */}
           <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-slate-100">
             <button
               type="button"
@@ -1802,41 +1850,33 @@ export default function FindAgencyPage() {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => handleSelectCountry("RS")}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${selectedCountry === "RS"
-                  ? "bg-[#1B5888] border-[#1B5888] text-white shadow-xs"
-                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                }`}
-            >
-              <span aria-hidden="true">🇷🇸</span>
-              <span>{t.countryRS}</span>
-              {!loading && (
-                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${selectedCountry === "RS" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
-                  }`}>
-                  {countryCounts.RS}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectCountry("ME")}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${selectedCountry === "ME"
-                  ? "bg-[#1B5888] border-[#1B5888] text-white shadow-xs"
-                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                }`}
-            >
-              <span aria-hidden="true">🇲🇪</span>
-              <span>{t.countryME}</span>
-              {!loading && (
-                <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${selectedCountry === "ME" ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
-                  }`}>
-                  {countryCounts.ME}
-                </span>
-              )}
-            </button>
+            {(
+              [
+                { code: "RS" as const, flag: "🇷🇸", label: t.countryRS },
+                { code: "ME" as const, flag: "🇲🇪", label: t.countryME },
+                { code: "BA" as const, flag: "🇧🇦", label: t.countryBA },
+                { code: "HR" as const, flag: "🇭🇷", label: t.countryHR },
+              ]
+            ).map((c) => (
+              <button
+                key={c.code}
+                type="button"
+                onClick={() => handleSelectCountry(c.code)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${selectedCountry === c.code
+                    ? "bg-[#1B5888] border-[#1B5888] text-white shadow-xs"
+                    : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                  }`}
+              >
+                <span aria-hidden="true">{c.flag}</span>
+                <span>{c.label}</span>
+                {!loading && (
+                  <span className={`text-[11px] px-1.5 py-0.5 rounded-md font-semibold ${selectedCountry === c.code ? "bg-white/15 text-white" : "bg-slate-200/80 text-slate-600"
+                    }`}>
+                    {countryCounts[c.code]}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
