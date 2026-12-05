@@ -21,7 +21,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 2. Agency Portal, Referral & Directory
     { path: "/agencies", priority: 0.9, changeFrequency: "weekly" },
     { path: "/agency-referral", priority: 0.9, changeFrequency: "weekly" },
-    { path: "/agency-demo", priority: 0.8, changeFrequency: "weekly" },
     { path: "/real-estate-agencies", priority: 0.8, changeFrequency: "weekly" },
     { path: "/find-agency", priority: 0.8, changeFrequency: "weekly" },
     { path: "/acente-bul", priority: 0.8, changeFrequency: "weekly" },

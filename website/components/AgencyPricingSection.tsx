@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useLanguage } from "./LanguageProvider";
-import { Sparkles, HelpCircle, CheckCircle2, ArrowRight, Calculator, Globe, Home, Check, Tag } from "lucide-react";
+import { HelpCircle, CheckCircle2, ArrowRight, Calculator, Globe, Home, Check, Tag } from "lucide-react";
 
 interface AgencyPricingSectionProps {
   onOpenSimulation?: () => void;
@@ -555,7 +555,7 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
           {/* Module Selector */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-bold text-[#1A1A1A] uppercase tracking-wider">
+              <span className="text-sm font-semibold text-[#1A1A1A]">
                 {texts.selectModules}
               </span>
               <span
@@ -643,7 +643,7 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
                   : "bg-[#F8F7F5] text-[#4A4A4A] border border-[#E5E3DF]"
               }`}
             >
-              <Sparkles className={`w-4 h-4 shrink-0 ${isBundle ? "text-[#2A6E43]" : "text-[#1B5888]"}`} />
+              <Tag className={`w-4 h-4 shrink-0 ${isBundle ? "text-[#2A6E43]" : "text-[#1B5888]"}`} aria-hidden="true" />
               <span>{isBundle ? texts.bundleActiveNote : texts.bundleUpsellNote}</span>
             </div>
           </div>
@@ -784,7 +784,7 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs sm:text-sm font-bold text-[#2A6E43] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#2A6E43] group-hover/fnd:scale-110 transition-transform" />
+                    <Tag className="w-3.5 h-3.5 text-[#2A6E43]" aria-hidden="true" />
                     {texts.fnd}
                   </span>
                   <span className="text-[11px] font-bold text-[#2A6E43] bg-white/90 px-2 py-0.5 rounded-full group-hover/fnd:bg-[#2A6E43] group-hover/fnd:text-white transition-colors flex items-center gap-1">
@@ -842,21 +842,20 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
         {isFoundingActive && (
           <div
             id="founding-partners"
-            className="scroll-mt-28 bg-emerald-500/10 border-2 border-emerald-300/80 rounded-3xl p-6 sm:p-9 shadow-lg space-y-8"
+            className="scroll-mt-28 bg-white border border-[#E5E3DF] rounded-[16px] p-6 sm:p-9 space-y-8"
           >
             {/* Anchor aliases */}
             <span id="founding-feedback-partners" className="sr-only" />
 
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold tracking-wide">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>31.03.2027</span>
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-semibold text-slate-900">
+                <p className="font-mono text-xs font-semibold text-[#1B5888]">
+                  31.03.2027
+                </p>
+                <h3 className="text-2xl sm:text-3xl font-semibold text-[#1A1A1A] tracking-tight">
                   {texts.h2f}
                 </h3>
-                <p className="text-slate-600 text-sm sm:text-base">{texts.fintro}</p>
+                <p className="text-[#4A4A4A] text-sm sm:text-base">{texts.fintro}</p>
               </div>
 
               <a
@@ -869,9 +868,9 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
                     window.history.pushState(null, "", "#pricing-calculator");
                   }
                 }}
-                className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 hover:border-emerald-500 text-xs sm:text-sm font-bold shadow-sm hover:shadow transition-all cursor-pointer self-start sm:self-auto flex-shrink-0"
+                className="min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] bg-[#F8F7F5] hover:bg-[#F1EFEA] text-[#12406A] border border-[#E5E3DF] hover:border-[#CFCBC4] text-xs sm:text-sm font-semibold transition-colors cursor-pointer self-start sm:self-auto flex-shrink-0"
               >
-                <Calculator className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
+                <Calculator className="w-4 h-4 text-[#1B5888]" aria-hidden="true" />
                 <span>{texts.goToCalc}</span>
               </a>
             </div>
@@ -884,29 +883,29 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
                 return (
                   <div
                     key={i}
-                    className={`p-3.5 rounded-2xl border text-center transition-all ${
+                    className={`p-3.5 rounded-[12px] border text-center transition-colors ${
                       isPromo
-                        ? "bg-emerald-600 text-white border-emerald-600 shadow-md scale-[1.02]"
-                        : "bg-white border-slate-200/80 text-slate-800"
+                        ? "bg-[#12406A] text-white border-[#0E3152]"
+                        : "bg-[#F8F7F5] border-[#E5E3DF] text-[#1A1A1A]"
                     } ${i === 4 ? "col-span-2 sm:col-span-1" : ""}`}
                   >
                     <span
-                      className={`block text-[11px] font-bold uppercase tracking-wider mb-1 ${
-                        isPromo ? "text-emerald-100" : "text-slate-400"
+                      className={`block text-[11px] font-semibold mb-1 ${
+                        isPromo ? "text-[#C8DDF0]" : "text-[#575551]"
                       }`}
                     >
                       {monthLabel}
                     </span>
                     <span
-                      className={`block font-mono text-xl sm:text-2xl font-semibold ${
-                        isPromo ? "text-white" : "text-slate-900"
+                      className={`block font-mono tabular-nums text-xl sm:text-2xl font-semibold ${
+                        isPromo ? "text-white" : "text-[#1A1A1A]"
                       }`}
                     >
                       {texts.rates[i]}
                     </span>
                     <span
                       className={`block text-xs font-medium mt-1 leading-snug ${
-                        isPromo ? "text-emerald-100 font-semibold" : "text-slate-500"
+                        isPromo ? "text-[#D8E7F5]" : "text-[#575551]"
                       }`}
                     >
                       {subLabels[i]}
@@ -918,47 +917,47 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
 
             {/* What You Get vs What We Ask */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-              <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl border border-slate-200 space-y-4">
-                <h4 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+              <div className="bg-[#F8F7F5] p-6 rounded-[12px] border border-[#E5E3DF] space-y-4">
+                <h4 className="text-base font-semibold text-[#1A1A1A] flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#1B5888]" aria-hidden="true" />
                   <span>{texts.get}</span>
                 </h4>
-                <ul className="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  <li className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 flex-shrink-0" />
+                <ul className="space-y-3 text-xs sm:text-sm text-[#4A4A4A] leading-relaxed">
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1B5888] mt-1.5 flex-shrink-0" aria-hidden="true" />
                     <span>{texts.g1}</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 flex-shrink-0" />
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1B5888] mt-1.5 flex-shrink-0" aria-hidden="true" />
                     <span>{texts.g2}</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 flex-shrink-0" />
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1B5888] mt-1.5 flex-shrink-0" aria-hidden="true" />
                     <span>{texts.g3}</span>
                   </li>
                 </ul>
               </div>
 
-              <div className="bg-white/80 backdrop-blur-sm p-6 rounded-2xl border border-slate-200 space-y-4">
-                <h4 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                  <HelpCircle className="w-5 h-5 text-blue-600" />
+              <div className="bg-[#F8F7F5] p-6 rounded-[12px] border border-[#E5E3DF] space-y-4">
+                <h4 className="text-base font-semibold text-[#1A1A1A] flex items-center gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#575551]" aria-hidden="true" />
                   <span>{texts.ask}</span>
                 </h4>
-                <ul className="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  <li className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 flex-shrink-0" />
+                <ul className="space-y-3 text-xs sm:text-sm text-[#4A4A4A] leading-relaxed">
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#575551] mt-1.5 flex-shrink-0" aria-hidden="true" />
                     <span>{texts.a1}</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 flex-shrink-0" />
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#575551] mt-1.5 flex-shrink-0" aria-hidden="true" />
                     <span>{texts.a2}</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 flex-shrink-0" />
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#575551] mt-1.5 flex-shrink-0" aria-hidden="true" />
                     <span>{texts.a3}</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 flex-shrink-0" />
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#575551] mt-1.5 flex-shrink-0" aria-hidden="true" />
                     <span>{texts.a4}</span>
                   </li>
                 </ul>
@@ -966,19 +965,19 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
             </div>
 
             {/* Critical callout */}
-            <div className="border-l-4 border-amber-500 bg-amber-50/80 p-4 sm:p-5 rounded-r-2xl">
-              <p className="text-xs sm:text-sm font-medium text-amber-900 leading-relaxed">
+            <div className="border-l-2 border-[#E0A63A] bg-[#FBF1DC]/60 p-4 sm:p-5 rounded-r-[10px]">
+              <p className="text-xs sm:text-sm font-medium text-[#8A5206] leading-relaxed">
                 {texts.crit}
               </p>
             </div>
 
-            <div className="space-y-2 text-xs sm:text-sm text-slate-500 leading-relaxed">
+            <div className="space-y-2 text-xs sm:text-sm text-[#575551] leading-relaxed">
               <p>{texts.rem}</p>
               <p>{texts.conf}</p>
             </div>
 
             {/* Bottom Back Link to Calculator */}
-            <div className="pt-2 border-t border-emerald-200/60 flex justify-start">
+            <div className="pt-4 border-t border-[#E5E3DF] flex justify-start">
               <a
                 href="#pricing-calculator"
                 onClick={(e) => {
@@ -989,9 +988,9 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
                     window.history.pushState(null, "", "#pricing-calculator");
                   }
                 }}
-                className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-700 hover:text-emerald-900 underline underline-offset-4 decoration-emerald-300 hover:decoration-emerald-600 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#1B5888] hover:text-[#12406A] underline underline-offset-4 decoration-[#1B5888]/30 hover:decoration-[#12406A] transition-colors cursor-pointer"
               >
-                <Calculator className="w-4 h-4 text-emerald-600" />
+                <Calculator className="w-4 h-4" aria-hidden="true" />
                 <span>{texts.calcAbove}</span>
               </a>
             </div>
@@ -1000,7 +999,7 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
 
         {/* FAQ Accordions */}
         <div className="space-y-4 pt-4">
-          <h3 className="text-2xl font-semibold text-slate-900 text-center sm:text-left">
+          <h3 className="text-2xl font-semibold text-[#1A1A1A] text-center sm:text-left tracking-tight">
             {texts.h2q}
           </h3>
 
@@ -1012,15 +1011,15 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
             ].map((faq, idx) => (
               <details
                 key={idx}
-                className="group bg-white border border-slate-200/90 rounded-2xl p-5 open:shadow-md transition-all cursor-pointer"
+                className="group bg-white border border-[#E5E3DF] hover:border-[#CFCBC4] rounded-[12px] p-5 transition-colors cursor-pointer"
               >
-                <summary className="font-semibold text-slate-900 text-base sm:text-lg flex justify-between items-center list-none select-none">
+                <summary className="font-semibold text-[#1A1A1A] text-base flex justify-between items-center gap-4 list-none select-none">
                   <span>{faq.q}</span>
-                  <span className="text-slate-400 group-open:rotate-180 transition-transform text-xl font-mono">
+                  <span className="text-[#575551] group-open:rotate-180 transition-transform text-lg font-mono shrink-0">
                     ▾
                   </span>
                 </summary>
-                <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                <p className="mt-3 text-sm text-[#4A4A4A] leading-relaxed border-t border-[#E5E3DF] pt-3">
                   {faq.a}
                 </p>
               </details>
@@ -1029,12 +1028,12 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
         </div>
 
         {/* CTA Bar */}
-        <div className="bg-blue-900 text-white rounded-3xl p-8 sm:p-12 shadow-md space-y-6 text-center sm:text-left sm:flex sm:items-center sm:justify-between sm:space-y-0 gap-6">
+        <div className="bg-[#12406A] border border-[#0E3152] text-white rounded-[16px] p-8 sm:p-10 space-y-6 text-center sm:text-left sm:flex sm:items-center sm:justify-between sm:space-y-0 gap-6">
           <div className="space-y-2 max-w-xl">
             <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               {texts.h2c}
             </h3>
-            <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">
+            <p className="text-sm sm:text-base text-[#D8E7F5] leading-relaxed">
               {texts.pc}
             </p>
           </div>
@@ -1043,10 +1042,10 @@ export function AgencyPricingSection({ onOpenSimulation }: AgencyPricingSectionP
             <button
               type="button"
               onClick={handleSimulate}
-              className="inline-flex justify-center items-center gap-2.5 px-7 py-4 rounded-xl text-slate-900 bg-white hover:bg-slate-100 font-bold text-base shadow-md transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+              className="group min-h-[48px] inline-flex justify-center items-center gap-2.5 px-6 py-3.5 rounded-[10px] text-[#0E3152] bg-white hover:bg-[#F1EFEA] font-semibold text-sm sm:text-base shadow-[0_1px_2px_rgba(0,0,0,0.2),0_4px_12px_rgba(0,0,0,0.16)] hover:-translate-y-px active:translate-y-0 transition-all duration-150 cursor-pointer"
             >
               <span>{texts.btn}</span>
-              <ArrowRight className="w-5 h-5 text-blue-600" />
+              <ArrowRight className="w-4 h-4 text-[#1B5888] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
         </div>

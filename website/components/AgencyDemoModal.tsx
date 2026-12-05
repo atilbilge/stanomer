@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   CheckCircle2,
   ArrowRight,
-  Sparkles,
 } from "lucide-react";
 import { sendDemoVerification } from "../lib/agencyDemoClientService";
 
@@ -530,7 +529,7 @@ export function AgencyDemoModal({
                       <div className="rounded-[12px] bg-white border border-[#E5E3DF] p-3.5 space-y-3">
                         <div className="flex items-center justify-between border-b border-[#E5E3DF] pb-2 text-xs">
                           <span className="font-bold text-[#1A1A1A] flex items-center gap-1.5">
-                            <Sparkles className="w-3.5 h-3.5 text-[#1B5888]" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#1B5888]" aria-hidden="true" />
                             {t("agency_demo_module_listings_title")}
                           </span>
                           <span className="text-[11px] text-[#888888] font-mono">

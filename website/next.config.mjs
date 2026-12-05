@@ -26,11 +26,23 @@ const nextConfig = {
     unoptimized: true,
   },
   async redirects() {
-    return LEGACY_GUIDE_SLUGS.map((slug) => ({
-      source: `/${slug}`,
-      destination: `/guide/${slug}`,
-      statusCode: 301,
-    }));
+    return [
+      {
+        source: "/agency-demo",
+        destination: "/agency-panel?launch_demo=1",
+        statusCode: 301,
+      },
+      {
+        source: "/agency_demo",
+        destination: "/agency-panel?launch_demo=1",
+        statusCode: 301,
+      },
+      ...LEGACY_GUIDE_SLUGS.map((slug) => ({
+        source: `/${slug}`,
+        destination: `/guide/${slug}`,
+        statusCode: 301,
+      })),
+    ];
   },
   async rewrites() {
     return [
