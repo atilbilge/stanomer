@@ -1,19 +1,31 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronRight, X } from "lucide-react";
 import { useLanguage } from "../../../components/LanguageProvider";
-import { CleanAgency, normalizeCountryCode } from "../directoryUtils";
+import { CleanAgency, loadAgencyById, normalizeCountryCode } from "../directoryUtils";
 import { AgencyShowcase, ProfileRequestModal } from "../AgencyShowcaseAndModals";
 
-export function AgencyProfilePageClient({ agency }: { agency: CleanAgency }) {
+export function AgencyProfilePageClient({ agency: initialAgency }: { agency: CleanAgency }) {
   const router = useRouter();
   const { lang, t } = useLanguage();
+  const [agency, setAgency] = useState<CleanAgency>(initialAgency);
   const [copiedItem, setCopiedItem] = useState<string | null>(null);
   const [requestAgency, setRequestAgency] = useState<CleanAgency | null>(null);
   const [reqToast, setReqToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAgency(initialAgency);
+    let active = true;
+    loadAgencyById(initialAgency.id).then((fresh) => {
+      if (active && fresh) setAgency(fresh);
+    });
+    return () => {
+      active = false;
+    };
+  }, [initialAgency]);
 
   const agencyCountry = normalizeCountryCode(agency.country);
   const cleanCity = (agency.sehir || "").trim();

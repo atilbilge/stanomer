@@ -47,6 +47,19 @@ import {
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5888]";
 
+function syncCardTitleTooltip(cardEl: HTMLElement, show: boolean) {
+  if (!show) {
+    delete cardEl.dataset.showFullTitle;
+    return;
+  }
+  const titleEl = cardEl.querySelector<HTMLElement>("[data-agency-title]");
+  if (titleEl && titleEl.scrollWidth > titleEl.clientWidth + 1) {
+    cardEl.dataset.showFullTitle = "true";
+  } else {
+    delete cardEl.dataset.showFullTitle;
+  }
+}
+
 interface DirectoryClientProps {
   initialAgencies: CleanAgency[];
 }
@@ -81,21 +94,21 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
   const [requestAgency, setRequestAgency] = useState<CleanAgency | null>(null);
   const [reqToast, setReqToast] = useState<string | null>(null);
 
-  // Client fallback only if SSR/ISR returned empty
+  // Always hydrate / background-refresh from live Supabase so updates (removed/edited agencies)
+  // reflect immediately even when served from static HTML exports
   useEffect(() => {
-    if (initialAgencies.length > 0) return;
     let active = true;
     (async () => {
-      setLoading(true);
+      if (initialAgencies.length === 0) setLoading(true);
       const rows = await loadDirectoryAgencies();
       if (!active) return;
       if (rows.length > 0) {
         setAgencies(rows);
         setError(null);
-      } else {
+      } else if (initialAgencies.length === 0) {
         setError(t("dir_loadError"));
       }
-      setLoading(false);
+      if (initialAgencies.length === 0) setLoading(false);
     })();
     return () => {
       active = false;
@@ -798,6 +811,14 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
                   <article
                     role="button"
                     tabIndex={0}
+                    onMouseEnter={(e) => syncCardTitleTooltip(e.currentTarget, true)}
+                    onMouseLeave={(e) => syncCardTitleTooltip(e.currentTarget, false)}
+                    onFocus={(e) => syncCardTitleTooltip(e.currentTarget, true)}
+                    onBlur={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                        syncCardTitleTooltip(e.currentTarget, false);
+                      }
+                    }}
                     onClick={(e) => {
                       if ((e.target as HTMLElement).closest("a, button")) return;
                       setPreviewAgency(agency);
@@ -808,7 +829,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
                         setPreviewAgency(agency);
                       }
                     }}
-                    className={`bg-white rounded-[12px] border transition-colors duration-150 flex flex-col justify-between group cursor-pointer ${focusRing} ${
+                    className={`relative hover:z-30 focus-within:z-30 bg-white rounded-[12px] border transition-colors duration-150 flex flex-col justify-between group cursor-pointer ${focusRing} ${
                       usesStanomer
                         ? "border-[#E0A63A] hover:border-[#8A5206]/60 ring-1 ring-[#FBF1DC]"
                         : isPartner
@@ -853,10 +874,20 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
                             {cardInitials || <Building2 className="w-4 h-4 text-[#1B5888]" aria-hidden="true" />}
                           </div>
 
-                          <div className="min-w-0">
+                          <div className="relative min-w-0">
+                            <div
+                              role="tooltip"
+                              className="pointer-events-none absolute left-0 bottom-full mb-2 w-max max-w-[min(320px,calc(100vw-4rem))] px-3 py-2 rounded-lg bg-[#1A1A1A] text-white text-xs font-medium leading-snug shadow-[0_8px_24px_rgba(0,0,0,0.22)] opacity-0 translate-y-1 group-data-[show-full-title=true]:opacity-100 group-data-[show-full-title=true]:translate-y-0 transition-all duration-100 z-50 whitespace-normal break-words"
+                            >
+                              {agency.acente_adi}
+                              <span
+                                aria-hidden="true"
+                                className="absolute left-4 top-full border-[5px] border-transparent border-t-[#1A1A1A]"
+                              />
+                            </div>
                             <h2
+                              data-agency-title=""
                               className="font-semibold text-[#1A1A1A] text-[15px] leading-snug truncate"
-                              title={agency.acente_adi}
                             >
                               <Link
                                 href={`/real-estate-agencies/${buildAgencySlug(agency)}`}

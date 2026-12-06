@@ -363,43 +363,62 @@ function resolveProfileLogo(agency: CleanAgency, logoMap: Map<string, string>): 
   );
 }
 
+let buildTimeDirectoryPromise: Promise<CleanAgency[]> | null = null;
+
 /**
  * Loads and pre-sorts all public directory agencies (server or client).
  * Falls back to read-only prodPublicClient if local/dev DB has 0 directory rows.
  */
 export async function loadDirectoryAgencies(): Promise<CleanAgency[]> {
-  try {
-    let activeClient = supabase;
-    let { rows, error } = await fetchAllCleanAgencies(supabase);
-
-    if (error || rows.length === 0) {
-      const prodRes = await fetchAllCleanAgencies(prodPublicClient);
-      if (!prodRes.error && prodRes.rows.length > 0) {
-        rows = prodRes.rows;
-        activeClient = prodPublicClient;
-      }
-    }
-
-    const profileLogos = await fetchProfileLogoMap(activeClient);
-
-    const normalized = rows.map((a) => ({
-      ...a,
-      country: normalizeCountryCode(a.country),
-      logo_url: resolveProfileLogo(a, profileLogos),
-    }));
-
-    // Pre-sort once on load so client filtering never re-sorts 1800+ rows on every keystroke
-    normalized.sort((a, b) => {
-      const scoreDiff = getCompletenessScore(b) - getCompletenessScore(a);
-      if (scoreDiff !== 0) return scoreDiff;
-      return a.id - b.id;
-    });
-
-    return normalized;
-  } catch (err) {
-    console.error("[Directory] Failed to load agencies:", err);
-    return [];
+  if (
+    typeof window === "undefined" &&
+    process.env.NEXT_PHASE === "phase-production-build" &&
+    buildTimeDirectoryPromise
+  ) {
+    return buildTimeDirectoryPromise;
   }
+
+  const runLoad = async (): Promise<CleanAgency[]> => {
+    try {
+      let activeClient = supabase;
+      let { rows, error } = await fetchAllCleanAgencies(supabase);
+
+      if (error || rows.length === 0) {
+        const prodRes = await fetchAllCleanAgencies(prodPublicClient);
+        if (!prodRes.error && prodRes.rows.length > 0) {
+          rows = prodRes.rows;
+          activeClient = prodPublicClient;
+        }
+      }
+
+      const profileLogos = await fetchProfileLogoMap(activeClient);
+
+      const normalized = rows.map((a) => ({
+        ...a,
+        country: normalizeCountryCode(a.country),
+        logo_url: resolveProfileLogo(a, profileLogos),
+      }));
+
+      // Pre-sort once on load so client filtering never re-sorts 1800+ rows on every keystroke
+      normalized.sort((a, b) => {
+        const scoreDiff = getCompletenessScore(b) - getCompletenessScore(a);
+        if (scoreDiff !== 0) return scoreDiff;
+        return a.id - b.id;
+      });
+
+      return normalized;
+    } catch (err) {
+      console.error("[Directory] Failed to load agencies:", err);
+      return [];
+    }
+  };
+
+  if (typeof window === "undefined" && process.env.NEXT_PHASE === "phase-production-build") {
+    buildTimeDirectoryPromise = runLoad();
+    return buildTimeDirectoryPromise;
+  }
+
+  return runLoad();
 }
 
 async function fetchSingleCleanAgency(
@@ -433,10 +452,16 @@ async function fetchSingleCleanAgency(
 }
 
 /**
- * Fast single-row lookup for on-demand ISR profile pages (/real-estate-agencies/[slug]).
+ * Fast single-row lookup for on-demand ISR / static profile pages (/real-estate-agencies/[slug]).
  */
 export async function loadAgencyById(id: number): Promise<CleanAgency | null> {
   try {
+    if (typeof window === "undefined" && process.env.NEXT_PHASE === "phase-production-build") {
+      const cachedAll = await loadDirectoryAgencies();
+      const match = cachedAll.find((a) => a.id === id);
+      if (match) return match;
+    }
+
     let activeClient = supabase;
     let agency = await fetchSingleCleanAgency(supabase, id);
     if (!agency) {
