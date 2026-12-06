@@ -714,6 +714,10 @@ export default function AgencyPanelPage() {
     }
   }, [activeTab]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  type SidebarGroupKey = "workspace" | "pnd" | "pms";
+  const [sidebarGroupCollapsed, setSidebarGroupCollapsed] = useState<
+    Partial<Record<SidebarGroupKey, boolean>>
+  >({});
   const [moduleUpgradeRequested, setModuleUpgradeRequested] = useState<boolean>(false);
   const [isRequestingModuleUpgrade, setIsRequestingModuleUpgrade] = useState<boolean>(false);
 
@@ -2433,6 +2437,52 @@ export default function AgencyPanelPage() {
       return next;
     });
   };
+
+  const getSidebarGroupForTab = (tab: AgencyPanelTab): SidebarGroupKey | null => {
+    if (["welcome", "tasks", "eop", "aml"].includes(tab)) return "workspace";
+    if (["listings", "leads", "form", "xml", "settings"].includes(tab)) return "pnd";
+    if (["pm_dashboard", "managed_properties", "payments", "maintenance", "contracts"].includes(tab)) {
+      return "pms";
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined" || isCheckingSession) return;
+    const storageKey = `stanomer_sidebar_groups_${userId || (isDemoMode ? "demo" : "guest")}`;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) {
+        setSidebarGroupCollapsed({});
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        setSidebarGroupCollapsed({
+          ...(typeof parsed.workspace === "boolean" ? { workspace: parsed.workspace } : {}),
+          ...(typeof parsed.pnd === "boolean" ? { pnd: parsed.pnd } : {}),
+          ...(typeof parsed.pms === "boolean" ? { pms: parsed.pms } : {}),
+        });
+      }
+    } catch { }
+  }, [isCheckingSession, userId, isDemoMode]);
+
+  useEffect(() => {
+    const group = getSidebarGroupForTab(activeTab);
+    if (!group) return;
+    setSidebarGroupCollapsed((prev) => {
+      const currentlyCollapsed =
+        prev[group] !== undefined
+          ? prev[group]
+          : group === "pnd"
+            ? !isCheckingSession && !activeModules.includes("portfolio_distribution")
+            : group === "pms"
+              ? !isCheckingSession && !activeModules.includes("property_lease_management")
+              : false;
+      if (!currentlyCollapsed) return prev;
+      return { ...prev, [group]: false };
+    });
+  }, [activeTab]);
 
   // Sync untouched default hero copy when panel UI language switches
   useEffect(() => {
@@ -6691,6 +6741,117 @@ export default function AgencyPanelPage() {
   const isPortfolioLocked = !activeModules.includes("portfolio_distribution");
   const isPropertyLeaseLocked = !activeModules.includes("property_lease_management");
 
+  const activeSidebarGroup = getSidebarGroupForTab(activeTab);
+  const isWorkspaceGroupCollapsed = sidebarGroupCollapsed.workspace ?? false;
+  const isPndGroupCollapsed =
+    sidebarGroupCollapsed.pnd ?? (!isCheckingSession && isPortfolioLocked);
+  const isPmsGroupCollapsed =
+    sidebarGroupCollapsed.pms ?? (!isCheckingSession && isPropertyLeaseLocked);
+
+  const toggleSidebarGroup = (group: SidebarGroupKey) => {
+    const current =
+      group === "workspace"
+        ? isWorkspaceGroupCollapsed
+        : group === "pnd"
+          ? isPndGroupCollapsed
+          : isPmsGroupCollapsed;
+    const nextCollapsed = !current;
+    setSidebarGroupCollapsed((prev) => {
+      const updated = { ...prev, [group]: nextCollapsed };
+      if (typeof window !== "undefined") {
+        try {
+          const storageKey = `stanomer_sidebar_groups_${userId || (isDemoMode ? "demo" : "guest")}`;
+          localStorage.setItem(storageKey, JSON.stringify(updated));
+        } catch { }
+      }
+      return updated;
+    });
+  };
+
+  const renderModuleGroupHeader = (
+    group: "pnd" | "pms",
+    title: string,
+    collapsedAbbr: string,
+    isLocked: boolean,
+    isGroupCollapsed: boolean
+  ) => {
+    const hasActiveTab = isGroupCollapsed && activeSidebarGroup === group;
+
+    if (isSidebarCollapsed) {
+      return (
+        <button
+          type="button"
+          onClick={() => toggleSidebarGroup(group)}
+          aria-expanded={!isGroupCollapsed}
+          aria-label={title}
+          className={`relative group/header w-full h-7 flex items-center justify-center gap-0.5 rounded-md hover:bg-[#F8F7F5] transition-colors cursor-pointer select-none ${
+            isGroupCollapsed ? "" : "border-b border-[#E5E3DF] rounded-b-none"
+          }`}
+        >
+          {hasActiveTab && (
+            <span className="w-1.5 h-1.5 rounded-full bg-[#1B5888] shrink-0" />
+          )}
+          <span className="text-[11px] font-mono font-bold tracking-tight text-[#666666] group-hover/header:text-[#1A1A1A]">
+            {collapsedAbbr}
+          </span>
+          {isLocked && (
+            <Lock className="w-2.5 h-2.5 text-[#8A5206] shrink-0" />
+          )}
+          <ChevronDown
+            className={`w-3 h-3 text-[#8A8A8A] shrink-0 transition-transform duration-200 ${
+              isGroupCollapsed ? "-rotate-90" : "rotate-0"
+            }`}
+          />
+          <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-[11px] font-semibold rounded-md shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover/header:opacity-100 transition-opacity duration-100 delay-0 z-50">
+            {title}
+            <div className="absolute right-full top-1/2 -translate-y-1/2 -mr-1 border-4 border-transparent border-r-slate-900" />
+          </div>
+        </button>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={() => toggleSidebarGroup(group)}
+        aria-expanded={!isGroupCollapsed}
+        aria-label={title}
+        title={title}
+        className={`w-full h-7 px-2 flex items-center justify-between gap-2 rounded-md text-left hover:bg-[#F8F7F5] transition-colors cursor-pointer group/grp ${
+          isGroupCollapsed ? "" : "border-b border-[#E5E3DF] rounded-b-none"
+        }`}
+      >
+        <span className="flex items-center gap-1.5 min-w-0">
+          {hasActiveTab && (
+            <span className="w-1.5 h-1.5 rounded-full bg-[#1B5888] shrink-0" />
+          )}
+          <span className="text-[11px] font-semibold text-[#8A8A8A] group-hover/grp:text-[#4A4A4A] truncate block transition-colors">
+            {title}
+          </span>
+        </span>
+        <span className="flex items-center gap-1 shrink-0">
+          {isLocked && (
+            <span
+              className="relative group/lock inline-flex items-center justify-center w-5 h-5 rounded bg-[#FBF1DC] border border-[#8A5206]/20 shrink-0"
+              aria-label={t("agency_panel_pkg_available")}
+            >
+              <Lock className="w-2.5 h-2.5 text-[#8A5206]" />
+              <span className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-slate-900 text-white text-[10px] font-semibold rounded-md shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover/lock:opacity-100 transition-opacity duration-100 z-50">
+                {t("agency_panel_pkg_available")}
+                <span className="absolute right-full top-1/2 -translate-y-1/2 -mr-1 border-4 border-transparent border-r-slate-900" />
+              </span>
+            </span>
+          )}
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-[#8A8A8A] group-hover/grp:text-[#4A4A4A] transition-transform duration-200 ${
+              isGroupCollapsed ? "-rotate-90" : "rotate-0"
+            }`}
+          />
+        </span>
+      </button>
+    );
+  };
+
   const handleActivateDemoModule = async (targetModule?: string) => {
     const allMods = targetModule
       ? Array.from(new Set([...activeModules, targetModule]))
@@ -8070,13 +8231,40 @@ export default function AgencyPanelPage() {
                 }`}
             >
               {/* CARD 0: WORKSPACE (Welcome & Setup, Task Management, EOP Ledger) */}
-              <div className="relative bg-white rounded-[10px] border border-[#E5E3DF] shadow-[0_1px_0_rgba(0,0,0,0.04),0_2px_8px_rgba(0,0,0,0.06)] p-2 space-y-1.5 transition-all duration-200">
+              <div
+                className={`relative bg-white rounded-[10px] border border-[#E5E3DF] shadow-[0_1px_0_rgba(0,0,0,0.04),0_2px_8px_rgba(0,0,0,0.06)] p-2 ${
+                  isWorkspaceGroupCollapsed ? "" : "space-y-1.5"
+                } transition-all duration-200`}
+              >
                 {/* Group Header + Sidebar Collapse / Expand Toggle */}
                 {!isSidebarCollapsed ? (
-                  <div className="h-7 px-2 border-b border-[#E5E3DF] flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-[#8A8A8A] truncate block">
-                      {t("agency_panel_nav_group_workspace")}
-                    </span>
+                  <div
+                    className={`h-7 flex items-center justify-between gap-1 ${
+                      isWorkspaceGroupCollapsed ? "" : "border-b border-[#E5E3DF]"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleSidebarGroup("workspace")}
+                      aria-expanded={!isWorkspaceGroupCollapsed}
+                      aria-label={t("agency_panel_nav_group_workspace")}
+                      title={t("agency_panel_nav_group_workspace")}
+                      className="flex-1 min-w-0 h-7 px-2 flex items-center justify-between gap-1.5 rounded-md hover:bg-[#F8F7F5] transition-colors cursor-pointer group/grp"
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        {isWorkspaceGroupCollapsed && activeSidebarGroup === "workspace" && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1B5888] shrink-0" />
+                        )}
+                        <span className="text-[11px] font-semibold text-[#8A8A8A] group-hover/grp:text-[#4A4A4A] truncate block transition-colors">
+                          {t("agency_panel_nav_group_workspace")}
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-[#8A8A8A] group-hover/grp:text-[#4A4A4A] shrink-0 transition-transform duration-200 ${
+                          isWorkspaceGroupCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                      />
+                    </button>
                     <button
                       type="button"
                       onClick={toggleSidebar}
@@ -8089,16 +8277,33 @@ export default function AgencyPanelPage() {
                   </div>
                 ) : (
                   <div
-                    className="relative group/header h-7 flex items-center justify-center border-b border-[#E5E3DF] cursor-default select-none"
-                    aria-label={t("agency_panel_nav_group_workspace")}
+                    className={`relative h-7 flex items-center justify-center ${
+                      isWorkspaceGroupCollapsed ? "" : "border-b border-[#E5E3DF]"
+                    }`}
                   >
-                    <span className="text-xs font-mono font-bold tracking-wider text-[#666666]">
-                      WS
-                    </span>
-                    <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-[11px] font-semibold rounded-md shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover/header:opacity-100 transition-opacity duration-100 delay-0 z-50">
-                      {t("agency_panel_nav_group_workspace")}
-                      <div className="absolute right-full top-1/2 -translate-y-1/2 -mr-1 border-4 border-transparent border-r-slate-900" />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleSidebarGroup("workspace")}
+                      aria-expanded={!isWorkspaceGroupCollapsed}
+                      aria-label={t("agency_panel_nav_group_workspace")}
+                      className="relative group/header w-full h-7 flex items-center justify-center gap-0.5 rounded-md hover:bg-[#F8F7F5] transition-colors cursor-pointer select-none"
+                    >
+                      {isWorkspaceGroupCollapsed && activeSidebarGroup === "workspace" && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#1B5888] shrink-0" />
+                      )}
+                      <span className="text-[11px] font-mono font-bold tracking-tight text-[#666666] group-hover/header:text-[#1A1A1A]">
+                        WS
+                      </span>
+                      <ChevronDown
+                        className={`w-3 h-3 text-[#8A8A8A] shrink-0 transition-transform duration-200 ${
+                          isWorkspaceGroupCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                      />
+                      <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-[11px] font-semibold rounded-md shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover/header:opacity-100 transition-opacity duration-100 delay-0 z-50">
+                        {t("agency_panel_nav_group_workspace")}
+                        <div className="absolute right-full top-1/2 -translate-y-1/2 -mr-1 border-4 border-transparent border-r-slate-900" />
+                      </div>
+                    </button>
                     <button
                       type="button"
                       onClick={toggleSidebar}
@@ -8114,6 +8319,7 @@ export default function AgencyPanelPage() {
                   </div>
                 )}
 
+                {!isWorkspaceGroupCollapsed && (
                 <div className="space-y-1">
                   {/* 1. Welcome & Setup */}
                   <button
@@ -8270,45 +8476,25 @@ export default function AgencyPanelPage() {
                     )}
                   </button>
                 </div>
+                )}
               </div>
 
               {/* CARD 1: MARKETING & SYNDICATION */}
-              <div className="bg-white rounded-[10px] border border-[#E5E3DF] shadow-[0_1px_0_rgba(0,0,0,0.04),0_2px_8px_rgba(0,0,0,0.06)] p-2 space-y-1.5 transition-all duration-200">
+              <div
+                className={`bg-white rounded-[10px] border border-[#E5E3DF] shadow-[0_1px_0_rgba(0,0,0,0.04),0_2px_8px_rgba(0,0,0,0.06)] p-2 ${
+                  isPndGroupCollapsed ? "" : "space-y-1.5"
+                } transition-all duration-200`}
+              >
                 {/* Module 1 Header (Portfolio & Distribution / P&D when Collapsed) */}
-                {!isSidebarCollapsed ? (
-                  <div className="h-7 px-2 border-b border-[#E5E3DF] flex items-center justify-between" title={t("agency_panel_nav_group_marketing")}>
-                    <span className="text-[11px] font-semibold text-[#8A8A8A] truncate block">
-                      {t("agency_panel_nav_group_marketing")}
-                    </span>
-                    {isPortfolioLocked && (
-                      <span
-                        className="relative group/lock inline-flex items-center justify-center w-5 h-5 rounded bg-[#FBF1DC] border border-[#8A5206]/20 shrink-0 cursor-default"
-                        aria-label={t("agency_panel_pkg_available")}
-                      >
-                        <Lock className="w-2.5 h-2.5 text-[#8A5206]" />
-                        <span className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-slate-900 text-white text-[10px] font-semibold rounded-md shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover/lock:opacity-100 transition-opacity duration-100 z-50">
-                          {t("agency_panel_pkg_available")}
-                          <span className="absolute right-full top-1/2 -translate-y-1/2 -mr-1 border-4 border-transparent border-r-slate-900" />
-                        </span>
-                      </span>
-                    )}
-                  </div>
-                ) : (
-                  <div
-                    className="relative group/header h-7 flex items-center justify-center border-b border-[#E5E3DF] cursor-default select-none"
-                    aria-label={t("agency_panel_nav_group_marketing")}
-                  >
-                    <span className="text-xs font-mono font-bold tracking-wider text-[#666666]">
-                      P&amp;D
-                    </span>
-                    {/* Instant Hover Tooltip */}
-                    <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-[11px] font-semibold rounded-md shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover/header:opacity-100 transition-opacity duration-100 delay-0 z-50">
-                      {t("agency_panel_nav_group_marketing")}
-                      <div className="absolute right-full top-1/2 -translate-y-1/2 -mr-1 border-4 border-transparent border-r-slate-900" />
-                    </div>
-                  </div>
+                {renderModuleGroupHeader(
+                  "pnd",
+                  t("agency_panel_nav_group_marketing"),
+                  "P&D",
+                  isPortfolioLocked,
+                  isPndGroupCollapsed
                 )}
 
+                {!isPndGroupCollapsed && (
                 <div>
                   <nav
                     role="tablist"
@@ -8538,45 +8724,25 @@ export default function AgencyPanelPage() {
                     </button>
                   </nav>
                 </div>
+                )}
               </div>
 
               {/* CARD 2: PROPERTY & LEASE MANAGEMENT (PMS) */}
-              <div className="bg-white rounded-[10px] border border-[#E5E3DF] shadow-[0_1px_0_rgba(0,0,0,0.04),0_2px_8px_rgba(0,0,0,0.06)] p-2 space-y-1.5 transition-all duration-200">
+              <div
+                className={`bg-white rounded-[10px] border border-[#E5E3DF] shadow-[0_1px_0_rgba(0,0,0,0.04),0_2px_8px_rgba(0,0,0,0.06)] p-2 ${
+                  isPmsGroupCollapsed ? "" : "space-y-1.5"
+                } transition-all duration-200`}
+              >
                 {/* Module 2 Header (Property & Lease Management / P&L when Collapsed) */}
-                {!isSidebarCollapsed ? (
-                  <div className="h-7 px-2 border-b border-[#E5E3DF] flex items-center justify-between" title={t("agency_panel_nav_group_management")}>
-                    <span className="text-[11px] font-semibold text-[#8A8A8A] truncate block">
-                      {t("agency_panel_nav_group_management")}
-                    </span>
-                    {isPropertyLeaseLocked && (
-                      <span
-                        className="relative group/lock inline-flex items-center justify-center w-5 h-5 rounded bg-[#FBF1DC] border border-[#8A5206]/20 shrink-0 cursor-default"
-                        aria-label={t("agency_panel_pkg_available")}
-                      >
-                        <Lock className="w-2.5 h-2.5 text-[#8A5206]" />
-                        <span className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-slate-900 text-white text-[10px] font-semibold rounded-md shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover/lock:opacity-100 transition-opacity duration-100 z-50">
-                          {t("agency_panel_pkg_available")}
-                          <span className="absolute right-full top-1/2 -translate-y-1/2 -mr-1 border-4 border-transparent border-r-slate-900" />
-                        </span>
-                      </span>
-                    )}
-                  </div>
-                ) : (
-                  <div
-                    className="relative group/header h-7 flex items-center justify-center border-b border-[#E5E3DF] cursor-default select-none"
-                    aria-label={t("agency_panel_nav_group_management")}
-                  >
-                    <span className="text-xs font-mono font-bold tracking-wider text-[#666666]">
-                      P&amp;L
-                    </span>
-                    {/* Instant Hover Tooltip */}
-                    <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-[11px] font-semibold rounded-md shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover/header:opacity-100 transition-opacity duration-100 delay-0 z-50">
-                      {t("agency_panel_nav_group_management")}
-                      <div className="absolute right-full top-1/2 -translate-y-1/2 -mr-1 border-4 border-transparent border-r-slate-900" />
-                    </div>
-                  </div>
+                {renderModuleGroupHeader(
+                  "pms",
+                  t("agency_panel_nav_group_management"),
+                  "P&L",
+                  isPropertyLeaseLocked,
+                  isPmsGroupCollapsed
                 )}
 
+                {!isPmsGroupCollapsed && (
                 <div>
                   <nav
                     role="tablist"
@@ -8737,6 +8903,7 @@ export default function AgencyPanelPage() {
                     </button>
                   </nav>
                 </div>
+                )}
               </div>
 
               {/* Module-Independent App & Profile Settings Button (Desktop Sidebar) */}
