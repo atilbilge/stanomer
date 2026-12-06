@@ -3480,13 +3480,13 @@ export default function AgencyPanelPage() {
             property_id: r.property_id,
             contract_id: r.contract_id,
             tenant_id: r.tenant_id,
-            property_title: r.property_title || "Mülk",
+            property_title: r.property_title || t("payments_report_property_fallback"),
             property_address: r.property_address ? `${r.property_address}${r.property_city ? `, ${r.property_city}` : ""}` : "",
             tenant_name: r.tenant_name || activeCtr?.tenant_name || null,
             tenant_phone: activeCtr?.tenant_phone || null,
             landlord_name: r.landlord_name || null,
             landlord_email: r.landlord_email || null,
-            title: r.title || "Kira",
+            title: r.title || t("agency_panel_default_rent_title"),
             amount: Number(r.amount) || 0,
             currency: r.currency || "EUR",
             due_date: r.due_date,
@@ -3572,11 +3572,11 @@ export default function AgencyPanelPage() {
           property_id: p.property_id,
           contract_id: p.contract_id,
           tenant_id: p.tenant_id,
-          property_title: prop?.title || "Mülk",
+          property_title: prop?.title || t("payments_report_property_fallback"),
           property_address: prop?.address ? `${prop.address}${prop.city ? `, ${prop.city}` : ""}` : "",
           tenant_name: activeCtr?.tenant_name || null,
           tenant_phone: activeCtr?.tenant_phone || null,
-          title: p.title || "Kira",
+          title: p.title || t("agency_panel_default_rent_title"),
           amount: Number(p.amount) || 0,
           currency: p.currency || prop?.currency || "EUR",
           due_date: p.due_date,
@@ -4094,7 +4094,7 @@ export default function AgencyPanelPage() {
           landlord_phone: resolvedLandlordPhone,
           landlord_email: resolvedLandlordEmail,
           owners: propOwners,
-          title: p.title || p.name || "Kiralık Daire",
+          title: p.title || p.name || t("agency_panel_default_listing_title"),
           address: p.address || "",
           city: p.city || "",
           property_type: p.property_type || "apartment",
@@ -4432,8 +4432,8 @@ export default function AgencyPanelPage() {
               .insert({
                 agency_id: userId,
                 landlord_id: userId,
-                title: listing.title || "Kiralık Daire",
-                name: listing.title || "Kiralık Daire",
+                title: listing.title || t("agency_panel_default_listing_title"),
+                name: listing.title || t("agency_panel_default_listing_title"),
                 address:
                   listing.address ||
                   [listing.neighborhood, listing.municipality, listing.city].filter(Boolean).join(", ") ||
@@ -4583,7 +4583,7 @@ export default function AgencyPanelPage() {
           landlord_name: landlordName || "Miloš Petrović",
           landlord_phone: landlordPhone || "+381 64 112 2334",
           landlord_email: landlordEmail || null,
-          title: listing.title || "Kiralık Daire",
+          title: listing.title || t("agency_panel_default_listing_title"),
           address:
             listing.address ||
             [listing.neighborhood, listing.municipality, listing.city].filter(Boolean).join(", ") ||
@@ -5079,12 +5079,12 @@ export default function AgencyPanelPage() {
           id: r.id,
           ticket_number: r.ticket_number || `MR-${r.id.slice(0, 5).toUpperCase()}`,
           property_id: r.property_id,
-          property_title: prop?.title || "Daire",
+          property_title: prop?.title || t("agency_panel_default_unit_label"),
           property_address: prop?.address ? `${prop.address}${prop.city ? `, ${prop.city}` : ""}` : "",
           reporter_id: r.reporter_id,
           reporter_name: profile?.full_name || null,
           reporter_phone: profile?.phone || null,
-          title: r.title || "Bakım Talebi",
+          title: r.title || t("agency_maint_default_title"),
           description: r.description,
           category: r.category || "other",
           priority: r.priority || "normal",
@@ -9468,7 +9468,7 @@ export default function AgencyPanelPage() {
                     onChange={(e) => setNewMaintPropId(e.target.value)}
                     className="w-full px-3 py-2 rounded-[10px] border border-[#E5E3DF] text-xs text-[#1A1A1A] focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
                   >
-                    <option value="" disabled>-- Seçin --</option>
+                    <option value="" disabled>{t("agency_maint_select_placeholder")}</option>
                     {managedProperties.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.title} ({p.address})
@@ -9537,7 +9537,7 @@ export default function AgencyPanelPage() {
                     required
                     value={newMaintTitle}
                     onChange={(e) => setNewMaintTitle(e.target.value)}
-                    placeholder="örn: Mutfak bataryasında su sızıntısı"
+                    placeholder={t("agency_maint_title_placeholder")}
                     className="w-full px-3 py-2 rounded-[10px] border border-[#E5E3DF] text-xs text-[#1A1A1A] focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
                   />
                 </div>
@@ -9551,7 +9551,7 @@ export default function AgencyPanelPage() {
                     rows={3}
                     value={newMaintDescription}
                     onChange={(e) => setNewMaintDescription(e.target.value)}
-                    placeholder="Arızanın boyutu, kiracının belirttiği detaylar..."
+                    placeholder={t("agency_maint_desc_placeholder")}
                     className="w-full px-3 py-2 rounded-[10px] border border-[#E5E3DF] text-xs text-[#1A1A1A] focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white resize-none"
                   />
                 </div>

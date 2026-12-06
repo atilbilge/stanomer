@@ -586,14 +586,20 @@ export default function AccountSettingsTab({
 
   // Open upgrade request ticket
   function handleOpenUpgradeTicket(pkgName?: string) {
+    const resolvedAgency = agencyName || t("agency");
+    const resolvedPkg =
+      pkgName ||
+      `${t("agency_panel_nav_group_marketing")} / ${t("agency_panel_nav_group_management")}`;
     setSupportSubject(
       pkgName
-        ? `Stanomer Paket Aktivasyonu: ${pkgName}`
-        : "Stanomer Paket & Modül Aktivasyon Talebi"
+        ? t("agency_acct_upgrade_subject_pkg").replace("{pkg}", pkgName)
+        : t("agency_acct_upgrade_subject_default")
     );
     setSupportCategory("Support");
     setSupportMessage(
-      `Merhaba Stanomer Ekibi,\n\nAcentemiz (${agencyName}) için paketimizi genişletmek istiyoruz.\nİlgili modül paketi: ${pkgName || "Portfolio & Distribution / Property & Lease Management"}\n`
+      t("agency_acct_upgrade_msg")
+        .replace("{agency}", resolvedAgency)
+        .replace("{pkg}", resolvedPkg)
     );
     setSupportError(null);
     setSupportSuccess(false);
@@ -1713,7 +1719,7 @@ export default function AccountSettingsTab({
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-10 overflow-hidden">
                   <div className="transform -rotate-25 border-4 border-dashed border-rose-500/25 px-8 py-3 rounded-[10px] text-center bg-rose-50/10">
                     <span className="text-3xl sm:text-4xl font-black tracking-widest text-rose-500/20 uppercase block">
-                      ÖRNEKTİR
+                      {t("agency_panel_invoice_sample_watermark")}
                     </span>
                     <span className="text-[10px] sm:text-xs font-bold tracking-widest text-rose-500/25 uppercase block mt-0.5">
                       SAMPLE • PRIMERAK • UZORAK

@@ -586,23 +586,23 @@ export default function PaymentsTab({
     const minutes = String(now.getMinutes()).padStart(2, "0");
     const nowFormatted = `${day}.${month}.${year} ${hours}:${minutes}`;
 
-    let text = `📊 STANOMER | ${(t("exportReportSheetTitle") || "FİNANSAL RAPOR").toUpperCase()}\n`;
+    let text = `STANOMER | ${(t("exportReportSheetTitle") || t("payments_report_title")).toUpperCase()}\n`;
     text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-    text += `🏢 ${t("agency") || "Acente"}: ${displayAgency}\n`;
-    text += `📅 ${t("period") || "Dönem"}: ${effectivePeriodTitle}\n`;
-    text += `📂 ${t("filter") || "Filtre / Tür"}: ${effectiveSegmentTitle}\n`;
-    text += `🕒 ${t("reportDate") || "Rapor Tarihi"}: ${nowFormatted}\n\n`;
-    text += `ÖZET BİLGİLER\n`;
-    text += `• Toplam İşlem: ${displayedPayments.length}\n`;
-    text += `• Toplam Tutar: ${totalsStr}\n\n`;
-    text += `İŞLEM DETAYLARI\n`;
+    text += `${t("agency")}: ${displayAgency}\n`;
+    text += `${t("period")}: ${effectivePeriodTitle}\n`;
+    text += `${t("filter")}: ${effectiveSegmentTitle}\n`;
+    text += `${t("reportDate")}: ${nowFormatted}\n\n`;
+    text += `${t("payments_report_summary_heading")}\n`;
+    text += `• ${t("payments_report_total_count")}: ${displayedPayments.length}\n`;
+    text += `• ${t("payments_report_total_amount")}: ${totalsStr}\n\n`;
+    text += `${t("payments_report_details_heading")}\n`;
 
     if (displayedPayments.length === 0) {
-      text += `Seçili dönem için işlem bulunamadı.\n`;
+      text += `${t("payments_report_empty")}\n`;
     } else {
       displayedPayments.forEach((p, idx) => {
         const prop = propertiesMap[p.property_id];
-        const propTitle = p.property_title || prop?.title || "Mülk";
+        const propTitle = p.property_title || prop?.title || t("payments_report_property_fallback");
         const propAddr = p.property_address || prop?.address || "";
         const landlord = p.landlord_name || prop?.landlord_name || "-";
         const tenant = p.tenant_name || "-";
@@ -611,20 +611,20 @@ export default function PaymentsTab({
         const amtStr = `${amt.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${curSym}`;
         const dueDate = p.due_date ? formatDueDate(p.due_date) : "-";
 
-        let statusLabel = "🕒 BEKLEMEDE";
-        if (p.status === "paid") statusLabel = "✅ ÖDENDİ";
-        else if (p.status === "declared") statusLabel = "⏳ BİLDİRİLDİ";
-        else if (p.status === "disputed") statusLabel = "⚠️ İTİRAZLI";
+        let statusLabel = t("payments_report_status_pending");
+        if (p.status === "paid") statusLabel = t("payments_report_status_paid");
+        else if (p.status === "declared") statusLabel = t("payments_report_status_declared");
+        else if (p.status === "disputed") statusLabel = t("payments_report_status_disputed");
 
         text += `${idx + 1}. ${propTitle}${propAddr ? ` (${propAddr})` : ""}\n`;
-        text += `   • ${formatPaymentTitle(p.title)}: ${amtStr} | Vade: ${dueDate}\n`;
-        text += `   • Ev Sahibi: ${landlord} | Kiracı: ${tenant}\n`;
-        text += `   • Durum: ${statusLabel}\n\n`;
+        text += `   • ${formatPaymentTitle(p.title)}: ${amtStr} | ${t("payments_report_due")}: ${dueDate}\n`;
+        text += `   • ${t("payments_report_landlord")}: ${landlord} | ${t("payments_report_tenant")}: ${tenant}\n`;
+        text += `   • ${t("payments_report_status")}: ${statusLabel}\n\n`;
       });
     }
 
     text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
-    text += `stanomer.online aracılığıyla oluşturulmuştur\n`;
+    text += `${t("payments_report_generated_via")}\n`;
     return text;
   };
 
@@ -641,10 +641,10 @@ export default function PaymentsTab({
     const nowFormatted = `${day}.${month}.${year} ${hours}:${minutes}`;
 
     const rowsHtml = displayedPayments.length === 0
-      ? `<tr><td colspan="8" style="text-align:center; padding: 24px; color:#64748b;">Seçili dönem için işlem bulunamadı.</td></tr>`
+      ? `<tr><td colspan="8" style="text-align:center; padding: 24px; color:#64748b;">${t("payments_report_empty")}</td></tr>`
       : displayedPayments.map((p, idx) => {
         const prop = propertiesMap[p.property_id];
-        const propTitle = p.property_title || prop?.title || "Mülk";
+        const propTitle = p.property_title || prop?.title || t("payments_report_property_fallback");
         const propAddr = p.property_address || prop?.address || "";
         const landlord = p.landlord_name || prop?.landlord_name || "-";
         const tenant = p.tenant_name || "-";
@@ -654,16 +654,16 @@ export default function PaymentsTab({
         const dueDate = p.due_date ? formatDueDate(p.due_date) : "-";
 
         let badgeClass = "badge-pending";
-        let statusText = "Beklemede";
+        let statusText = t("payments_report_status_pending");
         if (p.status === "paid") {
           badgeClass = "badge-paid";
-          statusText = "Ödendi";
+          statusText = t("payments_report_status_paid");
         } else if (p.status === "declared") {
           badgeClass = "badge-declared";
-          statusText = "Bildirildi";
+          statusText = t("payments_report_status_declared");
         } else if (p.status === "disputed") {
           badgeClass = "badge-disputed";
-          statusText = "İtirazlı";
+          statusText = t("payments_report_status_disputed");
         }
 
         return `<tr>
@@ -682,7 +682,7 @@ export default function PaymentsTab({
 <html lang="${activeLocale}">
 <head>
   <meta charset="UTF-8">
-  <title>Rapor - ${displayAgency} (${effectivePeriodTitle})</title>
+  <title>${t("payments_report_doc_title_prefix")} - ${displayAgency} (${effectivePeriodTitle})</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -810,35 +810,35 @@ export default function PaymentsTab({
   <div class="no-print action-bar">
     <button onclick="window.print()" class="btn-action btn-print">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-      <span>Yazdır / PDF</span>
+      <span>${t("payments_report_print_btn")}</span>
     </button>
     <button onclick="window.close()" class="btn-action btn-close">
-      <span>Kapat</span>
+      <span>${t("close")}</span>
     </button>
   </div>
 
   <div class="header">
     <div>
       <h1 class="agency-title">${displayAgency}</h1>
-      <div class="report-subtitle">Finansal Rapor • ${effectiveSegmentTitle}</div>
+      <div class="report-subtitle">${t("exportReportSheetTitle")} • ${effectiveSegmentTitle}</div>
     </div>
     <div style="text-align:right;">
-      <div style="font-size:13px; font-weight:700; color:#0f172a;">Dönem: ${effectivePeriodTitle}</div>
-      <div style="font-size:11px; color:#64748b; margin-top:3px;">Oluşturulma: ${nowFormatted}</div>
+      <div style="font-size:13px; font-weight:700; color:#0f172a;">${t("period")}: ${effectivePeriodTitle}</div>
+      <div style="font-size:11px; color:#64748b; margin-top:3px;">${t("payments_report_created_at")}: ${nowFormatted}</div>
     </div>
   </div>
 
   <div class="kpi-row">
     <div class="kpi-box">
-      <div class="kpi-label">İşlem Sayısı</div>
+      <div class="kpi-label">${t("payments_report_count_label")}</div>
       <div class="kpi-value">${displayedPayments.length}</div>
     </div>
     <div class="kpi-box">
-      <div class="kpi-label">Toplam Tutar</div>
+      <div class="kpi-label">${t("payments_report_total_amount")}</div>
       <div class="kpi-value">${totalsStr}</div>
     </div>
     <div class="kpi-box">
-      <div class="kpi-label">Filtre / Kategori</div>
+      <div class="kpi-label">${t("payments_report_filter_label")}</div>
       <div class="kpi-value" style="font-size:16px;">${effectiveSegmentTitle}</div>
     </div>
   </div>
@@ -847,13 +847,13 @@ export default function PaymentsTab({
     <thead>
       <tr>
         <th style="text-align:center; width:30px;">#</th>
-        <th>Mülk</th>
-        <th>Kalem</th>
-        <th>Ev Sahibi</th>
-        <th>Kiracı</th>
-        <th style="text-align:center;">Vade</th>
-        <th style="text-align:right;">Tutar</th>
-        <th style="text-align:center;">Durum</th>
+        <th>${t("payments_report_property_fallback")}</th>
+        <th>${t("payments_report_col_item")}</th>
+        <th>${t("payments_report_landlord")}</th>
+        <th>${t("payments_report_tenant")}</th>
+        <th style="text-align:center;">${t("payments_report_due")}</th>
+        <th style="text-align:right;">${t("payments_report_col_amount")}</th>
+        <th style="text-align:center;">${t("payments_report_status")}</th>
       </tr>
     </thead>
     <tbody>
@@ -862,8 +862,8 @@ export default function PaymentsTab({
   </table>
 
   <div class="footer">
-    <div>Stanomer Gayrimenkul Teknolojileri • www.stanomer.online</div>
-    <div>Sayfa 1 / 1</div>
+    <div>${t("payments_report_footer_brand")}</div>
+    <div>${t("payments_report_page")}</div>
   </div>
 
   <script>

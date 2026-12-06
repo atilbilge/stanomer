@@ -722,7 +722,7 @@ export default function ManagedPropertiesTab({
   const [auditFilter, setAuditFilter] = useState<"all" | "system" | "manual">("all");
   const [propertyNotes, setPropertyNotes] = useState<Record<string, Array<{ id: string; note: string; created_at: string; user_name?: string }>>>({
     "prop-1": [
-      { id: "note-1", note: "Kiracı ile görüşüldü, gelecek ay için klima bakımı talep etti.", created_at: "2026-11-10T14:30:00Z", user_name: "Acente" }
+      { id: "note-1", note: t("agency_props_demo_note"), created_at: "2026-11-10T14:30:00Z", user_name: t("agency_props_demo_note_author") }
     ]
   });
 
@@ -1421,7 +1421,7 @@ export default function ManagedPropertiesTab({
               property_id: propId,
               contract_id: data.contract_id,
               tenant_id: data.tenant_id,
-              property_title: prop?.title || "Mülk",
+              property_title: prop?.title || t("payments_report_property_fallback"),
               property_address: prop?.address || "",
               tenant_name: prop?.active_tenant_name || null,
               tenant_phone: prop?.active_tenant_phone || null,
@@ -1450,7 +1450,7 @@ export default function ManagedPropertiesTab({
           property_id: propId,
           contract_id: prop?.active_contract_id || null,
           tenant_id: null,
-          property_title: prop?.title || "Mülk",
+          property_title: prop?.title || t("payments_report_property_fallback"),
           property_address: prop?.address || "",
           tenant_name: prop?.active_tenant_name || null,
           tenant_phone: prop?.active_tenant_phone || null,
@@ -8283,7 +8283,7 @@ export default function ManagedPropertiesTab({
                         type="text"
                         value={newPaymentTitle}
                         onChange={(e) => setNewPaymentTitle(e.target.value)}
-                        placeholder="Örn: Elektrik Faturası, Bina Aidatı"
+                        placeholder={t("agency_financials_title_placeholder")}
                         className="w-full text-xs font-semibold rounded-[10px] border border-[#E5E3DF] px-3 py-2 text-[#1A1A1A] focus:outline-hidden focus:border-[#1B5888]"
                       />
                     </div>
@@ -8858,7 +8858,7 @@ export default function ManagedPropertiesTab({
                       rows={3}
                       value={disputeReason}
                       onChange={(e) => setDisputeReason(e.target.value)}
-                      placeholder="Örn: Dekont tutarı kira ile uyuşmuyor veya hesap no hatalı"
+                      placeholder={t("agency_pay_dispute_placeholder")}
                       className="w-full text-xs font-semibold rounded-[10px] border border-[#E5E3DF] p-3 text-[#1A1A1A] focus:outline-hidden focus:border-rose-600"
                     />
                   </div>
@@ -9105,7 +9105,7 @@ export default function ManagedPropertiesTab({
                               setInvoiceFileName("");
                             }}
                             className="text-[#A33C29] hover:text-[#A33C29] p-1 font-bold cursor-pointer"
-                            title="Kaldır"
+                            title={t("agency_pay_invoice_remove")}
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -9113,8 +9113,8 @@ export default function ManagedPropertiesTab({
                       ) : (
                         <label className="flex flex-col items-center justify-center p-4 rounded-[10px] border-2 border-dashed border-[#E5E3DF] hover:border-blue-400 bg-slate-50 hover:bg-[#E5EEF6]/40 transition-colors cursor-pointer text-center">
                           <UploadCloud className="w-6 h-6 text-[#666666] mb-1" />
-                          <span className="text-xs font-bold text-[#4A4A4A]">Belge / Dosya Seç</span>
-                          <span className="text-[10px] text-[#666666] mt-0.5">PDF, PNG veya JPEG (Maks. 10MB)</span>
+                          <span className="text-xs font-bold text-[#4A4A4A]">{t("agency_pay_invoice_choose_file")}</span>
+                          <span className="text-[10px] text-[#666666] mt-0.5">{t("agency_pay_invoice_file_hint")}</span>
                           <input
                             type="file"
                             accept=".pdf,image/png,image/jpeg,image/webp"
@@ -11481,7 +11481,7 @@ export default function ManagedPropertiesTab({
                   type="text"
                   value={changeLandlordName}
                   onChange={(e) => setChangeLandlordName(e.target.value)}
-                  placeholder="Örn: Marko Petrović"
+                  placeholder={t("agency_props_landlord_name_placeholder")}
                   className="w-full text-xs font-semibold rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 focus:outline-hidden focus:border-[#1B5888]"
                 />
               </div>

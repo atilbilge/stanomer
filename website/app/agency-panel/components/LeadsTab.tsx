@@ -686,7 +686,7 @@ export default function LeadsTab({
                                       const isOwnerSys =
                                         comment.text.includes("mülk sahibi başvurusu yapıldı") ||
                                         comment.text === "Prijava vlasnika nekretnine poslata sa sajta" ||
-                                        comment.text === "Пријава власника некретнине послата са сајta" ||
+                                        comment.text === "Пријава власника некретнине послата са сајта" ||
                                         comment.text === "Property owner inquiry submitted via website" ||
                                         comment.text === "Заявка собственника отправлена с сайта";
 
@@ -783,7 +783,10 @@ export default function LeadsTab({
                                 {cleanPhoneDigits && (
                                   <a
                                     href={`https://wa.me/${cleanPhoneDigits}?text=${encodeURIComponent(
-                                      `Poštovani ${lead.client_name}, kontaktiramo Vas povodom Vašeg upita na Stanomer agencijskoj vitrini.`
+                                      t("agency_panel_leads_whatsapp_prefill").replace(
+                                        "{name}",
+                                        lead.client_name
+                                      )
                                     )}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
