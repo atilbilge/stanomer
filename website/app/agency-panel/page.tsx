@@ -43,6 +43,10 @@ import DemoFloatingNudge from "./components/DemoFloatingNudge";
 import { MAINTENANCE_CATEGORIES } from "./categoryAndPaymentIcons";
 import { useLanguage, Language } from "../../components/LanguageProvider";
 import { useDemoGlow } from "../../lib/useDemoGlow";
+import {
+  getTemplateHeroDefaults,
+  isMatchingAnyTemplateHeroDefault,
+} from "../agencija/[slug]/showcaseData";
 import { supabase, prodPublicClient } from "../../lib/supabaseClient";
 import {
   SERBIAN_LOCATIONS,
@@ -232,6 +236,12 @@ export default function AgencyPanelPage() {
   const [showcaseTemplate, setShowcaseTemplate] = useState<ShowcaseTemplate>("stanomer_modern");
   const [showcasePalette, setShowcasePalette] = useState<ShowcasePalette>("royal_blue");
   const [showcaseRadius, setShowcaseRadius] = useState<ShowcaseRadius>("rounded");
+  const [showcaseHeroTitle, setShowcaseHeroTitle] = useState<string>(
+    () => getTemplateHeroDefaults("stanomer_modern", "SR_LAT").title
+  );
+  const [showcaseHeroDescription, setShowcaseHeroDescription] = useState<string>(
+    () => getTemplateHeroDefaults("stanomer_modern", "SR_LAT").description
+  );
   const [showcaseLanguages, setShowcaseLanguages] = useState<Language[]>([
     "SR_LAT",
     "EN",
@@ -316,6 +326,21 @@ export default function AgencyPanelPage() {
       setShowcasePalette("onyx_brass");
       setShowcaseRadius("sharp");
     }
+    const nextHeroDefaults = getTemplateHeroDefaults(tpl, lang);
+    setShowcaseHeroTitle((prev) =>
+      isMatchingAnyTemplateHeroDefault(prev, "title") ? nextHeroDefaults.title : prev
+    );
+    setShowcaseHeroDescription((prev) =>
+      isMatchingAnyTemplateHeroDefault(prev, "description")
+        ? nextHeroDefaults.description
+        : prev
+    );
+  }
+
+  function handleResetHeroToTemplateDefault() {
+    const defaults = getTemplateHeroDefaults(showcaseTemplate, lang);
+    setShowcaseHeroTitle(defaults.title);
+    setShowcaseHeroDescription(defaults.description);
   }
 
   const showcaseUrl = agencyCustomDomain.trim()
@@ -474,7 +499,8 @@ export default function AgencyPanelPage() {
 
     setSubmittingDemoForm(true);
 
-    // 1. Immediately launch demo in UI (read-only preview until email is verified)
+    // 1. Immediately launch fresh isolated demo sandbox in UI (read-only preview until email verified)
+    clearDemoSandboxStorage();
     setIsDemoVerified(false);
     activatePersonalDemoSandbox({
       agencyName: agencyNameInput,
@@ -553,6 +579,7 @@ export default function AgencyPanelPage() {
 
   const handleSubmitPortalRequest = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireDemoVerified()) return;
     if (!requestingPortal) return;
     setSubmittingPortalRequest(true);
     const resolvedPortalName =
@@ -1322,6 +1349,7 @@ export default function AgencyPanelPage() {
     saveClientToDirectory?: boolean;
     record: Omit<EopRecord, "id" | "agency_id" | "sequence_year" | "sequence_number" | "redni_broj" | "created_at" | "updated_at">;
   }) => {
+    if (!requireDemoVerified()) return;
     const effectiveAgencyId = userId || "demo";
     const isRealUser = Boolean(userId && userId !== "demo" && isValidUuid(userId));
     let resolvedClientId = payload.record.client_id || null;
@@ -1468,6 +1496,7 @@ export default function AgencyPanelPage() {
   };
 
   const handleToggleAutoPromptEop = async (enabled: boolean) => {
+    if (!requireDemoVerified()) return;
     setAutoPromptEop(enabled);
     if (userId && userId !== "demo" && isValidUuid(userId)) {
       const { data: prof } = await supabase
@@ -1491,6 +1520,7 @@ export default function AgencyPanelPage() {
   };
 
   const handleSaveRegistryInfo = async (info: AgencyRegistryInfo) => {
+    if (!requireDemoVerified()) return;
     if (userId && userId !== "demo" && isValidUuid(userId)) {
       const { error } = await supabase
         .from("profiles")
@@ -1583,6 +1613,7 @@ export default function AgencyPanelPage() {
       "id" | "agency_id" | "sequence_year" | "sequence_number" | "aml_ref_no" | "created_at" | "updated_at" | "documents"
     >;
   }): Promise<AmlRecord | null> => {
+    if (!requireDemoVerified()) return null;
     const effectiveAgencyId = userId || "demo";
     const isRealUser = Boolean(userId && userId !== "demo" && isValidUuid(userId));
     let resolvedClientId = payload.record.client_id || null;
@@ -1786,6 +1817,7 @@ export default function AgencyPanelPage() {
   };
 
   const handleUploadAmlDocument = async (amlRecordId: string, file: File, docType: AmlDocumentType) => {
+    if (!requireDemoVerified()) return;
     const isRealUser = Boolean(userId && userId !== "demo" && isValidUuid(userId));
     if (!isRealUser) {
       const demoDoc: AmlDocument = {
@@ -1868,6 +1900,7 @@ export default function AgencyPanelPage() {
   };
 
   const handleDeleteAmlDocument = async (doc: AmlDocument) => {
+    if (!requireDemoVerified()) return;
     const isRealUser = Boolean(userId && userId !== "demo" && isValidUuid(userId));
     if (!isRealUser) {
       setAmlRecords((prev) => {
@@ -1907,6 +1940,7 @@ export default function AgencyPanelPage() {
 
   const handleDeleteDraftAmlRecord = async (record: AmlRecord) => {
     if (record.is_locked) return;
+    if (!requireDemoVerified()) return;
     const isRealUser = Boolean(userId && userId !== "demo" && isValidUuid(userId));
     if (!isRealUser) {
       setAmlRecords((prev) => {
@@ -1990,6 +2024,7 @@ export default function AgencyPanelPage() {
   }
 
   const handleOpenCreateTask = (prefill?: AgencyTaskPrefill) => {
+    if (!requireDemoVerified()) return;
     setEditingTask(null);
     setTaskPrefill(prefill || { source_type: "manual" });
     setIsTaskModalOpen(true);
@@ -2009,6 +2044,7 @@ export default function AgencyPanelPage() {
     maintenance_request_id: string | null;
     assigned_to: string | null;
   }) => {
+    if (!requireDemoVerified()) return;
     const actorId = currentUser?.id || userId || "demo";
     const effectiveAgencyId = userId || "demo";
     const completedAt = payload.status === "done" ? new Date().toISOString() : null;
@@ -2091,6 +2127,7 @@ export default function AgencyPanelPage() {
   };
 
   const handleQuickTaskStatus = async (task: AgencyTask, status: AgencyTaskStatus) => {
+    if (!requireDemoVerified()) return;
     const completedAt = status === "done" ? new Date().toISOString() : null;
     setAgencyTasks((prev) =>
       prev.map((tk) => (tk.id === task.id ? { ...tk, status, completed_at: completedAt } : tk))
@@ -2104,6 +2141,7 @@ export default function AgencyPanelPage() {
   };
 
   const handleQuickTaskAssign = async (task: AgencyTask, assigneeId: string | null) => {
+    if (!requireDemoVerified()) return;
     setAgencyTasks((prev) =>
       prev.map((tk) => (tk.id === task.id ? { ...tk, assigned_to: assigneeId } : tk))
     );
@@ -2116,6 +2154,7 @@ export default function AgencyPanelPage() {
   };
 
   const handleDeleteTask = async (task: AgencyTask) => {
+    if (!requireDemoVerified()) return;
     if (typeof window !== "undefined" && !window.confirm(t("agency_tasks_confirm_delete"))) return;
     setAgencyTasks((prev) => prev.filter((tk) => tk.id !== task.id));
     if (userId && userId !== "demo") {
@@ -2124,6 +2163,7 @@ export default function AgencyPanelPage() {
   };
 
   const handleUpdateTaskComments = async (task: AgencyTask, comments: import("./types").AgencyTaskComment[]) => {
+    if (!requireDemoVerified()) return;
     setAgencyTasks((prev) =>
       prev.map((tk) => (tk.id === task.id ? { ...tk, comments } : tk))
     );
@@ -2212,6 +2252,20 @@ export default function AgencyPanelPage() {
     if (validTemplates.includes(scheme.template)) {
       setShowcaseTemplate(scheme.template);
     }
+    const resolvedTpl: ShowcaseTemplate = validTemplates.includes(scheme.template)
+      ? scheme.template
+      : "stanomer_modern";
+    const resolvedHeroDefaults = getTemplateHeroDefaults(resolvedTpl, lang);
+    const savedHeroTitle =
+      typeof scheme.heroTitle === "string" ? scheme.heroTitle.trim() : "";
+    const savedHeroDescription =
+      typeof scheme.heroDescription === "string"
+        ? scheme.heroDescription.trim()
+        : typeof scheme.description === "string"
+          ? scheme.description.trim()
+          : "";
+    setShowcaseHeroTitle(savedHeroTitle || resolvedHeroDefaults.title);
+    setShowcaseHeroDescription(savedHeroDescription || resolvedHeroDefaults.description);
     const validPalettes: ShowcasePalette[] = [
       "royal_blue",
       "champagne_gold",
@@ -2328,10 +2382,38 @@ export default function AgencyPanelPage() {
     });
   };
 
-  // Keep showcase theme & template in localStorage for instant preview
+  // Sync untouched default hero copy when panel UI language switches
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    const defaults = getTemplateHeroDefaults(showcaseTemplate, lang);
+    setShowcaseHeroTitle((prev) =>
+      isMatchingAnyTemplateHeroDefault(prev, "title") ? defaults.title : prev
+    );
+    setShowcaseHeroDescription((prev) =>
+      isMatchingAnyTemplateHeroDefault(prev, "description")
+        ? defaults.description
+        : prev
+    );
+  }, [lang, showcaseTemplate]);
+
+  // Keep showcase theme & template in localStorage for instant preview (verified sessions only)
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      isCheckingSession ||
+      (isDemoMode && !isDemoVerified)
+    ) {
+      return;
+    }
     try {
+      const heroTitleOverride = isMatchingAnyTemplateHeroDefault(showcaseHeroTitle, "title")
+        ? ""
+        : showcaseHeroTitle.trim();
+      const heroDescriptionOverride = isMatchingAnyTemplateHeroDefault(
+        showcaseHeroDescription,
+        "description"
+      )
+        ? ""
+        : showcaseHeroDescription.trim();
       localStorage.setItem(
         "stanomer_showcase_theme",
         JSON.stringify({
@@ -2340,6 +2422,8 @@ export default function AgencyPanelPage() {
           template: showcaseTemplate,
           palette: showcasePalette,
           radius: showcaseRadius,
+          heroTitle: heroTitleOverride,
+          heroDescription: heroDescriptionOverride,
           slug: agencySlug.trim(),
           custom_domain: agencyCustomDomain.trim().toLowerCase(),
           contactChannels,
@@ -2359,10 +2443,15 @@ export default function AgencyPanelPage() {
       // Ignore storage error
     }
   }, [
+    isCheckingSession,
+    isDemoMode,
+    isDemoVerified,
     userId,
     showcaseTemplate,
     showcasePalette,
     showcaseRadius,
+    showcaseHeroTitle,
+    showcaseHeroDescription,
     agencySlug,
     agencyCustomDomain,
     contactChannels,
@@ -2564,16 +2653,26 @@ export default function AgencyPanelPage() {
                       : ["portfolio_distribution", "property_lease_management"]
                 );
 
-                // Merge any module already activated in localStorage
+                // Reset stale localStorage sandbox data if switching to a different demo session token
+                let existingDemoToken: string | null = null;
                 try {
                   const s = localStorage.getItem("stanomer_agency_demo");
                   if (s) {
                     const p = JSON.parse(s);
-                    if (p.active_modules && Array.isArray(p.active_modules) && p.active_modules.length > 0) {
+                    existingDemoToken = p?.token || null;
+                    if (
+                      existingDemoToken === demoToken &&
+                      p.active_modules &&
+                      Array.isArray(p.active_modules) &&
+                      p.active_modules.length > 0
+                    ) {
                       sessionModules = Array.from(new Set([...sessionModules, ...p.active_modules]));
                     }
                   }
                 } catch { }
+                if (existingDemoToken !== demoToken) {
+                  clearDemoSandboxStorage();
+                }
 
                 setIsDemoVerified(true);
                 activatePersonalDemoSandbox({
@@ -2749,6 +2848,18 @@ export default function AgencyPanelPage() {
               if (validTemplates.includes(parsed.template)) {
                 setShowcaseTemplate(parsed.template);
               }
+              const demoTpl: ShowcaseTemplate = validTemplates.includes(parsed.template)
+                ? parsed.template
+                : "stanomer_modern";
+              const demoDefaults = getTemplateHeroDefaults(demoTpl, lang);
+              const savedDemoHeroTitle =
+                typeof parsed.heroTitle === "string" ? parsed.heroTitle.trim() : "";
+              const savedDemoHeroDesc =
+                typeof parsed.heroDescription === "string"
+                  ? parsed.heroDescription.trim()
+                  : "";
+              setShowcaseHeroTitle(savedDemoHeroTitle || demoDefaults.title);
+              setShowcaseHeroDescription(savedDemoHeroDesc || demoDefaults.description);
               const validPalettes: ShowcasePalette[] = [
                 "royal_blue",
                 "champagne_gold",
@@ -2811,6 +2922,56 @@ export default function AgencyPanelPage() {
       setIsFloatingNudgeVisible(false);
     }
   }, [isDemoMode, isDemoVerified]);
+
+  // Cross-tab unlock: if user verifies via magic link in another tab, unlock this tab seamlessly
+  useEffect(() => {
+    if (!isDemoMode || isDemoVerified || typeof window === "undefined") return;
+
+    const unlockFromVerifiedSession = async () => {
+      try {
+        const s = localStorage.getItem("stanomer_agency_demo");
+        const parsed = s ? JSON.parse(s) : null;
+        if (parsed?.isVerified === true) {
+          setIsDemoVerified(true);
+          setIsGatekeeperModalOpen(false);
+          setIsFloatingNudgeVisible(false);
+          const { data } = await supabase.auth.getSession();
+          const su = data.session?.user;
+          if (su) {
+            setCurrentUser(su);
+            setUserId(parsed.userId || su.id);
+          } else if (parsed.userId) {
+            setUserId(parsed.userId);
+          }
+          setStatusMessage({ type: "success", text: t("agency_panel_demo_verified_badge") });
+        }
+      } catch { }
+    };
+
+    const handleStorageUnlock = (e: StorageEvent) => {
+      if (e.key === "stanomer_agency_demo") {
+        unlockFromVerifiedSession();
+      }
+    };
+
+    const { data: authSub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session?.user) {
+        setCurrentUser(session.user);
+        setUserId(session.user.id);
+        setIsDemoVerified(true);
+        setIsGatekeeperModalOpen(false);
+        setIsFloatingNudgeVisible(false);
+      }
+    });
+
+    window.addEventListener("storage", handleStorageUnlock);
+    window.addEventListener("focus", unlockFromVerifiedSession);
+    return () => {
+      window.removeEventListener("storage", handleStorageUnlock);
+      window.removeEventListener("focus", unlockFromVerifiedSession);
+      authSub?.subscription?.unsubscribe();
+    };
+  }, [isDemoMode, isDemoVerified, t]);
 
   // Directory agency autocomplete search for signup
   useEffect(() => {
@@ -4182,6 +4343,14 @@ export default function AgencyPanelPage() {
     return false;
   };
 
+  function requireDemoVerified(): boolean {
+    if (!checkEffectiveDemoVerified()) {
+      setIsGatekeeperModalOpen(true);
+      return false;
+    }
+    return true;
+  }
+
   const handleCloseAndHandoverListing = async (params: CloseAndHandoverParams) => {
     if (!checkEffectiveDemoVerified()) {
       setIsGatekeeperModalOpen(true);
@@ -5304,6 +5473,16 @@ export default function AgencyPanelPage() {
     });
   }
 
+  function clearDemoSandboxStorage() {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.removeItem("stanomer_agency_demo");
+      localStorage.removeItem("stanomer_agency_listings_demo");
+      localStorage.removeItem("stanomer_showcase_theme");
+      localStorage.removeItem("stanomer_agency_leads_demo");
+    } catch { }
+  }
+
   function activatePersonalDemoSandbox(info?: {
     agencyName?: string;
     email?: string;
@@ -5337,6 +5516,9 @@ export default function AgencyPanelPage() {
     setShowcaseTemplate("stanomer_modern");
     setShowcasePalette("royal_blue");
     setShowcaseRadius("rounded");
+    const defaultHeroCopy = getTemplateHeroDefaults("stanomer_modern", lang);
+    setShowcaseHeroTitle(defaultHeroCopy.title);
+    setShowcaseHeroDescription(defaultHeroCopy.description);
     setContactChannels("both");
 
     const resolvedFocus = info?.focus || "both";
@@ -5631,14 +5813,27 @@ export default function AgencyPanelPage() {
       setIsGatekeeperModalOpen(true);
       return;
     }
+    const heroTitleOverride = isMatchingAnyTemplateHeroDefault(showcaseHeroTitle, "title")
+      ? ""
+      : showcaseHeroTitle.trim();
+    const heroDescriptionOverride = isMatchingAnyTemplateHeroDefault(
+      showcaseHeroDescription,
+      "description"
+    )
+      ? ""
+      : showcaseHeroDescription.trim();
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(
           "stanomer_showcase_theme",
           JSON.stringify({
+            userId: userId && userId !== "demo" ? userId : null,
+            isRealAgency: Boolean(userId && userId !== "demo"),
             template: showcaseTemplate,
             palette: showcasePalette,
             radius: showcaseRadius,
+            heroTitle: heroTitleOverride,
+            heroDescription: heroDescriptionOverride,
             slug: agencySlug.trim(),
             custom_domain: agencyCustomDomain.trim().toLowerCase(),
             contactChannels,
@@ -5679,6 +5874,9 @@ export default function AgencyPanelPage() {
             template: showcaseTemplate,
             palette: showcasePalette,
             radius: showcaseRadius,
+            heroTitle: heroTitleOverride || null,
+            heroDescription: heroDescriptionOverride || null,
+            description: heroDescriptionOverride || null,
             slug: agencySlug.trim(),
             custom_domain: agencyCustomDomain.trim().toLowerCase(),
             contactChannels,
@@ -5702,6 +5900,10 @@ export default function AgencyPanelPage() {
   }
 
   async function handleLogoFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    if (!requireDemoVerified()) {
+      e.target.value = "";
+      return;
+    }
     const file = e.target.files?.[0];
     if (!file || !userId) return;
     if (userId === "demo") {
@@ -5734,9 +5936,7 @@ export default function AgencyPanelPage() {
     if (userId && userId !== "demo") {
       await supabase.auth.signOut();
     }
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("stanomer_agency_demo");
-    }
+    clearDemoSandboxStorage();
     setUserId(null);
     setCurrentUser(null);
     setIsDemoMode(false);
@@ -8830,6 +9030,12 @@ export default function AgencyPanelPage() {
                   setShowcasePalette={setShowcasePalette}
                   showcaseRadius={showcaseRadius}
                   setShowcaseRadius={setShowcaseRadius}
+                  showcaseHeroTitle={showcaseHeroTitle}
+                  setShowcaseHeroTitle={setShowcaseHeroTitle}
+                  showcaseHeroDescription={showcaseHeroDescription}
+                  setShowcaseHeroDescription={setShowcaseHeroDescription}
+                  handleResetHeroToTemplateDefault={handleResetHeroToTemplateDefault}
+                  activeLang={lang}
                   showcaseLanguages={showcaseLanguages}
                   setShowcaseLanguages={setShowcaseLanguages}
                   showcaseCurrencies={showcaseCurrencies}
@@ -8846,6 +9052,8 @@ export default function AgencyPanelPage() {
                   uploadingLogo={uploadingLogo}
                   handleLogoFileUpload={handleLogoFileUpload}
                   userId={userId}
+                  isDemoMode={isDemoMode}
+                  isDemoVerified={isDemoVerified}
                   t={t}
                 />
               ))}
@@ -8864,6 +9072,7 @@ export default function AgencyPanelPage() {
                   maintenanceRequests={maintenanceRequests}
                   onOpenCreateModal={handleOpenCreateTask}
                   onOpenEditModal={(tk) => {
+                    if (!requireDemoVerified()) return;
                     setEditingTask(tk);
                     setTaskPrefill(null);
                     setIsTaskModalOpen(true);
@@ -10240,7 +10449,6 @@ export default function AgencyPanelPage() {
           initialEmail={agencyEmail !== "partner@stanomer.online" ? agencyEmail : ""}
           initialPhone={agencyPhone !== "+381 11 400 0000" ? agencyPhone : ""}
           onSuccess={() => {
-            setIsGatekeeperModalOpen(false);
             setIsFloatingNudgeVisible(false);
             if (typeof window !== "undefined") {
               sessionStorage.setItem("stanomer_demo_nudge_dismissed", "1");

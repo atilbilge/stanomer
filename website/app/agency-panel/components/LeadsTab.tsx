@@ -794,6 +794,17 @@ export default function LeadsTab({
                                   </a>
                                 )}
 
+                                {/* Viber Button */}
+                                {cleanPhoneDigits && (
+                                  <a
+                                    href={`viber://chat?number=${encodeURIComponent(`+${cleanPhoneDigits}`)}`}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#7360F2] hover:bg-[#5E4BD8] text-white text-xs font-bold shadow-xs transition-colors"
+                                  >
+                                    <MessageCircle className="w-3.5 h-3.5" />
+                                    <span>{t("agency_panel_leads_act_viber")}</span>
+                                  </a>
+                                )}
+
                                 {/* Phone Call Button */}
                                 <a
                                   href={`tel:${lead.client_phone}`}
