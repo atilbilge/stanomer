@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import type { CloseAndHandoverParams } from "./components/ListingsTab";
 import {
   ShowcaseTemplate,
   ShowcasePalette,
@@ -24,22 +26,72 @@ import {
   EopPrefill,
   EopRecord,
 } from "./types";
-import ManagedPropertiesTab from "./components/ManagedPropertiesTab";
-import SettingsTab from "./components/SettingsTab";
-import ListingFormTab from "./components/ListingFormTab";
-import LeadsTab from "./components/LeadsTab";
-import MaintenanceTab from "./components/MaintenanceTab";
-import PmDashboardTab from "./components/PmDashboardTab";
-import ListingsTab, { CloseAndHandoverParams } from "./components/ListingsTab";
-import PaymentsTab from "./components/PaymentsTab";
-import XmlFeedsTab from "./components/XmlFeedsTab";
-import WelcomeTab from "./components/WelcomeTab";
-import AccountSettingsTab from "./components/AccountSettingsTab";
-import TasksTab, { TaskFormModal } from "./components/TasksTab";
-import EopTab, { EopFormModal } from "./components/EopTab";
-import AmlTab, { AmlFormModal } from "./components/AmlTab";
-import DemoVerificationModal from "./components/DemoVerificationModal";
-import DemoFloatingNudge from "./components/DemoFloatingNudge";
+function PanelTabFallback() {
+  return (
+    <div className="w-full space-y-4 py-2" aria-busy="true">
+      <div className="h-9 w-56 rounded-lg bg-[#EAE8E3]" />
+      <div className="h-44 w-full rounded-xl border border-[#E5E3DF] bg-white p-6 space-y-3">
+        <div className="h-4 w-48 rounded bg-[#EAE8E3]" />
+        <div className="h-3 w-full max-w-md rounded bg-[#F3F1ED]" />
+        <div className="h-3 w-full max-w-sm rounded bg-[#F3F1ED]" />
+      </div>
+    </div>
+  );
+}
+
+const ManagedPropertiesTab = dynamic(() => import("./components/ManagedPropertiesTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const SettingsTab = dynamic(() => import("./components/SettingsTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const ListingFormTab = dynamic(() => import("./components/ListingFormTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const LeadsTab = dynamic(() => import("./components/LeadsTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const MaintenanceTab = dynamic(() => import("./components/MaintenanceTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const PmDashboardTab = dynamic(() => import("./components/PmDashboardTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const ListingsTab = dynamic(() => import("./components/ListingsTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const PaymentsTab = dynamic(() => import("./components/PaymentsTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const XmlFeedsTab = dynamic(() => import("./components/XmlFeedsTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const WelcomeTab = dynamic(() => import("./components/WelcomeTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const AccountSettingsTab = dynamic(() => import("./components/AccountSettingsTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const TasksTab = dynamic(() => import("./components/TasksTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const EopTab = dynamic(() => import("./components/EopTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const AmlTab = dynamic(() => import("./components/AmlTab"), {
+  loading: () => <PanelTabFallback />,
+});
+const TaskFormModal = dynamic(() =>
+  import("./components/TasksTab").then((m) => m.TaskFormModal)
+);
+const EopFormModal = dynamic(() =>
+  import("./components/EopTab").then((m) => m.EopFormModal)
+);
+const AmlFormModal = dynamic(() =>
+  import("./components/AmlTab").then((m) => m.AmlFormModal)
+);
+const DemoVerificationModal = dynamic(() => import("./components/DemoVerificationModal"));
+const DemoFloatingNudge = dynamic(() => import("./components/DemoFloatingNudge"));
 import { MAINTENANCE_CATEGORIES } from "./categoryAndPaymentIcons";
 import { useLanguage, Language } from "../../components/LanguageProvider";
 import { useDemoGlow } from "../../lib/useDemoGlow";
@@ -3720,21 +3772,21 @@ export default function AgencyPanelPage() {
           if (item.id !== p.id && !sameMonthTitle) return item;
           return isInvoiceApproval
             ? {
-                ...item,
-                status: "pending",
-                declared_at: null,
-                paid_at: null,
-                dispute_reason: null,
-                is_pending_approval: false,
-              }
+              ...item,
+              status: "pending",
+              declared_at: null,
+              paid_at: null,
+              dispute_reason: null,
+              is_pending_approval: false,
+            }
             : {
-                ...item,
-                status: "paid",
-                paid_at: new Date().toISOString(),
-                dispute_reason: null,
-                is_pending_approval: false,
-                is_overdue: false,
-              };
+              ...item,
+              status: "paid",
+              paid_at: new Date().toISOString(),
+              dispute_reason: null,
+              is_pending_approval: false,
+              is_overdue: false,
+            };
         })
       );
       if (selectedReceiptPayment?.id === p.id) {
@@ -3877,15 +3929,15 @@ export default function AgencyPanelPage() {
           if (item.id !== p.id && !sameMonthTitle) return item;
           return isInvoiceApproval
             ? {
-                ...item,
-                amount: 0,
-                invoice_url: null,
-                status: "pending",
-                declared_at: null,
-                owner_note: undefined,
-                is_pending_approval: false,
-                is_unentered_bill: true,
-              }
+              ...item,
+              amount: 0,
+              invoice_url: null,
+              status: "pending",
+              declared_at: null,
+              owner_note: undefined,
+              is_pending_approval: false,
+              is_unentered_bill: true,
+            }
             : { ...item, status: "pending", declared_at: null, is_pending_approval: false };
         })
       );
@@ -9098,25 +9150,27 @@ export default function AgencyPanelPage() {
               )}
 
               {/* Global Create / Edit Task Modal (usable from Tasks, Leads, Maintenance, Properties, Listings) */}
-              <TaskFormModal
-                isOpen={isTaskModalOpen}
-                onClose={() => {
-                  setIsTaskModalOpen(false);
-                  setEditingTask(null);
-                  setTaskPrefill(null);
-                }}
-                editingTask={editingTask}
-                prefill={taskPrefill}
-                isAgencyAdmin={agencyRole === "agency_admin"}
-                currentUserId={currentUser?.id || userId}
-                assignees={teamAssignees}
-                properties={managedProperties}
-                listings={listings}
-                leads={leads}
-                maintenanceRequests={maintenanceRequests}
-                onSave={handleSaveTask}
-                t={t}
-              />
+              {isTaskModalOpen && (
+                <TaskFormModal
+                  isOpen={isTaskModalOpen}
+                  onClose={() => {
+                    setIsTaskModalOpen(false);
+                    setEditingTask(null);
+                    setTaskPrefill(null);
+                  }}
+                  editingTask={editingTask}
+                  prefill={taskPrefill}
+                  isAgencyAdmin={agencyRole === "agency_admin"}
+                  currentUserId={currentUser?.id || userId}
+                  assignees={teamAssignees}
+                  properties={managedProperties}
+                  listings={listings}
+                  leads={leads}
+                  maintenanceRequests={maintenanceRequests}
+                  onSave={handleSaveTask}
+                  t={t}
+                />
+              )}
 
               {/* TAB 4.45: MODULE-INDEPENDENT EOP (EVIDENCIJA O POSREDOVANJU) */}
               {activeTab === "eop" && (
@@ -9158,61 +9212,65 @@ export default function AgencyPanelPage() {
               )}
 
               {/* Global Create / Edit / Lock / Supersede AML Modal */}
-              <AmlFormModal
-                isOpen={isAmlModalOpen}
-                prefill={amlPrefill}
-                clients={agencyClients}
-                eopRecords={eopRecords}
-                existingAmlRecords={amlRecords}
-                managedProperties={managedProperties}
-                contracts={contracts}
-                leads={leads}
-                agencyRole={agencyRole}
-                agencyName={agencyName}
-                registryInfo={agencyRegistryInfo}
-                onClose={() => {
-                  setIsAmlModalOpen(false);
-                  setAmlPrefill(null);
-                }}
-                onSave={handleSaveAmlRecord}
-                onUploadDocument={handleUploadAmlDocument}
-                onOpenDocument={handleOpenAmlDocument}
-                onDeleteDocument={handleDeleteAmlDocument}
-                onDeleteDraft={handleDeleteDraftAmlRecord}
-                onStartRevision={(rec) => {
-                  setAmlPrefill({ mode: "supersede", existingRecord: rec });
-                  setIsAmlModalOpen(true);
-                }}
-                t={t}
-              />
+              {isAmlModalOpen && (
+                <AmlFormModal
+                  isOpen={isAmlModalOpen}
+                  prefill={amlPrefill}
+                  clients={agencyClients}
+                  eopRecords={eopRecords}
+                  existingAmlRecords={amlRecords}
+                  managedProperties={managedProperties}
+                  contracts={contracts}
+                  leads={leads}
+                  agencyRole={agencyRole}
+                  agencyName={agencyName}
+                  registryInfo={agencyRegistryInfo}
+                  onClose={() => {
+                    setIsAmlModalOpen(false);
+                    setAmlPrefill(null);
+                  }}
+                  onSave={handleSaveAmlRecord}
+                  onUploadDocument={handleUploadAmlDocument}
+                  onOpenDocument={handleOpenAmlDocument}
+                  onDeleteDocument={handleDeleteAmlDocument}
+                  onDeleteDraft={handleDeleteDraftAmlRecord}
+                  onStartRevision={(rec) => {
+                    setAmlPrefill({ mode: "supersede", existingRecord: rec });
+                    setIsAmlModalOpen(true);
+                  }}
+                  t={t}
+                />
+              )}
 
               {/* Global Create / Edit / Realize / Storno EOP Modal */}
-              <EopFormModal
-                isOpen={isEopModalOpen}
-                prefill={eopPrefill}
-                clients={agencyClients}
-                listings={listings}
-                managedProperties={managedProperties}
-                existingRecords={eopRecords}
-                amlRecords={amlRecords}
-                onClose={() => {
-                  if (eopModalQueue.length > 0) {
-                    const [nextPrefill, ...rest] = eopModalQueue;
-                    setEopModalQueue(rest);
-                    setEopPrefill(nextPrefill);
+              {isEopModalOpen && (
+                <EopFormModal
+                  isOpen={isEopModalOpen}
+                  prefill={eopPrefill}
+                  clients={agencyClients}
+                  listings={listings}
+                  managedProperties={managedProperties}
+                  existingRecords={eopRecords}
+                  amlRecords={amlRecords}
+                  onClose={() => {
+                    if (eopModalQueue.length > 0) {
+                      const [nextPrefill, ...rest] = eopModalQueue;
+                      setEopModalQueue(rest);
+                      setEopPrefill(nextPrefill);
+                      setIsEopModalOpen(true);
+                    } else {
+                      setIsEopModalOpen(false);
+                      setEopPrefill(null);
+                    }
+                  }}
+                  onSave={handleSaveEopRecord}
+                  onAddCounterparty={(counterpartyPrefill) => {
+                    setEopPrefill(counterpartyPrefill);
                     setIsEopModalOpen(true);
-                  } else {
-                    setIsEopModalOpen(false);
-                    setEopPrefill(null);
-                  }
-                }}
-                onSave={handleSaveEopRecord}
-                onAddCounterparty={(counterpartyPrefill) => {
-                  setEopPrefill(counterpartyPrefill);
-                  setIsEopModalOpen(true);
-                }}
-                t={t}
-              />
+                  }}
+                  t={t}
+                />
+              )}
 
               {/* TAB 4.5: ACCOUNT & APP SETTINGS (MODULE-INDEPENDENT) */}
               {activeTab === "account_settings" && (
@@ -10442,31 +10500,35 @@ export default function AgencyPanelPage() {
         )}
 
         {/* DEMO GATEKEEPER VERIFICATION MODAL */}
-        <DemoVerificationModal
-          isOpen={isGatekeeperModalOpen}
-          onClose={() => setIsGatekeeperModalOpen(false)}
-          initialAgencyName={agencyName}
-          initialEmail={agencyEmail !== "partner@stanomer.online" ? agencyEmail : ""}
-          initialPhone={agencyPhone !== "+381 11 400 0000" ? agencyPhone : ""}
-          onSuccess={() => {
-            setIsFloatingNudgeVisible(false);
-            if (typeof window !== "undefined") {
-              sessionStorage.setItem("stanomer_demo_nudge_dismissed", "1");
-            }
-          }}
-        />
+        {isGatekeeperModalOpen && (
+          <DemoVerificationModal
+            isOpen={isGatekeeperModalOpen}
+            onClose={() => setIsGatekeeperModalOpen(false)}
+            initialAgencyName={agencyName}
+            initialEmail={agencyEmail !== "partner@stanomer.online" ? agencyEmail : ""}
+            initialPhone={agencyPhone !== "+381 11 400 0000" ? agencyPhone : ""}
+            onSuccess={() => {
+              setIsFloatingNudgeVisible(false);
+              if (typeof window !== "undefined") {
+                sessionStorage.setItem("stanomer_demo_nudge_dismissed", "1");
+              }
+            }}
+          />
+        )}
 
         {/* DEMO 120s FLOATING NUDGE */}
-        <DemoFloatingNudge
-          isVisible={isFloatingNudgeVisible}
-          onOpenVerification={() => setIsGatekeeperModalOpen(true)}
-          onDismiss={() => {
-            setIsFloatingNudgeVisible(false);
-            if (typeof window !== "undefined") {
-              sessionStorage.setItem("stanomer_demo_nudge_dismissed", "1");
-            }
-          }}
-        />
+        {isFloatingNudgeVisible && (
+          <DemoFloatingNudge
+            isVisible={isFloatingNudgeVisible}
+            onOpenVerification={() => setIsGatekeeperModalOpen(true)}
+            onDismiss={() => {
+              setIsFloatingNudgeVisible(false);
+              if (typeof window !== "undefined") {
+                sessionStorage.setItem("stanomer_demo_nudge_dismissed", "1");
+              }
+            }}
+          />
+        )}
       </main>
 
       {/* Mobile Bottom Navigation Bar & Drawer */}
