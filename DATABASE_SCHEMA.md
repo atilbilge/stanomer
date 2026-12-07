@@ -763,6 +763,29 @@ Acentelere ait 1:N ilişkili e-posta adreslerini saklayan child tablodur.
 
 ---
 
+### 2.16b `agency_branches`
+Çok şubeli acentelere ait şube/bölge ofis bilgilerini (`city`, `label`, `is_hq`, `address`, `phones`, `email`, `working_hours`) saklayan 1:N ilişkili tablodur.
+
+| Kolon | Tip | Nullable | Default | FK | Açıklama |
+|---|---|---|---|---|---|
+| `id` | `BIGINT` | NO | `IDENTITY` | - | Birincil Anahtar |
+| `agency_id` | `BIGINT` | NO | - | `REFERENCES agencies(id) ON DELETE CASCADE` | Bağlı olduğu ana acente |
+| `city` | `TEXT` | NO | - | - | Şubenin bulunduğu şehir (örn. Beograd, Jagodina) |
+| `label` | `TEXT` | YES | `NULL` | - | Şube başlığı / etiketi (örn. Poslovnica Beograd) |
+| `is_hq` | `BOOLEAN` | NO | `false` | - | Merkez ofis mi? |
+| `address` | `TEXT` | YES | `NULL` | - | Şube adresi |
+| `phones` | `TEXT[]` | NO | `'{}'` | - | Şube telefon numaraları dizisi |
+| `email` | `TEXT` | YES | `NULL` | - | Resmi şube e-posta adresi |
+| `working_hours` | `TEXT` | YES | `NULL` | - | Çalışma saatleri metni |
+| `display_order` | `INTEGER` | NO | `0` | - | Görüntüleme sırası |
+| `created_at` | `TIMESTAMPTZ` | YES | `now()` | - | Oluşturulma Tarihi |
+| `updated_at` | `TIMESTAMPTZ` | YES | `now()` | - | Güncellenme Tarihi |
+
+#### RLS Politikaları (`public.agency_branches`)
+* **`agency_branches_select_policy`**: `FOR SELECT TO public USING (true)`
+
+---
+
 ### 2.17 `view_clean_agencies`
 Web sitesi üzerinden (`/real-estate-agencies`, `/find-agency`, `/acente-bul`) halka açık emlak acentelerinin listelendiği, filtrelendiği ve iletişim bilgilerinin sunulduğu optimize rehber tablosudur.
 
@@ -782,12 +805,13 @@ Web sitesi üzerinden (`/real-estate-agencies`, `/find-agency`, `/acente-bul`) h
 | `notes` | `TEXT` | YES | `NULL` | - | Acente Tanıtım Notu |
 | `country` | `TEXT` | NO | `'RS'` | - | Ülke Kodu (`RS`, `ME`) |
 | `phone_items` | `JSONB` | NO | `'[]'` | - | Kanal bayraklı telefon listesi (`[{ phone, is_whatsapp, is_viber }]`) |
+| `branches` | `JSONB` | NO | `'[]'` | - | Acente şubeleri (`[{ id, city, label, is_hq, address, phones, email, working_hours, display_order }]`) |
 | `created_at` | `TIMESTAMPTZ` | YES | `now()` | - | Oluşturulma Tarihi |
 | `updated_at` | `TIMESTAMPTZ` | YES | `now()` | - | Güncellenme Tarihi |
 
 #### RLS Politikaları (`public.view_clean_agencies`)
 * **`view_clean_agencies_select_policy`**: `FOR SELECT TO public USING (true)`
-* **Migration:** `migrations/2026-12-04_agency_phones_whatsapp_viber.sql` (`is_partner`, `uses_stanomer`, `logo_url`, `notes`, `country` ve `phone_items` alanları yansıtılır; `status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')` olan acenteler dizinden otomatik gizlenir).
+* **Migration:** `migrations/2026-12-07_agency_branches_and_heroldo.sql` (`branches` JSONB alanı `view_clean_agencies` sonuna eklenir; `migrations/2026-12-04_agency_phones_whatsapp_viber.sql` ile birlikte `is_partner`, `uses_stanomer`, `logo_url`, `notes`, `country` ve `phone_items` alanları yansıtılır; `status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')` olan acenteler dizinden otomatik gizlenir).
 
 ---
 

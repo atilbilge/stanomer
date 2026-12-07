@@ -6,6 +6,18 @@ export interface PhoneItem {
   is_viber?: boolean;
 }
 
+export interface AgencyBranch {
+  id?: number;
+  city: string;
+  label?: string | null;
+  is_hq?: boolean;
+  address?: string | null;
+  phones?: string[] | null;
+  email?: string | null;
+  working_hours?: string | null;
+  display_order?: number;
+}
+
 export interface CleanAgency {
   id: number;
   acente_adi: string;
@@ -21,6 +33,7 @@ export interface CleanAgency {
   notes?: string | null;
   country?: string | null;
   phone_items?: PhoneItem[] | null;
+  branches?: AgencyBranch[] | null;
 }
 
 export type CountryCode = "RS" | "ME" | "BA" | "HR";
@@ -279,16 +292,113 @@ export function getCompletenessScore(agency: CleanAgency): number {
   return score;
 }
 
+const DIRECTORY_SELECT_VARIANTS = [
+  "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items, branches",
+  "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items",
+  "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country",
+  "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes",
+  "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer",
+];
+
+function isMissingDirectoryColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return (
+    error.code === "42703" ||
+    /branches|phone_items|country|logo_url|notes/i.test(error.message || "")
+  );
+}
+
+/**
+ * Returns sorted structural branches when defined on the agency record.
+ */
+export function getAgencyBranches(agency: CleanAgency): AgencyBranch[] {
+  if (!Array.isArray(agency.branches) || agency.branches.length === 0) return [];
+  return agency.branches
+    .filter((b) => b && typeof b.city === "string" && b.city.trim().length > 0)
+    .slice()
+    .sort((a, b) => {
+      if (Boolean(a.is_hq) !== Boolean(b.is_hq)) return a.is_hq ? -1 : 1;
+      return (a.display_order || 0) - (b.display_order || 0);
+    });
+}
+
+/**
+ * Combines HQ city and branch cities (deduplicated case-insensitively) for city filtering.
+ */
+export function getAgencyAllCities(agency: CleanAgency): string[] {
+  const seen = new Set<string>();
+  const cities: string[] = [];
+  const candidates = [agency.sehir, ...getAgencyBranches(agency).map((b) => b.city)];
+  for (const raw of candidates) {
+    const clean = (raw || "").trim().replace(/\s+/g, " ");
+    if (!clean) continue;
+    const key = clean.toLocaleLowerCase("sr-Latn");
+    if (!seen.has(key)) {
+      seen.add(key);
+      cities.push(clean);
+    }
+  }
+  return cities;
+}
+
+/**
+ * Groups large email lists into primary/branch official contacts vs. individual agent emails.
+ */
+export function splitAgencyEmails(
+  emails: string[],
+  agency: CleanAgency
+): { officialEmails: string[]; teamEmails: string[] } {
+  if (emails.length <= 6) {
+    return { officialEmails: emails, teamEmails: [] };
+  }
+
+  const branchEmailSet = new Set(
+    getAgencyBranches(agency)
+      .map((b) => (b.email || "").trim().toLowerCase())
+      .filter(Boolean)
+  );
+  const cityTokens = getAgencyAllCities(agency).map((c) =>
+    c
+      .toLowerCase()
+      .replace(/đ/g, "dj")
+      .replace(/[čć]/g, "c")
+      .replace(/š/g, "s")
+      .replace(/ž/g, "z")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+  );
+
+  const ROLE_PREFIX =
+    /^(info|office|kontakt|contact|prodaja|izdavanje|zakup|recep|admin|marketing|support|podrska|agencija|nekretnine|centar|centrala|sales|rent)([._+-]|$)/i;
+
+  const officialEmails: string[] = [];
+  const teamEmails: string[] = [];
+
+  for (const email of emails) {
+    const lower = email.trim().toLowerCase();
+    const localPart = lower.split("@")[0] || "";
+    const isBranchMail = branchEmailSet.has(lower);
+    const isRoleMail = ROLE_PREFIX.test(localPart) || localPart.includes(".nekretnine");
+    const isCityOfficeMail = cityTokens.some(
+      (city) => city.length >= 3 && localPart.includes(city)
+    );
+
+    if (isBranchMail || isRoleMail || isCityOfficeMail) {
+      officialEmails.push(email);
+    } else {
+      teamEmails.push(email);
+    }
+  }
+
+  if (officialEmails.length === 0) {
+    return { officialEmails: emails, teamEmails: [] };
+  }
+  return { officialEmails, teamEmails };
+}
+
 async function fetchAllCleanAgencies(
   client: typeof supabase
 ): Promise<{ rows: CleanAgency[]; error: any }> {
-  const SELECT_VARIANTS = [
-    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items",
-    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country",
-    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes",
-    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer",
-  ];
-
   const runPaged = async (selectCols: string) => {
     const rows: CleanAgency[] = [];
     let totalCount: number | null = null;
@@ -317,10 +427,10 @@ async function fetchAllCleanAgencies(
     return { rows, error: null };
   };
 
-  for (const cols of SELECT_VARIANTS) {
+  for (const cols of DIRECTORY_SELECT_VARIANTS) {
     const res = await runPaged(cols);
     if (!res.error) return res;
-    if (res.error.code !== "42703" && !/phone_items|country|logo_url|notes/i.test(res.error.message || "")) {
+    if (!isMissingDirectoryColumnError(res.error)) {
       return res;
     }
   }
@@ -425,14 +535,7 @@ async function fetchSingleCleanAgency(
   client: typeof supabase,
   id: number
 ): Promise<CleanAgency | null> {
-  const SELECT_VARIANTS = [
-    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items",
-    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country",
-    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes",
-    "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer",
-  ];
-
-  for (const cols of SELECT_VARIANTS) {
+  for (const cols of DIRECTORY_SELECT_VARIANTS) {
     const { data, error } = await client
       .from("view_clean_agencies")
       .select(cols)
@@ -444,7 +547,7 @@ async function fetchSingleCleanAgency(
       const row = data as unknown as CleanAgency;
       return { ...row, country: normalizeCountryCode(row.country) };
     }
-    if (error.code !== "42703" && !/phone_items|country|logo_url|notes/i.test(error.message || "")) {
+    if (!isMissingDirectoryColumnError(error)) {
       return null;
     }
   }

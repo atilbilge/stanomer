@@ -10,6 +10,7 @@ import {
   normalizeCountryCode,
   getMapsCountryName,
   getAgencyPhoneItems,
+  getAgencyAllCities,
   parseCsvList,
   parseWebsites,
 } from "../directoryUtils";
@@ -90,6 +91,7 @@ export default async function AgencyProfilePage({ params }: PageProps) {
   const phones = getAgencyPhoneItems(agency).map((p) => p.phone);
   const emails = parseCsvList(agency.eposta_adresleri);
   const websites = parseWebsites(agency.web_sitesi);
+  const allCities = getAgencyAllCities(agency);
   const countryCode = normalizeCountryCode(agency.country);
   const canonicalUrl = `${SITE_URL}/real-estate-agencies/${canonicalSlug}`;
 
@@ -105,6 +107,7 @@ export default async function AgencyProfilePage({ params }: PageProps) {
         telephone: phones[0] || undefined,
         email: emails[0] || undefined,
         image: agency.logo_url || undefined,
+        areaServed: allCities.length > 1 ? allCities : undefined,
         address: {
           "@type": "PostalAddress",
           streetAddress: agency.adres || undefined,

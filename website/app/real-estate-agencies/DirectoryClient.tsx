@@ -34,6 +34,8 @@ import {
   getPrimaryWebsiteHost,
   getAgencyFaviconUrl,
   getAgencyInitials,
+  getAgencyBranches,
+  getAgencyAllCities,
   buildAgencySlug,
   loadDirectoryAgencies,
 } from "./directoryUtils";
@@ -196,19 +198,28 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
       if (selectedCountry && itemCountry !== selectedCountry) return false;
 
       if (q) {
+        const branches = getAgencyBranches(item);
         const matchName = (item.acente_adi || "").toLowerCase().includes(q);
         const matchLongName = (item.resmi_tam_unvan || "").toLowerCase().includes(q);
         const matchCity = (item.sehir || "").toLowerCase().includes(q);
         const matchAddress = (item.adres || "").toLowerCase().includes(q);
+        const matchBranch = branches.some(
+          (b) =>
+            (b.city || "").toLowerCase().includes(q) ||
+            (b.address || "").toLowerCase().includes(q) ||
+            (b.label || "").toLowerCase().includes(q)
+        );
         const matchCountry = COUNTRY_SEARCH_ALIASES[itemCountry].some((alias) => alias.includes(q));
-        if (!matchName && !matchLongName && !matchCity && !matchAddress && !matchCountry) {
+        if (!matchName && !matchLongName && !matchCity && !matchAddress && !matchBranch && !matchCountry) {
           return false;
         }
       }
 
       if (normSelectedCity) {
-        const normItemCity = (item.sehir || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("sr-Latn");
-        if (normItemCity !== normSelectedCity) return false;
+        const matchesCity = getAgencyAllCities(item).some(
+          (city) => city.toLocaleLowerCase("sr-Latn") === normSelectedCity
+        );
+        if (!matchesCity) return false;
       }
 
       if (partnerOnly && item.is_partner !== true) return false;
@@ -237,14 +248,14 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
 
     agencies.forEach((a) => {
       if (selectedCountry && normalizeCountryCode(a.country) !== selectedCountry) return;
-      const raw = (a.sehir || "").trim().replace(/\s+/g, " ");
-      if (!raw) return;
-      const key = raw.toLocaleLowerCase("sr-Latn");
-      const existing = byKey.get(key);
-      if (!existing) {
-        byKey.set(key, isMixedCase(raw) ? raw : toTitleCase(raw));
-      } else if (!isMixedCase(existing) && isMixedCase(raw)) {
-        byKey.set(key, raw);
+      for (const raw of getAgencyAllCities(a)) {
+        const key = raw.toLocaleLowerCase("sr-Latn");
+        const existing = byKey.get(key);
+        if (!existing) {
+          byKey.set(key, isMixedCase(raw) ? raw : toTitleCase(raw));
+        } else if (!isMixedCase(existing) && isMixedCase(raw)) {
+          byKey.set(key, raw);
+        }
       }
     });
     return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b, "sr-Latn"));
@@ -259,7 +270,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
       const stillExists = agencies.some(
         (a) =>
           (!nextCountry || normalizeCountryCode(a.country) === nextCountry) &&
-          (a.sehir || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("sr-Latn") === normSel
+          getAgencyAllCities(a).some((c) => c.toLocaleLowerCase("sr-Latn") === normSel)
       );
       if (!stillExists) setSelectedCity("");
     }
@@ -805,6 +816,14 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
               const cardFaviconUrl = getAgencyFaviconUrl(websites);
               const cardBrandIconUrl = agency.logo_url || cardFaviconUrl;
               const cardInitials = getAgencyInitials(agency.acente_adi);
+              const agencyBranches = getAgencyBranches(agency);
+              const matchingCityBranch = selectedCity
+                ? agencyBranches.find(
+                    (b) =>
+                      b.city.toLocaleLowerCase("sr-Latn") ===
+                      selectedCity.trim().toLocaleLowerCase("sr-Latn")
+                  )
+                : undefined;
 
               return (
                 <React.Fragment key={agency.id}>
@@ -897,11 +916,18 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
                               </Link>
                             </h2>
                             {(cleanCity || cardCountryLabel) && (
-                              <p className="inline-flex items-center gap-1 text-xs text-[#575551] mt-0.5 max-w-full">
-                                <MapPin className="w-3.5 h-3.5 text-[#575551] shrink-0" aria-hidden="true" />
-                                <span className="truncate">
-                                  {cleanCity ? `${cleanCity}, ${cardCountryLabel}` : cardCountryLabel}
+                              <p className="inline-flex items-center gap-1.5 text-xs text-[#575551] mt-0.5 max-w-full flex-wrap">
+                                <span className="inline-flex items-center gap-1 min-w-0">
+                                  <MapPin className="w-3.5 h-3.5 text-[#575551] shrink-0" aria-hidden="true" />
+                                  <span className="truncate">
+                                    {cleanCity ? `${cleanCity}, ${cardCountryLabel}` : cardCountryLabel}
+                                  </span>
                                 </span>
+                                {agencyBranches.length > 1 && (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#E5EEF6] text-[#12406A] text-[10px] font-semibold shrink-0">
+                                    {agencyBranches.length} {t("dir_branchesShort")}
+                                  </span>
+                                )}
                               </p>
                             )}
                           </div>
@@ -912,6 +938,18 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
                           aria-label={t("dir_verifiedBadge")}
                         />
                       </div>
+
+                      {/* Branch match indicator when city filter matched a regional branch */}
+                      {matchingCityBranch &&
+                        matchingCityBranch.city.toLocaleLowerCase("sr-Latn") !==
+                          cleanCity.toLocaleLowerCase("sr-Latn") && (
+                          <div className="text-[11px] font-medium text-[#12406A] bg-[#E5EEF6]/70 border border-[#1B5888]/15 rounded-md px-2.5 py-1 flex items-center gap-1.5">
+                            <MapPin className="w-3 h-3 text-[#1B5888] shrink-0" aria-hidden="true" />
+                            <span className="truncate">
+                              {matchingCityBranch.city} — {t("dir_branchFilterHint")}
+                            </span>
+                          </div>
+                        )}
 
                       {/* Quiet Status Badges (only when applicable) */}
                       {(usesStanomer || isPartner) && (
