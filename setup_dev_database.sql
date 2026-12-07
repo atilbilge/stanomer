@@ -1825,6 +1825,7 @@ CREATE TABLE IF NOT EXISTS public.agencies (
     uses_stanomer BOOLEAN DEFAULT FALSE,
     logo_url TEXT DEFAULT NULL,
     notes TEXT DEFAULT NULL,
+    supported_languages TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );
@@ -1832,6 +1833,7 @@ CREATE TABLE IF NOT EXISTS public.agencies (
 CREATE INDEX IF NOT EXISTS agencies_city_idx ON public.agencies (city);
 CREATE INDEX IF NOT EXISTS agencies_name_idx ON public.agencies (name);
 CREATE INDEX IF NOT EXISTS idx_agencies_country ON public.agencies (country);
+CREATE INDEX IF NOT EXISTS idx_agencies_supported_languages ON public.agencies USING GIN (supported_languages);
 
 ALTER TABLE public.agencies ENABLE ROW LEVEL SECURITY;
 
@@ -1916,6 +1918,7 @@ CREATE TABLE IF NOT EXISTS public.view_clean_agencies (
     country TEXT NOT NULL DEFAULT 'RS',
     phone_items JSONB NOT NULL DEFAULT '[]'::jsonb,
     branches JSONB NOT NULL DEFAULT '[]'::jsonb,
+    supported_languages TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );

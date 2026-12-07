@@ -723,6 +723,7 @@ Sırbistan genelindeki kayıtlı emlak acentelerinin ana/üst veri tablosudur.
 | `uses_stanomer` | `BOOLEAN` | YES | `false` | - | Portföyünü Stanomer ile Yöneten Acente mi? |
 | `logo_url` | `TEXT` | YES | `NULL` | - | Acente Logo URL |
 | `notes` | `TEXT` | YES | `NULL` | - | Acente Tanıtım Notu (Rehber detay kartında gösterilir) |
+| `supported_languages` | `TEXT[]` | NO | `'{}'` | - | Acentenin hizmet verdiği diller (`['SR', 'EN', ...]`) |
 | `created_at` | `TIMESTAMPTZ` | YES | `now()` | - | Oluşturulma Tarihi |
 | `updated_at` | `TIMESTAMPTZ` | YES | `now()` | - | Güncellenme Tarihi |
 
@@ -806,12 +807,13 @@ Web sitesi üzerinden (`/real-estate-agencies`, `/find-agency`, `/acente-bul`) h
 | `country` | `TEXT` | NO | `'RS'` | - | Ülke Kodu (`RS`, `ME`) |
 | `phone_items` | `JSONB` | NO | `'[]'` | - | Kanal bayraklı telefon listesi (`[{ phone, is_whatsapp, is_viber }]`) |
 | `branches` | `JSONB` | NO | `'[]'` | - | Acente şubeleri (`[{ id, city, label, is_hq, address, phones, email, working_hours, display_order }]`) |
+| `supported_languages` | `TEXT[]` | NO | `'{}'` | - | Acentenin hizmet verdiği diller (`['SR', 'EN', ...]`) |
 | `created_at` | `TIMESTAMPTZ` | YES | `now()` | - | Oluşturulma Tarihi |
 | `updated_at` | `TIMESTAMPTZ` | YES | `now()` | - | Güncellenme Tarihi |
 
 #### RLS Politikaları (`public.view_clean_agencies`)
 * **`view_clean_agencies_select_policy`**: `FOR SELECT TO public USING (true)`
-* **Migration:** `migrations/2026-12-07_agency_branches_and_heroldo.sql` (`branches` JSONB alanı `view_clean_agencies` sonuna eklenir; `migrations/2026-12-04_agency_phones_whatsapp_viber.sql` ile birlikte `is_partner`, `uses_stanomer`, `logo_url`, `notes`, `country` ve `phone_items` alanları yansıtılır; `status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')` olan acenteler dizinden otomatik gizlenir).
+* **Migration:** `migrations/2026-12-07_agency_languages_and_mustang.sql` (`supported_languages` alanı eklenir); `migrations/2026-12-07_agency_branches_and_heroldo.sql` (`branches` JSONB alanı eklenir); `migrations/2026-12-04_agency_phones_whatsapp_viber.sql` (`is_partner`, `uses_stanomer`, `logo_url`, `notes`, `country` ve `phone_items` alanları yansıtılır; `status IN ('HIDDEN', 'OPTED_OUT', 'REMOVED')` olan acenteler dizinden otomatik gizlenir).
 
 ---
 

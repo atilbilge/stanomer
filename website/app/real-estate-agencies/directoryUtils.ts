@@ -34,6 +34,7 @@ export interface CleanAgency {
   country?: string | null;
   phone_items?: PhoneItem[] | null;
   branches?: AgencyBranch[] | null;
+  supported_languages?: string[] | null;
 }
 
 export type CountryCode = "RS" | "ME" | "BA" | "HR";
@@ -293,6 +294,7 @@ export function getCompletenessScore(agency: CleanAgency): number {
 }
 
 const DIRECTORY_SELECT_VARIANTS = [
+  "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items, branches, supported_languages",
   "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items, branches",
   "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country, phone_items",
   "id, acente_adi, resmi_tam_unvan, sehir, adres, web_sitesi, telefonlar, eposta_adresleri, is_partner, uses_stanomer, logo_url, notes, country",
@@ -304,8 +306,81 @@ function isMissingDirectoryColumnError(error: { code?: string; message?: string 
   if (!error) return false;
   return (
     error.code === "42703" ||
-    /branches|phone_items|country|logo_url|notes/i.test(error.message || "")
+    /supported_languages|branches|phone_items|country|logo_url|notes/i.test(error.message || "")
   );
+}
+
+const KNOWN_LANGUAGE_CODES = new Set([
+  "SR",
+  "EN",
+  "RU",
+  "TR",
+  "DE",
+  "FR",
+  "IT",
+  "ES",
+  "ZH",
+  "HU",
+  "HR",
+  "BS",
+]);
+
+export const LANGUAGE_SEARCH_ALIASES: Record<string, string[]> = {
+  SR: ["sr", "srpski", "serbian", "sirpca", "sırpça", "српски", "сербский"],
+  EN: ["en", "eng", "english", "engleski", "ingilizce", "енглески", "английский"],
+  RU: ["ru", "rus", "russian", "ruski", "rusca", "rusça", "руски", "русский"],
+  TR: ["tr", "tur", "turkish", "turski", "turkce", "türkçe", "турски", "турецкий"],
+  DE: ["de", "ger", "german", "nemacki", "nemački", "almanca", "немачки", "немецкий", "deutsch"],
+  FR: ["fr", "french", "francuski", "fransizca", "fransızca", "французский"],
+  IT: ["it", "italian", "italijanski", "italyanca", "итальянский"],
+  ES: ["es", "spanish", "spanski", "španski", "ispanyolca", "ispanyolca", "испанский"],
+  ZH: ["zh", "cn", "chinese", "kineski", "cince", "çince", "китайский"],
+  HU: ["hu", "hungarian", "madjarski", "mađarski", "macarca", "венгерский"],
+  HR: ["hr", "croatian", "hrvatski", "hirvatca", "hırvatça", "хорватский"],
+  BS: ["bs", "bosnian", "bosanski", "bosnakca", "boşnakça", "боснийский"],
+};
+
+export function normalizeAgencyLanguageCode(raw?: string | null): string {
+  const clean = (raw || "").trim().toUpperCase().replace(/[^A-Z]/g, "");
+  if (!clean) return "";
+  if (clean === "SRLAT" || clean === "SRCYR" || clean === "SRP") return "SR";
+  if (clean === "ENG") return "EN";
+  if (clean === "RUS") return "RU";
+  if (clean === "TUR") return "TR";
+  if (clean === "DEU" || clean === "GER") return "DE";
+  if (clean === "CN" || clean === "ZHO") return "ZH";
+  return clean;
+}
+
+/**
+ * Returns deduplicated normalized language codes (e.g. ["SR", "EN"]) supported by an agency.
+ */
+export function getAgencyLanguages(agency: CleanAgency): string[] {
+  if (!Array.isArray(agency.supported_languages) || agency.supported_languages.length === 0) {
+    return [];
+  }
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of agency.supported_languages) {
+    const code = normalizeAgencyLanguageCode(raw);
+    if (code && !seen.has(code)) {
+      seen.add(code);
+      out.push(code);
+    }
+  }
+  return out;
+}
+
+/**
+ * Returns localized display name for an agency language code via i18n keys.
+ */
+export function getAgencyLanguageLabel(code: string, t: (key: string) => string): string {
+  const norm = normalizeAgencyLanguageCode(code);
+  if (KNOWN_LANGUAGE_CODES.has(norm)) {
+    const translated = t(`dir_lang_${norm}`);
+    if (translated && translated !== `dir_lang_${norm}`) return translated;
+  }
+  return norm || code;
 }
 
 /**

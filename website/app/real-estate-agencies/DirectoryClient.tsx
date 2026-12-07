@@ -19,6 +19,7 @@ import {
   Zap,
   Play,
   SlidersHorizontal,
+  Languages,
 } from "lucide-react";
 import { useLanguage } from "../../components/LanguageProvider";
 import {
@@ -27,7 +28,9 @@ import {
   PhoneItem,
   POPULAR_CITIES_BY_COUNTRY,
   COUNTRY_SEARCH_ALIASES,
+  LANGUAGE_SEARCH_ALIASES,
   normalizeCountryCode,
+  normalizeAgencyLanguageCode,
   getAgencyPhoneItems,
   parseCsvList,
   parseWebsites,
@@ -36,6 +39,8 @@ import {
   getAgencyInitials,
   getAgencyBranches,
   getAgencyAllCities,
+  getAgencyLanguages,
+  getAgencyLanguageLabel,
   buildAgencySlug,
   loadDirectoryAgencies,
 } from "./directoryUtils";
@@ -77,6 +82,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
   const deferredQuery = useDeferredValue(searchQuery);
   const [selectedCountry, setSelectedCountry] = useState<"" | CountryCode>("");
   const [selectedCity, setSelectedCity] = useState<string>("");
+  const [selectedLanguage, setSelectedLanguage] = useState<string>("");
   const [selectedAgencyId, setSelectedAgencyId] = useState<number | null>(null);
   const [partnerOnly, setPartnerOnly] = useState<boolean>(false);
   const [stanomerOnly, setStanomerOnly] = useState<boolean>(false);
@@ -125,6 +131,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
     const qParam = params.get("q");
     const countryParam = (params.get("country") || "").trim().toUpperCase();
     const cityParam = params.get("city");
+    const serviceLangParam = normalizeAgencyLanguageCode(params.get("service_lang"));
     const partnerParam = params.get("partner");
     const stanomerParam = params.get("stanomer");
 
@@ -136,6 +143,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
       setSelectedCountry(countryParam);
     }
     if (cityParam) setSelectedCity(cityParam);
+    if (serviceLangParam) setSelectedLanguage(serviceLangParam);
     if (partnerParam === "1" || partnerParam === "true") setPartnerOnly(true);
     if (stanomerParam === "1" || stanomerParam === "true") setStanomerOnly(true);
     urlSyncedRef.current = true;
@@ -149,6 +157,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
     if (searchQuery.trim()) params.set("q", searchQuery.trim());
     if (selectedCountry) params.set("country", selectedCountry);
     if (selectedCity) params.set("city", selectedCity);
+    if (selectedLanguage) params.set("service_lang", selectedLanguage);
     if (partnerOnly) params.set("partner", "1");
     if (stanomerOnly) params.set("stanomer", "1");
     const nextSearch = params.toString();
@@ -156,7 +165,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
     if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [selectedAgencyId, searchQuery, selectedCountry, selectedCity, partnerOnly, stanomerOnly]);
+  }, [selectedAgencyId, searchQuery, selectedCountry, selectedCity, selectedLanguage, partnerOnly, stanomerOnly]);
 
   // Track when the full filter bar has scrolled past the 80px navbar
   useEffect(() => {
@@ -199,6 +208,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
 
       if (q) {
         const branches = getAgencyBranches(item);
+        const langs = getAgencyLanguages(item);
         const matchName = (item.acente_adi || "").toLowerCase().includes(q);
         const matchLongName = (item.resmi_tam_unvan || "").toLowerCase().includes(q);
         const matchCity = (item.sehir || "").toLowerCase().includes(q);
@@ -209,8 +219,21 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
             (b.address || "").toLowerCase().includes(q) ||
             (b.label || "").toLowerCase().includes(q)
         );
+        const matchLanguage = langs.some((code) => {
+          const aliases = LANGUAGE_SEARCH_ALIASES[code] || [code.toLowerCase()];
+          const label = getAgencyLanguageLabel(code, t).toLowerCase();
+          return label.includes(q) || aliases.some((alias) => alias.includes(q));
+        });
         const matchCountry = COUNTRY_SEARCH_ALIASES[itemCountry].some((alias) => alias.includes(q));
-        if (!matchName && !matchLongName && !matchCity && !matchAddress && !matchBranch && !matchCountry) {
+        if (
+          !matchName &&
+          !matchLongName &&
+          !matchCity &&
+          !matchAddress &&
+          !matchBranch &&
+          !matchLanguage &&
+          !matchCountry
+        ) {
           return false;
         }
       }
@@ -222,12 +245,17 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
         if (!matchesCity) return false;
       }
 
+      if (selectedLanguage) {
+        const langs = getAgencyLanguages(item);
+        if (!langs.includes(selectedLanguage)) return false;
+      }
+
       if (partnerOnly && item.is_partner !== true) return false;
       if (stanomerOnly && item.uses_stanomer !== true) return false;
 
       return true;
     });
-  }, [agencies, selectedAgencyId, selectedCountry, deferredQuery, selectedCity, partnerOnly, stanomerOnly]);
+  }, [agencies, selectedAgencyId, selectedCountry, deferredQuery, selectedCity, selectedLanguage, partnerOnly, stanomerOnly, t]);
 
   const countryCounts = useMemo(() => {
     const counts: Record<CountryCode, number> = { RS: 0, ME: 0, BA: 0, HR: 0 };
@@ -260,6 +288,17 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
     });
     return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b, "sr-Latn"));
   }, [agencies, selectedCountry]);
+
+  const availableLanguages = useMemo(() => {
+    const set = new Set<string>();
+    agencies.forEach((a) => {
+      if (selectedCountry && normalizeCountryCode(a.country) !== selectedCountry) return;
+      getAgencyLanguages(a).forEach((code) => set.add(code));
+    });
+    return Array.from(set).sort((a, b) =>
+      getAgencyLanguageLabel(a, t).localeCompare(getAgencyLanguageLabel(b, t), "sr-Latn")
+    );
+  }, [agencies, selectedCountry, t]);
 
   const popularCities = POPULAR_CITIES_BY_COUNTRY[selectedCountry];
 
@@ -295,6 +334,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
     setSearchQuery("");
     setSelectedCountry("");
     setSelectedCity("");
+    setSelectedLanguage("");
     setPartnerOnly(false);
     setStanomerOnly(false);
     setDisplayCount(24);
@@ -335,6 +375,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
     Boolean(searchQuery) ||
     Boolean(selectedCountry) ||
     Boolean(selectedCity) ||
+    Boolean(selectedLanguage) ||
     partnerOnly ||
     stanomerOnly;
 
@@ -501,6 +542,35 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
                 />
               </div>
 
+              {availableLanguages.length > 0 && (
+                <div className="relative w-44 sm:w-48">
+                  <select
+                    value={selectedLanguage}
+                    onChange={(e) => {
+                      setSelectedLanguage(e.target.value);
+                      setDisplayCount(24);
+                    }}
+                    aria-label={t("dir_allLanguages")}
+                    className="w-full min-h-[38px] appearance-none bg-white border border-[#E5E3DF] hover:border-[#CFCBC4] text-[#1A1A1A] rounded-[9px] py-1.5 pl-9 pr-8 font-medium text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5888] transition-colors cursor-pointer"
+                  >
+                    <option value="">{t("dir_allLanguages")}</option>
+                    {availableLanguages.map((code) => (
+                      <option key={code} value={code}>
+                        {getAgencyLanguageLabel(code, t)}
+                      </option>
+                    ))}
+                  </select>
+                  <Languages
+                    className="w-3.5 h-3.5 text-[#575551] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <ChevronDown
+                    className="w-3.5 h-3.5 text-[#575551] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
+
               <label
                 className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-xs font-medium border cursor-pointer transition-colors select-none ${
                   stanomerOnly
@@ -629,6 +699,21 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
                   <button
                     type="button"
                     onClick={() => setSelectedCity("")}
+                    aria-label={t("dir_close")}
+                    className={`w-5 h-5 inline-flex items-center justify-center rounded-full text-[#12406A] hover:bg-[#1B5888]/15 transition-colors cursor-pointer ${focusRing}`}
+                  >
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+
+              {selectedLanguage && (
+                <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[#E5EEF6] border border-[#1B5888]/25 text-xs font-semibold text-[#12406A] shrink-0">
+                  <Languages className="w-3 h-3 text-[#1B5888]" aria-hidden="true" />
+                  <span>{getAgencyLanguageLabel(selectedLanguage, t)}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedLanguage("")}
                     aria-label={t("dir_close")}
                     className={`w-5 h-5 inline-flex items-center justify-center rounded-full text-[#12406A] hover:bg-[#1B5888]/15 transition-colors cursor-pointer ${focusRing}`}
                   >
@@ -817,6 +902,7 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
               const cardBrandIconUrl = agency.logo_url || cardFaviconUrl;
               const cardInitials = getAgencyInitials(agency.acente_adi);
               const agencyBranches = getAgencyBranches(agency);
+              const agencyLanguages = getAgencyLanguages(agency);
               const matchingCityBranch = selectedCity
                 ? agencyBranches.find(
                     (b) =>
@@ -974,6 +1060,21 @@ export function DirectoryClient({ initialAgencies }: DirectoryClientProps) {
                         <p className="text-xs text-[#575551] line-clamp-2 leading-relaxed">
                           {cleanAddress}
                         </p>
+                      )}
+
+                      {/* Languages Spoken (optional) */}
+                      {agencyLanguages.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Languages className="w-3.5 h-3.5 text-[#575551] shrink-0" aria-hidden="true" />
+                          {agencyLanguages.map((code) => (
+                            <span
+                              key={code}
+                              className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F1EFEA] border border-[#E5E3DF] text-[#4A4A4A] text-[11px] font-medium"
+                            >
+                              {getAgencyLanguageLabel(code, t)}
+                            </span>
+                          ))}
+                        </div>
                       )}
 
                       {/* Layer 2: Compact Single-Row Contact Actions */}

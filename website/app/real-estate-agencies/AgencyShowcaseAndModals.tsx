@@ -20,6 +20,7 @@ import {
   Clock,
   ChevronDown,
   Users,
+  Languages,
 } from "lucide-react";
 import {
   CleanAgency,
@@ -28,6 +29,8 @@ import {
   getMapsCountryName,
   getAgencyPhoneItems,
   getAgencyBranches,
+  getAgencyLanguages,
+  getAgencyLanguageLabel,
   splitAgencyEmails,
   extractDialablePhone,
   getWhatsAppHref,
@@ -93,6 +96,7 @@ export function AgencyShowcase({
   const phones = getAgencyPhoneItems(agency);
   const emails = parseCsvList(agency.eposta_adresleri);
   const branches = getAgencyBranches(agency);
+  const agencyLanguages = getAgencyLanguages(agency);
   const { officialEmails, teamEmails } = splitAgencyEmails(emails, agency);
   const branchPhoneDigits = new Set(
     branches
@@ -108,10 +112,10 @@ export function AgencyShowcase({
   const displayPhones =
     branches.length > 0
       ? phones.filter((item) => {
-          if (item.is_whatsapp || item.is_viber) return true;
-          const digits = (extractDialablePhone(item.phone) || item.phone).replace(/\D/g, "");
-          return !digits || !branchPhoneDigits.has(digits);
-        })
+        if (item.is_whatsapp || item.is_viber) return true;
+        const digits = (extractDialablePhone(item.phone) || item.phone).replace(/\D/g, "");
+        return !digits || !branchPhoneDigits.has(digits);
+      })
       : phones;
   const displayOfficialEmails =
     branches.length > 0
@@ -144,7 +148,12 @@ export function AgencyShowcase({
   const mapsHref = mapsQuery
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`
     : null;
-  const hasAnyContact = phones.length > 0 || emails.length > 0 || websites.length > 0 || branches.length > 0;
+  const hasAnyContact =
+    phones.length > 0 ||
+    emails.length > 0 ||
+    websites.length > 0 ||
+    branches.length > 0 ||
+    agencyLanguages.length > 0;
   const showRightColumn = hasRightContacts || !hasAnyContact;
   const richNotesHtml = sanitizeRichNotes(agency.notes);
   const profilePath = `/real-estate-agencies/${buildAgencySlug(agency)}`;
@@ -189,13 +198,12 @@ export function AgencyShowcase({
 
   return (
     <div
-      className={`bg-white rounded-[16px] overflow-hidden border ${
-        usesStanomer
+      className={`bg-white rounded-[16px] overflow-hidden border ${usesStanomer
           ? "border-[#E0A63A] ring-1 ring-[#FBF1DC]"
           : isPartner
             ? "border-[#CFCBC4]"
             : "border-[#E5E3DF]"
-      } ${isModal ? "shadow-xl" : "shadow-sm"}`}
+        } ${isModal ? "shadow-xl" : "shadow-sm"}`}
     >
       {/* Clean Institutional Header */}
       <div className="bg-[#12406A] text-white px-6 sm:px-8 py-6 sm:py-7 border-b border-[#0E3152]">
@@ -277,9 +285,8 @@ export function AgencyShowcase({
               </div>
             ) : null}
             <div
-              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white/12 border border-white/20 flex items-center justify-center flex-shrink-0 text-white font-semibold text-lg tracking-tight ${
-                brandIconUrl ? "hidden" : ""
-              }`}
+              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white/12 border border-white/20 flex items-center justify-center flex-shrink-0 text-white font-semibold text-lg tracking-tight ${brandIconUrl ? "hidden" : ""
+                }`}
             >
               {initials || <Building2 className="w-7 h-7 text-[#C8DDF0]" aria-hidden="true" />}
             </div>
@@ -389,6 +396,12 @@ export function AgencyShowcase({
                 <span>{primaryHost || websites[0]}</span>
               </span>
             )}
+            {agencyLanguages.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-[#E5E3DF] text-[#12406A] font-medium">
+                <Languages className="w-3.5 h-3.5 text-[#1B5888]" aria-hidden="true" />
+                <span>{agencyLanguages.map((code) => getAgencyLanguageLabel(code, t)).join(" · ")}</span>
+              </span>
+            )}
           </div>
         </div>
       )}
@@ -435,11 +448,10 @@ export function AgencyShowcase({
                   <button
                     type="button"
                     onClick={() => setSelectedBranchCity(null)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${focusRing} ${
-                      selectedBranchCity === null
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${focusRing} ${selectedBranchCity === null
                         ? "bg-[#1B5888] text-white shadow-2xs"
                         : "bg-white text-[#4A4A4A] hover:text-[#1A1A1A] border border-[#E5E3DF]"
-                    }`}
+                      }`}
                   >
                     {t("dir_branchesAll")} ({branches.length})
                   </button>
@@ -450,18 +462,16 @@ export function AgencyShowcase({
                         key={`bf-${branch.id ?? branch.city}-${cIdx}`}
                         type="button"
                         onClick={() => setSelectedBranchCity(isSelected ? null : branch.city)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 ${focusRing} ${
-                          isSelected
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 ${focusRing} ${isSelected
                             ? "bg-[#1B5888] text-white shadow-2xs"
                             : "bg-white text-[#4A4A4A] hover:text-[#1A1A1A] border border-[#E5E3DF]"
-                        }`}
+                          }`}
                       >
                         <span>{branch.city}</span>
                         {branch.is_hq && (
                           <span
-                            className={`text-[9px] uppercase tracking-wider px-1 rounded ${
-                              isSelected ? "bg-white/20 text-white" : "bg-[#E5EEF6] text-[#12406A]"
-                            }`}
+                            className={`text-[9px] uppercase tracking-wider px-1 rounded ${isSelected ? "bg-white/20 text-white" : "bg-[#E5EEF6] text-[#12406A]"
+                              }`}
                           >
                             {t("dir_branchHqBadge")}
                           </span>
@@ -476,96 +486,95 @@ export function AgencyShowcase({
                 {branches
                   .filter((b) => !selectedBranchCity || b.city === selectedBranchCity)
                   .map((branch, idx) => {
-                  const branchAddressLine = [branch.address, branch.city].filter(Boolean).join(", ");
-                  const branchMapsHref = branchAddressLine
-                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    const branchAddressLine = [branch.address, branch.city].filter(Boolean).join(", ");
+                    const branchMapsHref = branchAddressLine
+                      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                         `${agency.acente_adi}, ${branchAddressLine}, ${mapsCountry}`
                       )}`
-                    : null;
-                  const branchPhones = Array.isArray(branch.phones) ? branch.phones.filter(Boolean) : [];
-                  return (
-                    <div
-                      key={branch.id ?? `${branch.city}-${idx}`}
-                      className={`p-3 rounded-lg border space-y-2 ${
-                        branch.is_hq
-                          ? "bg-[#F4F8FC] border-[#1B5888]/30"
-                          : "bg-white border-[#E5E3DF]"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <MapPin className="w-3.5 h-3.5 text-[#1B5888] shrink-0" aria-hidden="true" />
-                          <span className="text-xs font-bold text-[#1A1A1A] truncate">
-                            {branch.label || branch.city}
-                          </span>
+                      : null;
+                    const branchPhones = Array.isArray(branch.phones) ? branch.phones.filter(Boolean) : [];
+                    return (
+                      <div
+                        key={branch.id ?? `${branch.city}-${idx}`}
+                        className={`p-3 rounded-lg border space-y-2 ${branch.is_hq
+                            ? "bg-[#F4F8FC] border-[#1B5888]/30"
+                            : "bg-white border-[#E5E3DF]"
+                          }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <MapPin className="w-3.5 h-3.5 text-[#1B5888] shrink-0" aria-hidden="true" />
+                            <span className="text-xs font-bold text-[#1A1A1A] truncate">
+                              {branch.label || branch.city}
+                            </span>
+                          </div>
+                          {branch.is_hq && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#E5EEF6] text-[#12406A] text-[10px] font-semibold shrink-0">
+                              {t("dir_branchHqBadge")}
+                            </span>
+                          )}
                         </div>
-                        {branch.is_hq && (
-                          <span className="px-1.5 py-0.5 rounded bg-[#E5EEF6] text-[#12406A] text-[10px] font-semibold shrink-0">
-                            {t("dir_branchHqBadge")}
-                          </span>
+
+                        {branch.address && (
+                          <div className="flex items-start justify-between gap-2 text-xs text-[#4A4A4A]">
+                            <span className="leading-snug">
+                              {branch.address}
+                              {branch.city && !branch.address.toLowerCase().includes(branch.city.toLowerCase())
+                                ? `, ${branch.city}`
+                                : ""}
+                            </span>
+                            {branchMapsHref && (
+                              <a
+                                href={branchMapsHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#1B5888] hover:text-[#12406A] shrink-0 rounded ${focusRing}`}
+                                title={t("dir_previewOpenMap")}
+                                aria-label={`${t("dir_previewOpenMap")} (${branch.city})`}
+                              >
+                                <span>{t("dir_previewOpenMap")}</span>
+                                <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
+                        )}
+
+                        {branch.working_hours && (
+                          <p className="text-[11px] text-[#575551] inline-flex items-center gap-1.5">
+                            <Clock className="w-3 h-3 text-[#8A8A8A] shrink-0" aria-hidden="true" />
+                            <span>{branch.working_hours}</span>
+                          </p>
+                        )}
+
+                        {(branchPhones.length > 0 || branch.email) && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            {branchPhones.map((ph, pIdx) => {
+                              const dial = extractDialablePhone(ph) || ph.replace(/\s+/g, "");
+                              return (
+                                <a
+                                  key={`bp-${pIdx}`}
+                                  href={`tel:${dial}`}
+                                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F8F7F5] hover:bg-[#E5EEF6] border border-[#E5E3DF] text-[11px] font-mono text-[#1A1A1A] hover:text-[#12406A] transition-colors ${focusRing}`}
+                                >
+                                  <Phone className="w-3 h-3 text-[#1B5888]" aria-hidden="true" />
+                                  <span>{ph}</span>
+                                </a>
+                              );
+                            })}
+                            {branch.email && (
+                              <a
+                                href={`mailto:${branch.email}`}
+                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F8F7F5] hover:bg-[#E5EEF6] border border-[#E5E3DF] text-[11px] font-medium text-[#1A1A1A] hover:text-[#12406A] transition-colors max-w-full ${focusRing}`}
+                              >
+                                <Mail className="w-3 h-3 text-[#1B5888] shrink-0" aria-hidden="true" />
+                                <span className="truncate">{branch.email}</span>
+                              </a>
+                            )}
+                          </div>
                         )}
                       </div>
-
-                      {branch.address && (
-                        <div className="flex items-start justify-between gap-2 text-xs text-[#4A4A4A]">
-                          <span className="leading-snug">
-                            {branch.address}
-                            {branch.city && !branch.address.toLowerCase().includes(branch.city.toLowerCase())
-                              ? `, ${branch.city}`
-                              : ""}
-                          </span>
-                          {branchMapsHref && (
-                            <a
-                              href={branchMapsHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#1B5888] hover:text-[#12406A] shrink-0 rounded ${focusRing}`}
-                              title={t("dir_previewOpenMap")}
-                              aria-label={`${t("dir_previewOpenMap")} (${branch.city})`}
-                            >
-                              <span>{t("dir_previewOpenMap")}</span>
-                              <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-                            </a>
-                          )}
-                        </div>
-                      )}
-
-                      {branch.working_hours && (
-                        <p className="text-[11px] text-[#575551] inline-flex items-center gap-1.5">
-                          <Clock className="w-3 h-3 text-[#8A8A8A] shrink-0" aria-hidden="true" />
-                          <span>{branch.working_hours}</span>
-                        </p>
-                      )}
-
-                      {(branchPhones.length > 0 || branch.email) && (
-                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                          {branchPhones.map((ph, pIdx) => {
-                            const dial = extractDialablePhone(ph) || ph.replace(/\s+/g, "");
-                            return (
-                              <a
-                                key={`bp-${pIdx}`}
-                                href={`tel:${dial}`}
-                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F8F7F5] hover:bg-[#E5EEF6] border border-[#E5E3DF] text-[11px] font-mono text-[#1A1A1A] hover:text-[#12406A] transition-colors ${focusRing}`}
-                              >
-                                <Phone className="w-3 h-3 text-[#1B5888]" aria-hidden="true" />
-                                <span>{ph}</span>
-                              </a>
-                            );
-                          })}
-                          {branch.email && (
-                            <a
-                              href={`mailto:${branch.email}`}
-                              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F8F7F5] hover:bg-[#E5EEF6] border border-[#E5E3DF] text-[11px] font-medium text-[#1A1A1A] hover:text-[#12406A] transition-colors max-w-full ${focusRing}`}
-                            >
-                              <Mail className="w-3 h-3 text-[#1B5888] shrink-0" aria-hidden="true" />
-                              <span className="truncate">{branch.email}</span>
-                            </a>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
             </div>
           ) : (
@@ -589,6 +598,26 @@ export function AgencyShowcase({
                 )}
               </div>
             )
+          )}
+
+          {agencyLanguages.length > 0 && (
+            <div className="p-4 rounded-xl bg-[#F8F7F5] border border-[#E5E3DF] space-y-2.5">
+              <span className="text-xs font-medium text-[#575551] flex items-center gap-1.5">
+                <Languages className="w-3.5 h-3.5 text-[#1B5888]" aria-hidden="true" />
+                <span>{t("dir_languagesLabel")}</span>
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {agencyLanguages.map((code) => (
+                  <span
+                    key={code}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E3DF] text-xs font-semibold text-[#1A1A1A]"
+                  >
+                    <span>{getAgencyLanguageLabel(code, t)}</span>
+                    <span className="text-[10px] font-mono text-[#666666]">{code}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
           )}
 
           {websites.length > 0 && (
@@ -635,76 +664,76 @@ export function AgencyShowcase({
             {displayPhones.length > 0 && (
               <div className="space-y-2">
                 {displayPhones.map((phoneItem, idx) => {
-                const parsed = parsePhoneDisplay(phoneItem.phone);
-                const dialable = extractDialablePhone(phoneItem.phone) || parsed.number.replace(/\s+/g, "");
-                const waHref = phoneItem.is_whatsapp ? getWhatsAppHref(phoneItem.phone) : null;
-                const viberHref = phoneItem.is_viber ? getViberHref(phoneItem.phone) : null;
-                return (
-                  <div
-                    key={`p-${idx}`}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl bg-[#F8F7F5] hover:bg-white border border-[#E5E3DF] transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-lg bg-white border border-[#E5E3DF] flex items-center justify-center flex-shrink-0">
-                        <Phone className="w-4 h-4 text-[#1B5888]" aria-hidden="true" />
+                  const parsed = parsePhoneDisplay(phoneItem.phone);
+                  const dialable = extractDialablePhone(phoneItem.phone) || parsed.number.replace(/\s+/g, "");
+                  const waHref = phoneItem.is_whatsapp ? getWhatsAppHref(phoneItem.phone) : null;
+                  const viberHref = phoneItem.is_viber ? getViberHref(phoneItem.phone) : null;
+                  return (
+                    <div
+                      key={`p-${idx}`}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl bg-[#F8F7F5] hover:bg-white border border-[#E5E3DF] transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-white border border-[#E5E3DF] flex items-center justify-center flex-shrink-0">
+                          <Phone className="w-4 h-4 text-[#1B5888]" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="font-mono font-medium text-[#1A1A1A] text-sm tabular-nums block truncate">
+                            {parsed.number}
+                          </span>
+                          {parsed.note && (
+                            <span className="text-xs text-[#575551] block truncate">{parsed.note}</span>
+                          )}
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <span className="font-mono font-medium text-[#1A1A1A] text-sm tabular-nums block truncate">
-                          {parsed.number}
-                        </span>
-                        {parsed.note && (
-                          <span className="text-xs text-[#575551] block truncate">{parsed.note}</span>
-                        )}
-                      </div>
-                    </div>
 
-                    <div className="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-center">
-                      <button
-                        type="button"
-                        onClick={() => onCopy(parsed.number)}
-                        className={`w-9 h-9 rounded-lg bg-white hover:bg-[#F1EFEA] border border-[#E5E3DF] text-[#575551] hover:text-[#1A1A1A] inline-flex items-center justify-center transition-colors cursor-pointer ${focusRing}`}
-                        title={copiedItem === parsed.number ? t("dir_copiedAction") : t("dir_copyAction")}
-                        aria-label={copiedItem === parsed.number ? t("dir_copiedAction") : t("dir_copyAction")}
-                      >
-                        {copiedItem === parsed.number ? (
-                          <Check className="w-4 h-4 text-[#2A6E43]" aria-hidden="true" />
-                        ) : (
-                          <Copy className="w-4 h-4" aria-hidden="true" />
+                      <div className="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-center">
+                        <button
+                          type="button"
+                          onClick={() => onCopy(parsed.number)}
+                          className={`w-9 h-9 rounded-lg bg-white hover:bg-[#F1EFEA] border border-[#E5E3DF] text-[#575551] hover:text-[#1A1A1A] inline-flex items-center justify-center transition-colors cursor-pointer ${focusRing}`}
+                          title={copiedItem === parsed.number ? t("dir_copiedAction") : t("dir_copyAction")}
+                          aria-label={copiedItem === parsed.number ? t("dir_copiedAction") : t("dir_copyAction")}
+                        >
+                          {copiedItem === parsed.number ? (
+                            <Check className="w-4 h-4 text-[#2A6E43]" aria-hidden="true" />
+                          ) : (
+                            <Copy className="w-4 h-4" aria-hidden="true" />
+                          )}
+                        </button>
+                        {waHref && (
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`h-9 px-2.5 rounded-lg bg-[#2A6E43] hover:bg-[#1f5533] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors ${focusRing}`}
+                          >
+                            <WhatsAppIcon className="w-3.5 h-3.5" />
+                            <span>{t("dir_profileReqChannelWhatsapp")}</span>
+                          </a>
                         )}
-                      </button>
-                      {waHref && (
+                        {viberHref && (
+                          <a
+                            href={viberHref}
+                            className={`h-9 px-2.5 rounded-lg bg-violet-700 hover:bg-violet-800 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors ${focusRing}`}
+                          >
+                            <ViberIcon className="w-3.5 h-3.5" />
+                            <span>{t("dir_profileReqChannelViber")}</span>
+                          </a>
+                        )}
                         <a
-                          href={waHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`h-9 px-2.5 rounded-lg bg-[#2A6E43] hover:bg-[#1f5533] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors ${focusRing}`}
+                          href={`tel:${dialable}`}
+                          className={`h-9 px-3 rounded-lg bg-[#1B5888] hover:bg-[#12406A] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors ${focusRing}`}
                         >
-                          <WhatsAppIcon className="w-3.5 h-3.5" />
-                          <span>{t("dir_profileReqChannelWhatsapp")}</span>
+                          <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{t("dir_callAction")}</span>
                         </a>
-                      )}
-                      {viberHref && (
-                        <a
-                          href={viberHref}
-                          className={`h-9 px-2.5 rounded-lg bg-violet-700 hover:bg-violet-800 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors ${focusRing}`}
-                        >
-                          <ViberIcon className="w-3.5 h-3.5" />
-                          <span>{t("dir_profileReqChannelViber")}</span>
-                        </a>
-                      )}
-                      <a
-                        href={`tel:${dialable}`}
-                        className={`h-9 px-3 rounded-lg bg-[#1B5888] hover:bg-[#12406A] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors ${focusRing}`}
-                      >
-                        <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{t("dir_callAction")}</span>
-                      </a>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                  );
+                })}
+              </div>
+            )}
 
             {displayOfficialEmails.length > 0 && (
               <div className="space-y-2">
@@ -727,9 +756,8 @@ export function AgencyShowcase({
                     </span>
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#575551] transition-transform duration-150 ${
-                      showTeamEmails ? "rotate-180" : "rotate-0"
-                    }`}
+                    className={`w-4 h-4 text-[#575551] transition-transform duration-150 ${showTeamEmails ? "rotate-180" : "rotate-0"
+                      }`}
                     aria-hidden="true"
                   />
                 </button>
@@ -852,9 +880,8 @@ export function ContactModal({
               >
                 <div className="min-w-0">
                   <span
-                    className={`font-medium text-[#1A1A1A] text-sm block ${
-                      modal.type === "phone" ? "font-mono tabular-nums" : "truncate"
-                    }`}
+                    className={`font-medium text-[#1A1A1A] text-sm block ${modal.type === "phone" ? "font-mono tabular-nums" : "truncate"
+                      }`}
                   >
                     {displayValue}
                   </span>
@@ -1050,11 +1077,10 @@ export function ProfileRequestModal({
             </label>
             <div className="grid grid-cols-1 gap-2">
               <label
-                className={`flex items-center gap-2.5 p-2.5 rounded-[10px] border text-xs font-medium cursor-pointer transition-colors ${
-                  reqType === "UPDATE"
+                className={`flex items-center gap-2.5 p-2.5 rounded-[10px] border text-xs font-medium cursor-pointer transition-colors ${reqType === "UPDATE"
                     ? "border-[#1B5888] bg-[#E5EEF6]/60 text-[#12406A]"
                     : "border-[#E5E3DF] bg-white text-[#4A4A4A] hover:bg-[#F8F7F5]"
-                }`}
+                  }`}
               >
                 <input
                   type="radio"
@@ -1067,11 +1093,10 @@ export function ProfileRequestModal({
                 <span>{t("dir_profileReqTypeUpdate")}</span>
               </label>
               <label
-                className={`flex items-center gap-2.5 p-2.5 rounded-[10px] border text-xs font-medium cursor-pointer transition-colors ${
-                  reqType === "REMOVE"
+                className={`flex items-center gap-2.5 p-2.5 rounded-[10px] border text-xs font-medium cursor-pointer transition-colors ${reqType === "REMOVE"
                     ? "border-[#B5432E] bg-[#FBEAE6]/70 text-[#A33C29]"
                     : "border-[#E5E3DF] bg-white text-[#4A4A4A] hover:bg-[#F8F7F5]"
-                }`}
+                  }`}
               >
                 <input
                   type="radio"
@@ -1106,11 +1131,10 @@ export function ProfileRequestModal({
                       setReqChannel(ch);
                       setReqError(null);
                     }}
-                    className={`min-h-[38px] py-2 px-2 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer ${focusRing} ${
-                      reqChannel === ch
+                    className={`min-h-[38px] py-2 px-2 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer ${focusRing} ${reqChannel === ch
                         ? "border-[#1B5888] bg-[#1B5888] text-white"
                         : "border-[#E5E3DF] bg-white text-[#4A4A4A] hover:bg-[#F8F7F5]"
-                    }`}
+                      }`}
                   >
                     {label}
                   </button>
