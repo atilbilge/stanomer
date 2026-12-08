@@ -6,7 +6,6 @@ import {
   parseAgencyIdFromSlug,
   isIndexableAgency,
   loadAgencyById,
-  loadDirectoryAgencies,
   normalizeCountryCode,
   getMapsCountryName,
   getAgencyPhoneItems,
@@ -17,15 +16,7 @@ import {
 } from "../directoryUtils";
 import { AgencyProfilePageClient } from "./AgencyProfilePageClient";
 
-export const revalidate = 3600;
-export const dynamicParams = true;
-
-export async function generateStaticParams() {
-  const agencies = await loadDirectoryAgencies();
-  return agencies.map((agency) => ({
-    slug: buildAgencySlug(agency),
-  }));
-}
+export const dynamic = "force-dynamic";
 
 const SITE_URL = "https://www.stanomer.online";
 
