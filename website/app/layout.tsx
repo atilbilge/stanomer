@@ -54,9 +54,15 @@ export const metadata: Metadata = {
     apple: "/favicon.png",
   },
   verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : {}),
     other: {
       "yandex-verification": "d17cff3e7f334900",
       google: "notranslate",
+      ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+        ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+        : {}),
     },
   },
 };

@@ -10,6 +10,40 @@ export interface GuideItem {
 }
 
 export const allGuides: GuideItem[] = [
+  // B2B Real Estate Agency Guides (Serbia)
+  {
+    lang: "SR_LAT",
+    city: "Srbija",
+    badge: "Vodič za agencije",
+    title: "Evidencija o posredovanju (EOP): Kako da agencija u Srbiji vodi zakonsku knjigu bez greške",
+    description: "Šta svaki EOP unos mora da sadrži, najčešće greške u Excelu na inspekciji i kako digitalna EOP knjiga automatski vodi godišnji redni broj i vezu sa AML-om.",
+    path: "/guide/evidencija-o-posredovanju-eop-softver"
+  },
+  {
+    lang: "SR_LAT",
+    city: "Srbija",
+    badge: "Vodič za agencije",
+    title: "ZSPNFT / AML za agencije za nekretnine u Srbiji: Od upitnika za stranku do 10-godišnje arhive",
+    description: "Praktični vodič za procenu rizika, PEP i UBO proveru stvarnih vlasnika, gotovinske pragove i 10-godišnju KYC arhivu po ZSPNFT.",
+    path: "/guide/zspnft-aml-procena-rizika-agencije-za-nekretnine"
+  },
+  {
+    lang: "SR_LAT",
+    city: "Srbija",
+    badge: "Vodič za agencije",
+    title: "4zida.rs i Halo Oglasi XML integracija: Unesite oglas jednom umesto na četiri mesta",
+    description: "Kako funkcionišu živi XML feedovi (4zida.xml i halooglasi.xml), pre-flight provera obaveznih polja, brendirani izlog i CRM evidencija upita.",
+    path: "/guide/4zida-halo-oglasi-xml-integracija-agencije"
+  },
+  {
+    lang: "SR_LAT",
+    city: "Srbija",
+    badge: "Vodič za agencije",
+    title: "Softver i CRM za agencije za nekretnine u Srbiji: Kako izabrati sistem bez kompromisa",
+    description: "Poređenje Excel + WhatsApp rada, stranih alata i domaćeg modularnog sistema sa 4zida/Halo XML-om, EUR/RSD obračunima, EOP-om i ZSPNFT AML-om.",
+    path: "/guide/softver-crm-za-agencije-za-nekretnine-srbija"
+  },
+
   // Beli Karton & Digital Nomads Guides
   {
     lang: "TR",

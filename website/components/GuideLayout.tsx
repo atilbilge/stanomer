@@ -8,11 +8,15 @@ import {
   Smartphone, 
   CheckCircle2, 
   BookOpen,
-  MapPin
+  MapPin,
+  Building2,
+  ArrowRight,
+  Play
 } from "lucide-react";
 
 export interface GuideLayoutProps {
   currentLang: "TR" | "EN" | "SR_LAT" | "SR_CYR" | "RU";
+  audience?: "individual" | "agency";
   title: string;
   subtitle?: string;
   readTime?: string;
@@ -27,6 +31,7 @@ export interface GuideLayoutProps {
 
 export function GuideLayout({
   currentLang,
+  audience = "individual",
   title,
   subtitle,
   readTime = "6 min",
@@ -128,140 +133,242 @@ export function GuideLayout({
             {children}
 
             {/* Mid-Article / Main High-Impact CTA Banner */}
-            <section className="my-8 p-6 sm:p-8 rounded-2xl bg-gray-900 text-white shadow-md relative overflow-hidden">
+            {audience === "agency" ? (
+              <section className="my-8 p-6 sm:p-8 rounded-2xl bg-[#1A1A1A] text-white shadow-md relative overflow-hidden">
+                <div className="relative z-10 text-center sm:text-left space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B5888]/30 text-[#8AC4F2] text-xs font-semibold border border-[#1B5888]/40">
+                    <Building2 className="w-4 h-4 text-[#8AC4F2]" />
+                    <span>{t("guide_agency_cta_badge")}</span>
+                  </div>
 
-              <div className="relative z-10 text-center sm:text-left space-y-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-brand-blue text-xs font-semibold backdrop-blur-md border border-white/10">
-                  <ShieldCheck className="w-4 h-4 text-brand-green" />
-                  <span>
-                    {currentLang === "TR" ? "Yerel & Güvenli Takip" : currentLang === "EN" ? "Private & Local Storage" : currentLang === "SR_CYR" ? "Локално и безбедно" : currentLang === "RU" ? "Локальное и безопасное хранение" : "Lokalno i bezbedno"}
-                  </span>
+                  <h3 className="text-xl font-semibold text-white leading-snug">
+                    {ctaText}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-gray-300 max-w-xl leading-relaxed">
+                    {ctaSubtext}
+                  </p>
+
+                  <div className="pt-2 flex flex-wrap items-center justify-start gap-3">
+                    <a
+                      href="/agency-panel?launch_demo=1"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[10px] bg-[#1B5888] hover:bg-[#15466d] text-white font-semibold text-xs sm:text-sm transition-colors"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>{t("guide_agency_cta_demo_btn")}</span>
+                    </a>
+                    <a
+                      href="/agencies"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[10px] bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs sm:text-sm transition-colors"
+                    >
+                      <span>{t("guide_agency_cta_modules_btn")}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+
+                  <div className="pt-1 flex items-center gap-2 text-[11px] text-gray-400 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>{t("guide_agency_cta_note")}</span>
+                  </div>
                 </div>
+              </section>
+            ) : (
+              <section className="my-8 p-6 sm:p-8 rounded-2xl bg-gray-900 text-white shadow-md relative overflow-hidden">
 
-                <h3 className="text-xl font-semibold text-white leading-snug">
-                  {ctaText}
-                </h3>
+                <div className="relative z-10 text-center sm:text-left space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-brand-blue text-xs font-semibold backdrop-blur-md border border-white/10">
+                    <ShieldCheck className="w-4 h-4 text-brand-green" />
+                    <span>
+                      {currentLang === "TR" ? "Yerel & Güvenli Takip" : currentLang === "EN" ? "Private & Local Storage" : currentLang === "SR_CYR" ? "Локално и безбедно" : currentLang === "RU" ? "Локальное и безопасное хранение" : "Lokalno i bezbedno"}
+                    </span>
+                  </div>
 
-                <p className="text-xs sm:text-sm text-gray-300 max-w-xl leading-relaxed">
-                  {ctaSubtext}
-                </p>
+                  <h3 className="text-xl font-semibold text-white leading-snug">
+                    {ctaText}
+                  </h3>
 
-                {/* App Download Buttons */}
-                <div className="pt-2 flex flex-wrap items-center justify-start gap-3">
-                  <a 
-                    href="https://apps.apple.com/us/app/stanomer/id6762311157" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="inline-flex transition-transform hover:scale-105 active:scale-95"
-                  >
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Download_on_the_App_Store_RGB_blk.svg" alt="Download on the App Store" className="h-10 w-[135px] block" />
-                  </a>
-                  <a 
-                    href="https://play.google.com/store/apps/details?id=com.aboptima.stanomer" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="inline-flex transition-transform hover:scale-105 active:scale-95"
-                  >
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" className="h-10 w-[135px] block" />
-                  </a>
+                  <p className="text-xs sm:text-sm text-gray-300 max-w-xl leading-relaxed">
+                    {ctaSubtext}
+                  </p>
+
+                  {/* App Download Buttons */}
+                  <div className="pt-2 flex flex-wrap items-center justify-start gap-3">
+                    <a 
+                      href="https://apps.apple.com/us/app/stanomer/id6762311157" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="inline-flex transition-transform hover:scale-105 active:scale-95"
+                    >
+                      <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Download_on_the_App_Store_RGB_blk.svg" alt="Download on the App Store" className="h-10 w-[135px] block" />
+                    </a>
+                    <a 
+                      href="https://play.google.com/store/apps/details?id=com.aboptima.stanomer" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="inline-flex transition-transform hover:scale-105 active:scale-95"
+                    >
+                      <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" className="h-10 w-[135px] block" />
+                    </a>
+                  </div>
+
+                  <div className="pt-1 flex items-center gap-2 text-[11px] text-gray-400 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-brand-green" />
+                    <span>
+                      {currentLang === "TR" ? "Ücretsiz indirin • Kredi kartı gerekmez • %100 Cihazınızda Gizli" : currentLang === "EN" ? "Free download • No credit card required • 100% On-device Privacy" : currentLang === "SR_CYR" ? "Бесплатно • Без кредитна картице • 100% Приватност на уређају" : currentLang === "RU" ? "Бесплатно • Без кредитной карты • 100% Конфиденциальность на устройстве" : "Besplatno • Bez kreditne kartice • 100% Privatnost na uređaju"}
+                    </span>
+                  </div>
                 </div>
-
-                <div className="pt-1 flex items-center gap-2 text-[11px] text-gray-400 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-brand-green" />
-                  <span>
-                    {currentLang === "TR" ? "Ücretsiz indirin • Kredi kartı gerekmez • %100 Cihazınızda Gizli" : currentLang === "EN" ? "Free download • No credit card required • 100% On-device Privacy" : currentLang === "SR_CYR" ? "Бесплатно • Без кредитна картице • 100% Приватност на уређају" : currentLang === "RU" ? "Бесплатно • Без кредитной карты • 100% Конфиденциальность на устройстве" : "Besplatno • Bez kreditne kartice • 100% Privatnost na uređaju"}
-                  </span>
-                </div>
-              </div>
-            </section>
+              </section>
+            )}
 
             {/* Related Guides / Internal Links Section for SEO */}
-            <section className="pt-6 border-t border-gray-200/80 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                {currentLang === "TR" 
-                  ? "Sırbistan Emlak ve Mülk Rehberleri" 
-                  : currentLang === "EN" 
-                  ? "Related Serbia Property Guides" 
-                  : currentLang === "SR_CYR" 
-                  ? "Повезани водичи у Србији" 
-                  : currentLang === "RU"
-                  ? "Похожие руководства по Сербии"
-                  : "Povezani vodiči u Srbiji"}
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <a 
-                  href={currentLang === "TR" ? "/guide/belgrad-kiralik-daire-rehberi" : currentLang === "EN" ? "/guide/belgrade-apartment-rental-guide" : currentLang === "SR_CYR" ? "/guide/vodic-za-izdavanje-stanova-beograd-cirilica" : currentLang === "RU" ? "/guide/belgrade-apartment-rental-guide-ru" : "/guide/vodic-za-izdavanje-stanova-beograd"}
-                  className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
-                >
-                  🏙️ {currentLang === "TR" ? "Belgrad Rehberi" : currentLang === "EN" ? "Belgrade Guide" : currentLang === "SR_CYR" ? "Водич за Београд" : currentLang === "RU" ? "Гайд по Белграду" : "Vodič za Beograd"}
-                </a>
-                <a 
-                  href={currentLang === "TR" ? "/guide/novi-sad-mulk-yonetimi-rehberi" : currentLang === "EN" ? "/guide/novi-sad-property-management-guide" : currentLang === "SR_CYR" ? "/guide/upravljanje-nekretninama-novi-sad-cirilica" : currentLang === "RU" ? "/guide/novi-sad-property-management-guide-ru" : "/guide/upravljanje-nekretninama-novi-sad"}
-                  className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
-                >
-                  🏡 {currentLang === "TR" ? "Novi Sad Rehberi" : currentLang === "EN" ? "Novi Sad Guide" : currentLang === "SR_CYR" ? "Водич за Нови Сад" : currentLang === "RU" ? "Гайд по Нови-Саду" : "Vodič za Novi Sad"}
-                </a>
-                <a 
-                  href={currentLang === "TR" ? "/guide/sirbistan-kira-sozlesmesi-rehberi" : currentLang === "EN" ? "/guide/serbia-lease-agreement-guide" : currentLang === "SR_CYR" ? "/guide/ugovor-o-zakupu-stana-srbija-cirilica" : currentLang === "RU" ? "/guide/serbia-lease-agreement-guide-ru" : "/guide/ugovor-o-zakupu-stana-srbija"}
-                  className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
-                >
-                  📝 {currentLang === "TR" ? "Kira Sözleşmesi" : currentLang === "EN" ? "Lease Agreement" : currentLang === "SR_CYR" ? "Водич за Уговор" : currentLang === "RU" ? "Гайд по Договору" : "Vodič za Ugovor"}
-                </a>
-                <a 
-                  href={currentLang === "TR" ? "/guide/dijital-gocmenlere-ev-kiralama-beli-karton" : currentLang === "EN" ? "/guide/renting-to-foreigners-digital-nomads-beli-karton" : currentLang === "SR_CYR" ? "/guide/izdavanje-stana-strancima-beli-karton-cirilica" : currentLang === "RU" ? "/guide/renting-to-foreigners-digital-nomads-beli-karton-ru" : "/guide/izdavanje-stana-strancima-beli-karton"}
-                  className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
-                >
-                  🌐 {currentLang === "TR" ? "Beli Karton Rehberi" : currentLang === "EN" ? "Beli Karton Guide" : currentLang === "SR_CYR" ? "Бели картон водич" : currentLang === "RU" ? "Гайд Белы Картон" : "Beli karton vodič"}
-                </a>
-              </div>
-            </section>
+            {audience === "agency" ? (
+              <section className="pt-6 border-t border-gray-200/80 space-y-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  {t("guide_agency_related_heading")}
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  <a
+                    href="/guide/evidencija-o-posredovanju-eop-softver"
+                    className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
+                  >
+                    {t("guide_agency_rel_eop")}
+                  </a>
+                  <a
+                    href="/guide/zspnft-aml-procena-rizika-agencije-za-nekretnine"
+                    className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
+                  >
+                    {t("guide_agency_rel_aml")}
+                  </a>
+                  <a
+                    href="/guide/4zida-halo-oglasi-xml-integracija-agencije"
+                    className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
+                  >
+                    {t("guide_agency_rel_xml")}
+                  </a>
+                  <a
+                    href="/guide/softver-crm-za-agencije-za-nekretnine-srbija"
+                    className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
+                  >
+                    {t("guide_agency_rel_crm")}
+                  </a>
+                </div>
+              </section>
+            ) : (
+              <section className="pt-6 border-t border-gray-200/80 space-y-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  {currentLang === "TR" 
+                    ? "Sırbistan Emlak ve Mülk Rehberleri" 
+                    : currentLang === "EN" 
+                    ? "Related Serbia Property Guides" 
+                    : currentLang === "SR_CYR" 
+                    ? "Повезани водичи у Србији" 
+                    : currentLang === "RU"
+                    ? "Похожие руководства по Сербии"
+                    : "Povezani vodiči u Srbiji"}
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  <a 
+                    href={currentLang === "TR" ? "/guide/belgrad-kiralik-daire-rehberi" : currentLang === "EN" ? "/guide/belgrade-apartment-rental-guide" : currentLang === "SR_CYR" ? "/guide/vodic-za-izdavanje-stanova-beograd-cirilica" : currentLang === "RU" ? "/guide/belgrade-apartment-rental-guide-ru" : "/guide/vodic-za-izdavanje-stanova-beograd"}
+                    className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
+                  >
+                    🏙️ {currentLang === "TR" ? "Belgrad Rehberi" : currentLang === "EN" ? "Belgrade Guide" : currentLang === "SR_CYR" ? "Водич за Београд" : currentLang === "RU" ? "Гайд по Белграду" : "Vodič za Beograd"}
+                  </a>
+                  <a 
+                    href={currentLang === "TR" ? "/guide/novi-sad-mulk-yonetimi-rehberi" : currentLang === "EN" ? "/guide/novi-sad-property-management-guide" : currentLang === "SR_CYR" ? "/guide/upravljanje-nekretninama-novi-sad-cirilica" : currentLang === "RU" ? "/guide/novi-sad-property-management-guide-ru" : "/guide/upravljanje-nekretninama-novi-sad"}
+                    className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
+                  >
+                    🏡 {currentLang === "TR" ? "Novi Sad Rehberi" : currentLang === "EN" ? "Novi Sad Guide" : currentLang === "SR_CYR" ? "Водич за Нови Сад" : currentLang === "RU" ? "Гайд по Нови-Саду" : "Vodič za Novi Sad"}
+                  </a>
+                  <a 
+                    href={currentLang === "TR" ? "/guide/sirbistan-kira-sozlesmesi-rehberi" : currentLang === "EN" ? "/guide/serbia-lease-agreement-guide" : currentLang === "SR_CYR" ? "/guide/ugovor-o-zakupu-stana-srbija-cirilica" : currentLang === "RU" ? "/guide/serbia-lease-agreement-guide-ru" : "/guide/ugovor-o-zakupu-stana-srbija"}
+                    className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
+                  >
+                    📝 {currentLang === "TR" ? "Kira Sözleşmesi" : currentLang === "EN" ? "Lease Agreement" : currentLang === "SR_CYR" ? "Водич за Уговор" : currentLang === "RU" ? "Гайд по Договору" : "Vodič za Ugovor"}
+                  </a>
+                  <a 
+                    href={currentLang === "TR" ? "/guide/dijital-gocmenlere-ev-kiralama-beli-karton" : currentLang === "EN" ? "/guide/renting-to-foreigners-digital-nomads-beli-karton" : currentLang === "SR_CYR" ? "/guide/izdavanje-stana-strancima-beli-karton-cirilica" : currentLang === "RU" ? "/guide/renting-to-foreigners-digital-nomads-beli-karton-ru" : "/guide/izdavanje-stana-strancima-beli-karton"}
+                    className="p-3 bg-gray-50 rounded-xl border border-gray-200 hover:border-brand-blue hover:text-brand-blue font-medium transition-all"
+                  >
+                    🌐 {currentLang === "TR" ? "Beli Karton Rehberi" : currentLang === "EN" ? "Beli Karton Guide" : currentLang === "SR_CYR" ? "Бели картон водич" : currentLang === "RU" ? "Гайд Белы Картон" : "Beli karton vodič"}
+                  </a>
+                </div>
+              </section>
+            )}
           </div>
 
           {/* Footer of the Guide Article */}
-          <div className="bg-gray-50 border-t border-gray-200/80 p-6 sm:p-8 text-center space-y-4">
-            <h3 className="text-base sm:text-lg font-bold text-gray-900">
-              {currentLang === "TR" 
-                ? "Sırbistan'daki Yeni Evinizde İlk Günden Düzen Kurun" 
-                : currentLang === "EN" 
-                ? "Stay Organized From Day One in Serbia" 
-                : currentLang === "SR_CYR" 
-                ? "Будите организовани од првог дана у Србији" 
-                : currentLang === "RU"
-                ? "Организуйте свой быт в Сербии с первого дня"
-                : "Budite organizovani od prvog dana u Srbiji"}
-            </h3>
-            
-            <p className="text-xs sm:text-sm text-gray-600 max-w-lg mx-auto leading-relaxed">
-              {currentLang === "TR"
-                ? "Kira ödemelerinizi unutmayın, faturalarınızı kaybetmeyin. Stanomer ile tüm süreç cebinizde güvende."
-                : currentLang === "EN"
-                ? "Never miss a rent due date, never lose a utility receipt. Manage your home seamlessly with Stanomer."
-                : currentLang === "SR_CYR"
-                ? "Не губите рачуне, не заборављајте рокове. Станомер је ваш дигитални асистент за стан."
-                : currentLang === "RU"
-                ? "Не теряйте счета, не забывайте сроки. Stanomer — ваш цифровой ассистент по аренде."
-                : "Ne gubite račune, ne zaboravljajte rokove. Stanomer je vaš digitalni asistent za stan."}
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <a 
-                href="https://apps.apple.com/us/app/stanomer/id6762311157" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="inline-flex transition-transform hover:scale-105"
-              >
-                <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Download_on_the_App_Store_RGB_blk.svg" alt="Download on the App Store" className="h-9 w-[120px] block" />
-              </a>
-              <a 
-                href="https://play.google.com/store/apps/details?id=com.aboptima.stanomer" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="inline-flex transition-transform hover:scale-105"
-              >
-                <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" className="h-9 w-[120px] block" />
-              </a>
+          {audience === "agency" ? (
+            <div className="bg-gray-50 border-t border-gray-200/80 p-6 sm:p-8 text-center space-y-4">
+              <h3 className="text-base sm:text-lg font-bold text-gray-900">
+                {t("guide_agency_footer_title")}
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-600 max-w-lg mx-auto leading-relaxed">
+                {t("guide_agency_footer_desc")}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a
+                  href="/agency-panel?launch_demo=1"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[10px] bg-[#1B5888] hover:bg-[#12406A] text-white font-semibold text-xs sm:text-sm transition-colors"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>{t("guide_agency_cta_demo_btn")}</span>
+                </a>
+                <a
+                  href="/agencies"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[10px] bg-white hover:bg-[#F1EFEA] border border-[#E5E3DF] text-[#1A1A1A] font-semibold text-xs sm:text-sm transition-colors"
+                >
+                  <span>{t("guide_agency_cta_modules_btn")}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="bg-gray-50 border-t border-gray-200/80 p-6 sm:p-8 text-center space-y-4">
+              <h3 className="text-base sm:text-lg font-bold text-gray-900">
+                {currentLang === "TR" 
+                  ? "Sırbistan'daki Yeni Evinizde İlk Günden Düzen Kurun" 
+                  : currentLang === "EN" 
+                  ? "Stay Organized From Day One in Serbia" 
+                  : currentLang === "SR_CYR" 
+                  ? "Будите организовани од првог дана у Србији" 
+                  : currentLang === "RU"
+                  ? "Организуйте свой быт в Сербии с первого дня"
+                  : "Budite organizovani od prvog dana u Srbiji"}
+              </h3>
+              
+              <p className="text-xs sm:text-sm text-gray-600 max-w-lg mx-auto leading-relaxed">
+                {currentLang === "TR"
+                  ? "Kira ödemelerinizi unutmayın, faturalarınızı kaybetmeyin. Stanomer ile tüm süreç cebinizde güvende."
+                  : currentLang === "EN"
+                  ? "Never miss a rent due date, never lose a utility receipt. Manage your home seamlessly with Stanomer."
+                  : currentLang === "SR_CYR"
+                  ? "Не губите рачуне, не заборављајте рокове. Станомер је ваш дигитални асистент за стан."
+                  : currentLang === "RU"
+                  ? "Не теряйте счета, не забывайте сроки. Stanomer — ваш цифровой ассистент по аренде."
+                  : "Ne gubite račune, ne zaboravljajte rokove. Stanomer je vaš digitalni asistent za stan."}
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a 
+                  href="https://apps.apple.com/us/app/stanomer/id6762311157" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="inline-flex transition-transform hover:scale-105"
+                >
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Download_on_the_App_Store_RGB_blk.svg" alt="Download on the App Store" className="h-9 w-[120px] block" />
+                </a>
+                <a 
+                  href="https://play.google.com/store/apps/details?id=com.aboptima.stanomer" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="inline-flex transition-transform hover:scale-105"
+                >
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" className="h-9 w-[120px] block" />
+                </a>
+              </div>
+            </div>
+          )}
         </article>
       </main>
 

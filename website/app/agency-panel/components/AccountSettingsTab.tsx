@@ -310,6 +310,33 @@ export default function AccountSettingsTab({
 
   // Invoice Preview Modal State
   const [selectedInvoice, setSelectedInvoice] = useState<AgencyInvoice | null>(null);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<string | null>(null);
+
+  async function handleDownloadInvoicePdf(inv: AgencyInvoice) {
+    if (!inv.pdf_url) {
+      setSelectedInvoice(inv);
+      return;
+    }
+    setDownloadingInvoiceId(inv.id);
+    try {
+      const response = await fetch(inv.pdf_url);
+      if (!response.ok) throw new Error("PDF fetch failed");
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      const safeName = (inv.invoice_number || "invoice").replace(/[^a-zA-Z0-9._-]/g, "_");
+      link.download = `${safeName}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.open(inv.pdf_url, "_blank", "noopener,noreferrer");
+    } finally {
+      setDownloadingInvoiceId(null);
+    }
+  }
 
   // Load Subscription & Invoices from DB
   useEffect(() => {
@@ -1289,15 +1316,17 @@ export default function AccountSettingsTab({
                               </button>
 
                               {inv.pdf_url ? (
-                                <a
-                                  href={inv.pdf_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="px-2.5 py-1 rounded-lg bg-[#1B5888] hover:bg-[#15466d] text-white text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                <button
+                                  type="button"
+                                  disabled={downloadingInvoiceId === inv.id}
+                                  onClick={() => handleDownloadInvoicePdf(inv)}
+                                  className="px-2.5 py-1 rounded-lg bg-[#1B5888] hover:bg-[#15466d] disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                                 >
                                   <Download className="w-3.5 h-3.5" />
-                                  <span className="hidden sm:inline">PDF</span>
-                                </a>
+                                  <span className="hidden sm:inline">
+                                    {t("agency_panel_invoice_action_download")}
+                                  </span>
+                                </button>
                               ) : (
                                 <button
                                   type="button"
@@ -1780,10 +1809,22 @@ export default function AccountSettingsTab({
                   <span className="text-[10px] text-[#8A8A8A] block font-bold">
                     {t("agency_panel_invoice_status")}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-                    <Check className="w-3 h-3 text-emerald-600" />
-                    <span>{t("agency_panel_invoice_status_paid")}</span>
-                  </span>
+                  {selectedInvoice.status === "paid" ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                      <Check className="w-3 h-3 text-emerald-600" />
+                      <span>{t("agency_panel_invoice_status_paid")}</span>
+                    </span>
+                  ) : selectedInvoice.status === "pending" ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700">
+                      <Clock className="w-3 h-3 text-amber-600" />
+                      <span>{t("agency_panel_invoice_status_pending")}</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700">
+                      <AlertCircle className="w-3 h-3 text-rose-600" />
+                      <span>{t("agency_panel_invoice_status_overdue")}</span>
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -1836,6 +1877,18 @@ export default function AccountSettingsTab({
               >
                 {t("agency_panel_cancel_btn")}
               </button>
+
+              {selectedInvoice.pdf_url && (
+                <button
+                  type="button"
+                  disabled={downloadingInvoiceId === selectedInvoice.id}
+                  onClick={() => handleDownloadInvoicePdf(selectedInvoice)}
+                  className="flex-1 py-2.5 rounded-[10px] bg-[#E5EEF6] hover:bg-[#d5e4f1] disabled:opacity-60 text-[#1B5888] text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{t("agency_panel_invoice_action_download")}</span>
+                </button>
+              )}
 
               <button
                 type="button"

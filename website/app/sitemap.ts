@@ -18,12 +18,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/individuals", priority: 0.9, changeFrequency: "weekly" },
     { path: "/guide", priority: 0.9, changeFrequency: "daily" },
 
-    // 2. Agency Portal, Referral & Directory
+    // 2. Agency Portal, Referral, Directory & B2B Guides
     { path: "/agencies", priority: 0.9, changeFrequency: "weekly" },
     { path: "/agency-referral", priority: 0.9, changeFrequency: "weekly" },
     { path: "/real-estate-agencies", priority: 0.8, changeFrequency: "weekly" },
     { path: "/find-agency", priority: 0.8, changeFrequency: "weekly" },
     { path: "/acente-bul", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/guide/evidencija-o-posredovanju-eop-softver", priority: 0.85, changeFrequency: "weekly" },
+    { path: "/guide/zspnft-aml-procena-rizika-agencije-za-nekretnine", priority: 0.85, changeFrequency: "weekly" },
+    { path: "/guide/4zida-halo-oglasi-xml-integracija-agencije", priority: 0.85, changeFrequency: "weekly" },
+    { path: "/guide/softver-crm-za-agencije-za-nekretnine-srbija", priority: 0.85, changeFrequency: "weekly" },
 
     // 3. Belgrade Guides
     { path: "/guide/belgrad-kiralik-daire-rehberi", priority: 0.8, changeFrequency: "weekly" },

@@ -724,6 +724,29 @@ export function AgenciesClient() {
             </div>
           </div>
         </section>
+
+        {/* B2B SEO Guides Strip */}
+        <section aria-label={t("guide_agency_guides_label")} className="pb-14 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+          <div className="bg-white rounded-[12px] border border-[#E5E3DF] p-5 sm:p-6">
+            <p className="text-xs font-semibold text-[#575551] mb-3">
+              {t("guide_agency_guides_label")}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              <Link href="/guide/evidencija-o-posredovanju-eop-softver" className={`px-3.5 py-2.5 rounded-[10px] bg-[#FAF9F7] border border-[#E5E3DF] hover:border-[#1B5888] hover:text-[#1B5888] font-medium transition-colors ${focusRing}`}>
+                {t("guide_agency_rel_eop")}
+              </Link>
+              <Link href="/guide/zspnft-aml-procena-rizika-agencije-za-nekretnine" className={`px-3.5 py-2.5 rounded-[10px] bg-[#FAF9F7] border border-[#E5E3DF] hover:border-[#1B5888] hover:text-[#1B5888] font-medium transition-colors ${focusRing}`}>
+                {t("guide_agency_rel_aml")}
+              </Link>
+              <Link href="/guide/4zida-halo-oglasi-xml-integracija-agencije" className={`px-3.5 py-2.5 rounded-[10px] bg-[#FAF9F7] border border-[#E5E3DF] hover:border-[#1B5888] hover:text-[#1B5888] font-medium transition-colors ${focusRing}`}>
+                {t("guide_agency_rel_xml")}
+              </Link>
+              <Link href="/guide/softver-crm-za-agencije-za-nekretnine-srbija" className={`px-3.5 py-2.5 rounded-[10px] bg-[#FAF9F7] border border-[#E5E3DF] hover:border-[#1B5888] hover:text-[#1B5888] font-medium transition-colors ${focusRing}`}>
+                {t("guide_agency_rel_crm")}
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* FOOTER */}
