@@ -156,6 +156,11 @@ if [ -d "website/.next/server/app" ]; then
     cp -f website/.next/server/app/index.html public/index.html
   fi
 
+  # 1b. Custom 404 Page for Vercel Static Routing
+  if [ -f "website/.next/server/app/_not-found.html" ]; then
+    cp -f website/.next/server/app/_not-found.html public/404.html
+  fi
+
   # 2. Root-level pages (privacy.html, terms.html, agencies.html, etc.)
   for html_file in website/.next/server/app/*.html; do
     [ -e "$html_file" ] || continue

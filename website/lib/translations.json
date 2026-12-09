@@ -3695,7 +3695,15 @@
     "guide_agency_rel_crm": "Sırbistan Emlak CRM & Yazılım",
     "guide_agency_footer_title": "Acentenizi Excel ve WhatsApp Kaosundan Çıkarın",
     "guide_agency_footer_desc": "İlan XML dağıtımı, EUR/RSD kira defteri, EOP ve ZSPNFT AML uyumunu Stanomer'de ücretsiz demo ile hemen test edin.",
-    "guide_agency_guides_label": "Acente Rehberleri (EOP, ZSPNFT AML, Portal XML)"
+    "guide_agency_guides_label": "Acente Rehberleri (EOP, ZSPNFT AML, Portal XML)",
+    "not_found_badge": "Sayfa Bulunamadı • 404",
+    "not_found_title": "Aradığınız sayfa taşınmış veya mevcut değil",
+    "not_found_desc": "Bağlantı güncellenmiş olabilir. Stanomer ana sayfasına dönebilir, emlak acenteleri dizinini inceleyebilir veya canlı acente demosunu açabilirsiniz.",
+    "not_found_home_btn": "Ana Sayfaya Dön",
+    "not_found_agencies_btn": "Acenteler İçin Stanomer",
+    "not_found_directory_btn": "Acente Dizini",
+    "not_found_guides_btn": "Rehberler",
+    "not_found_demo_btn": "Canlı Demo"
   },
   "EN": {
     "privacy_title": "Privacy Policy",
@@ -7393,7 +7401,15 @@
     "guide_agency_rel_crm": "Serbia Agency CRM & Software",
     "guide_agency_footer_title": "Move Your Agency Out of Excel & WhatsApp",
     "guide_agency_footer_desc": "Test portal XML distribution, EUR/RSD rent ledger, EOP registry, and ZSPNFT AML workflows in the live Stanomer demo.",
-    "guide_agency_guides_label": "Agency Guides (EOP, ZSPNFT AML, Portal XML)"
+    "guide_agency_guides_label": "Agency Guides (EOP, ZSPNFT AML, Portal XML)",
+    "not_found_badge": "Page Not Found • 404",
+    "not_found_title": "The page you are looking for doesn't exist",
+    "not_found_desc": "This link may have been moved or removed. Return to the Stanomer homepage, browse the real estate agency directory, or launch the live agency demo.",
+    "not_found_home_btn": "Back to Home",
+    "not_found_agencies_btn": "Stanomer for Agencies",
+    "not_found_directory_btn": "Agency Directory",
+    "not_found_guides_btn": "Guides",
+    "not_found_demo_btn": "Live Demo"
   },
   "SR_LAT": {
     "privacy_title": "Politika privatnosti",
@@ -11091,7 +11107,15 @@
     "guide_agency_rel_crm": "CRM i softver za agencije",
     "guide_agency_footer_title": "Zamenite Excel i WhatsApp jednim sistemom za agenciju",
     "guide_agency_footer_desc": "Isprobajte XML integraciju portala, EUR/RSD evidenciju zakupa, EOP knjigu i ZSPNFT AML upitnik direktno u live demou.",
-    "guide_agency_guides_label": "Vodiči za agencije (EOP, ZSPNFT AML, Portal XML)"
+    "guide_agency_guides_label": "Vodiči za agencije (EOP, ZSPNFT AML, Portal XML)",
+    "not_found_badge": "Stranica nije pronađena • 404",
+    "not_found_title": "Stranica koju tražite ne postoji ili je premeštena",
+    "not_found_desc": "Link je možda promenjen ili uklonjen. Vratite se na početnu stranicu, pretražite registar agencija za nekretnine ili pokrenite live demo za agencije.",
+    "not_found_home_btn": "Početna stranica",
+    "not_found_agencies_btn": "Stanomer za agencije",
+    "not_found_directory_btn": "Registar agencija",
+    "not_found_guides_btn": "Vodiči",
+    "not_found_demo_btn": "Live demo"
   },
   "SR_CYR": {
     "privacy_title": "Политика приватности",
@@ -14789,7 +14813,15 @@
     "guide_agency_rel_crm": "CRM и софтвер за агенције",
     "guide_agency_footer_title": "Замените Excel и WhatsApp једним системом за агенцију",
     "guide_agency_footer_desc": "Испробајте XML интеграцију портала, EUR/RSD евиденцију закупа, ЕОП књигу и ЗСПНФТ АМЛ упитник директно у live демоу.",
-    "guide_agency_guides_label": "Водичи за агенције (ЕОП, ЗСПНФТ АМЛ, Портал XML)"
+    "guide_agency_guides_label": "Водичи за агенције (ЕОП, ЗСПНФТ АМЛ, Портал XML)",
+    "not_found_badge": "Страница није пронађена • 404",
+    "not_found_title": "Страница коју тражите не постоји или је премештена",
+    "not_found_desc": "Линк је можда промењен или уклоњен. Вратите се на почетну страницу, претражите регистар агенција за некретнине или покрените live демо за агенције.",
+    "not_found_home_btn": "Почетна страница",
+    "not_found_agencies_btn": "Станомер за агенције",
+    "not_found_directory_btn": "Регистар агенција",
+    "not_found_guides_btn": "Водичи",
+    "not_found_demo_btn": "Live демо"
   },
   "RU": {
     "privacy_title": "Политика приватности",
@@ -18487,6 +18519,14 @@
     "guide_agency_rel_crm": "CRM и ПО для агентств в Сербии",
     "guide_agency_footer_title": "Перенесите агентство из Excel и WhatsApp в единую систему",
     "guide_agency_footer_desc": "Протестируйте XML-фиды для порталов, раздельный учёт EUR/RSD, реестр EOP и анкеты ZSPNFT AML в живом демо.",
-    "guide_agency_guides_label": "Гайды для агентств (EOP, ZSPNFT AML, Portal XML)"
+    "guide_agency_guides_label": "Гайды для агентств (EOP, ZSPNFT AML, Portal XML)",
+    "not_found_badge": "Страница не найдена • 404",
+    "not_found_title": "Запрашиваемая страница не существует или перемещена",
+    "not_found_desc": "Ссылка могла быть изменена или удалена. Вернитесь на главную страницу Stanomer, откройте каталог агентств или запустите живое демо.",
+    "not_found_home_btn": "На главную",
+    "not_found_agencies_btn": "Stanomer для агентств",
+    "not_found_directory_btn": "Каталог агентств",
+    "not_found_guides_btn": "Руководства",
+    "not_found_demo_btn": "Живое демо"
   }
 }
