@@ -31,6 +31,8 @@ import {
   getAgencyBranches,
   getAgencyLanguages,
   getAgencyLanguageLabel,
+  AVAILABLE_AGENCY_LANGUAGES,
+  getDefaultLanguagesForAgency,
   splitAgencyEmails,
   extractDialablePhone,
   getWhatsAppHref,
@@ -978,12 +980,29 @@ export function ProfileRequestModal({
   const [reqChannel, setReqChannel] = useState<"EMAIL" | "VIBER" | "WHATSAPP">("EMAIL");
   const [reqContact, setReqContact] = useState("");
   const [reqWebsite, setReqWebsite] = useState("");
+  const [reqLanguages, setReqLanguages] = useState<string[]>([]);
   const [reqMessage, setReqMessage] = useState("");
   const [reqHoneypot, setReqHoneypot] = useState("");
   const [reqSubmitting, setReqSubmitting] = useState(false);
   const [reqError, setReqError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!agency) return;
+    setReqType("UPDATE");
+    setReqContact("");
+    setReqWebsite("");
+    setReqLanguages(getDefaultLanguagesForAgency(agency));
+    setReqMessage("");
+    setReqError(null);
+  }, [agency]);
+
   if (!agency) return null;
+
+  const toggleLanguage = (code: string) => {
+    setReqLanguages((prev) =>
+      prev.includes(code) ? prev.filter((item) => item !== code) : [...prev, code]
+    );
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1008,6 +1027,7 @@ export function ProfileRequestModal({
           contact_channel: reqChannel,
           contact_info: trimmedContact,
           website_url: reqType === "UPDATE" ? reqWebsite.trim() || null : null,
+          languages_spoken: reqType === "UPDATE" ? reqLanguages : [],
           message: reqMessage.trim() || null,
           locale: lang,
           honeypot: reqHoneypot,
@@ -1178,6 +1198,45 @@ export function ProfileRequestModal({
                 placeholder={t("dir_profileReqWebsitePlaceholder")}
                 className="w-full min-h-[42px] px-3 py-2 rounded-[10px] border border-[#E5E3DF] text-sm text-[#1A1A1A] placeholder-[#575551] focus:outline-none focus:ring-2 focus:ring-[#1B5888]/30 focus:border-[#1B5888]"
               />
+            </div>
+          )}
+
+          {reqType === "UPDATE" && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-medium text-[#4A4A4A]">
+                  {t("dir_profileReqLanguagesLabel")}
+                </label>
+                {reqLanguages.length > 0 && (
+                  <span className="text-[11px] font-mono font-semibold text-[#1B5888]">
+                    {reqLanguages.length}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {AVAILABLE_AGENCY_LANGUAGES.map((code) => {
+                  const selected = reqLanguages.includes(code);
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => toggleLanguage(code)}
+                      className={`min-h-[32px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${focusRing} ${
+                        selected
+                          ? "border-[#1B5888] bg-[#E5EEF6] text-[#12406A]"
+                          : "border-[#E5E3DF] bg-[#FAF9F7] text-[#4A4A4A] hover:border-[#CFCBC4] hover:bg-[#F1EFEA]"
+                      }`}
+                    >
+                      {selected && <Check className="w-3 h-3 text-[#1B5888]" aria-hidden="true" />}
+                      <span>{getAgencyLanguageLabel(code, t)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-[#575551] leading-snug">
+                {t("dir_profileReqLanguagesHint")}
+              </p>
             </div>
           )}
 

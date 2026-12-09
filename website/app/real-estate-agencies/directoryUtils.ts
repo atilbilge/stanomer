@@ -325,6 +325,8 @@ const KNOWN_LANGUAGE_CODES = new Set([
   "BS",
 ]);
 
+export const AVAILABLE_AGENCY_LANGUAGES: string[] = Array.from(KNOWN_LANGUAGE_CODES);
+
 export const LANGUAGE_SEARCH_ALIASES: Record<string, string[]> = {
   SR: ["sr", "srpski", "serbian", "sirpca", "sırpça", "српски", "сербский"],
   EN: ["en", "eng", "english", "engleski", "ingilizce", "енглески", "английский"],
@@ -369,6 +371,27 @@ export function getAgencyLanguages(agency: CleanAgency): string[] {
     }
   }
   return out;
+}
+
+/**
+ * Returns pre-selected language codes for an agency in profile update requests:
+ * uses existing supported_languages if present, otherwise defaults by agency country.
+ */
+export function getDefaultLanguagesForAgency(agency: CleanAgency): string[] {
+  const existing = getAgencyLanguages(agency);
+  if (existing.length > 0) return existing;
+
+  const country = normalizeCountryCode(agency.country);
+  switch (country) {
+    case "HR":
+      return ["HR"];
+    case "BA":
+      return ["BS"];
+    case "ME":
+    case "RS":
+    default:
+      return ["SR"];
+  }
 }
 
 /**

@@ -9,6 +9,9 @@ const ipHits = new Map<string, number[]>();
 
 const VALID_REQUEST_TYPES = new Set(["UPDATE", "REMOVE"]);
 const VALID_CHANNELS = new Set(["EMAIL", "VIBER", "WHATSAPP"]);
+const VALID_LANGUAGE_CODES = new Set([
+  "SR", "EN", "RU", "TR", "DE", "FR", "IT", "ES", "ZH", "HU", "HR", "BS",
+]);
 
 function escapeHtml(str: string): string {
   return String(str || "")
@@ -64,7 +67,24 @@ export async function POST(req: NextRequest) {
       requestType === "UPDATE"
         ? String(body?.website_url ?? body?.websiteUrl ?? "").trim().slice(0, 300)
         : "";
+    const rawLanguages = Array.isArray(body?.languages_spoken ?? body?.languagesSpoken)
+      ? (body?.languages_spoken ?? body?.languagesSpoken)
+      : [];
+    const languagesSpoken: string[] =
+      requestType === "UPDATE"
+        ? Array.from(
+            new Set(
+              rawLanguages
+                .map((item: unknown) => String(item || "").trim().toUpperCase())
+                .filter((code: string) => VALID_LANGUAGE_CODES.has(code))
+            )
+          ).slice(0, 12) as string[]
+        : [];
     const message = String(body?.message ?? "").trim().slice(0, 2000);
+    const persistedMessage =
+      languagesSpoken.length > 0
+        ? `[Languages: ${languagesSpoken.join(", ")}]${message ? `\n\n${message}` : ""}`.slice(0, 2000)
+        : message || null;
 
     if (!agencyName) {
       return NextResponse.json({ success: false, code: "invalid_agency", error: "Agency name is required." }, { status: 400 });
@@ -112,7 +132,7 @@ export async function POST(req: NextRequest) {
         contact_channel: contactChannel,
         contact_info: contactInfo,
         website_url: websiteUrl || null,
-        message: message || null,
+        message: persistedMessage,
         status: "PENDING",
       }),
     });
@@ -143,6 +163,7 @@ export async function POST(req: NextRequest) {
             <p style="margin: 0 0 8px;"><strong>Talep Türü:</strong> ${escapeHtml(requestType)}</p>
             <p style="margin: 0 0 8px;"><strong>İletişim (${escapeHtml(contactChannel)}):</strong> ${escapeHtml(contactInfo)}</p>
             ${websiteUrl ? `<p style="margin: 0 0 8px;"><strong>Web Sitesi:</strong> ${escapeHtml(websiteUrl)}</p>` : ""}
+            ${languagesSpoken.length > 0 ? `<p style="margin: 0 0 8px;"><strong>Hizmet Verilen Diller:</strong> ${escapeHtml(languagesSpoken.join(", "))}</p>` : ""}
             ${message ? `<p style="margin: 12px 0 0; padding: 12px; background: #F8F7F5; border-radius: 8px; border: 1px solid #E5E3DF;"><strong>Mesaj:</strong><br/>${escapeHtml(message)}</p>` : ""}
             <p style="margin: 16px 0 0; font-size: 12px; color: #666666;">Durum: PENDING · Kaynak: stanomer.online/real-estate-agencies</p>
           </div>
