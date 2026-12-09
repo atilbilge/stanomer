@@ -481,6 +481,9 @@ export interface EopRecord {
   client_email_snapshot?: string | null;
   property_type_snapshot?: string | null;
   property_address_snapshot: string;
+  property_municipality_snapshot?: string | null;
+  property_cadastral_municipality_snapshot?: string | null;
+  property_cadastral_parcel_snapshot?: string | null;
   property_specs_snapshot?: string | null;
   asking_price?: number | null;
   agreed_price?: number | null;
@@ -514,6 +517,9 @@ export interface EopPrefill {
   transaction_type?: "prodaja" | "izdavanje";
   property_type?: string;
   property_address?: string;
+  property_municipality?: string | null;
+  property_cadastral_municipality?: string | null;
+  property_cadastral_parcel?: string | null;
   property_specs?: string;
   asking_price?: number | null;
   agreed_price?: number | null;

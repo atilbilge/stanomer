@@ -93,6 +93,7 @@ import {
 import { processRentPayments, isInvoiceAwaitingAgencyApproval, getUtcMonthDateRange } from "../utils";
 import { PaymentTypeIconBadge, formatCurrencyAmount } from "../categoryAndPaymentIcons";
 import { SERBIAN_CITIES } from "../constants";
+import { resolveSerbianMunicipality } from "../../../lib/serbianRealEstateDict";
 import {
   getEligibleMaintenanceSettlements,
   getEligibleRentPaymentsForOffset,
@@ -3167,6 +3168,9 @@ export default function ManagedPropertiesTab({
           const addr = [p.address, p.unit_number ? `#${p.unit_number}` : null, p.city]
             .filter(Boolean)
             .join(", ");
+          const linkedListing = p.last_listing_id
+            ? listings.find((l) => l.id === p.last_listing_id)
+            : undefined;
           onOpenEopModal({
             mode: "create",
             status: "realized",
@@ -3180,6 +3184,12 @@ export default function ManagedPropertiesTab({
             client_email: p.landlord_email || "",
             property_type: p.property_type || "apartment",
             property_address: addr || p.title || "",
+            property_municipality: resolveSerbianMunicipality({
+              municipality: linkedListing?.municipality,
+              address: p.address,
+              neighborhood: linkedListing?.neighborhood,
+              city: p.city,
+            }),
             property_specs: specs,
             asking_price: p.default_monthly_rent || rentNum,
             agreed_price: rentNum,
@@ -5310,7 +5320,10 @@ export default function ManagedPropertiesTab({
                         label: t("eop_btn_add_eop"),
                         className:
                           "px-4 py-2 rounded-xl border border-[#1B5888]/30 text-xs font-semibold text-[#1B5888] hover:bg-[#E5EEF6] transition-colors cursor-pointer bg-white whitespace-nowrap shrink-0",
-                        onClick: () =>
+                        onClick: () => {
+                          const linkedListing = p.last_listing_id
+                            ? listings.find((l) => l.id === p.last_listing_id)
+                            : undefined;
                           onOpenEopModal({
                             mode: "create",
                             property_id: p.id,
@@ -5323,10 +5336,17 @@ export default function ManagedPropertiesTab({
                             client_email: p.landlord_email || "",
                             property_type: p.property_type || "apartment",
                             property_address: addr || p.title || "",
+                            property_municipality: resolveSerbianMunicipality({
+                              municipality: linkedListing?.municipality,
+                              address: p.address,
+                              neighborhood: linkedListing?.neighborhood,
+                              city: p.city,
+                            }),
                             property_specs: specs,
                             asking_price: p.default_monthly_rent || null,
                             currency: p.currency || "EUR",
-                          }),
+                          });
+                        },
                       });
                     }
 

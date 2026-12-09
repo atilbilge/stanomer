@@ -1086,5 +1086,141 @@ export function getHaloDeterministicLongId(idOrRef: string): number {
   return 1000000 + (hash % 8999999999);
 }
 
+function normalizeLocationToken(s: string | null | undefined): string {
+  if (!s) return "";
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "dj")
+    .trim();
+}
+
+/**
+ * Resolves Serbian municipality (Naziv opštine) from listing/property location fields.
+ */
+export function resolveSerbianMunicipality(params: {
+  municipality?: string | null;
+  address?: string | null;
+  neighborhood?: string | null;
+  city?: string | null;
+}): string {
+  const direct = (params.municipality || "").trim();
+  if (direct) return direct;
+
+  const haystack = normalizeLocationToken(
+    `${params.address || ""} ${params.neighborhood || ""}`
+  );
+  const cityNorm = normalizeLocationToken(params.city);
+
+  if (haystack) {
+    const orderedCities = cityNorm
+      ? [
+          ...SERBIAN_LOCATIONS.filter((c) =>
+            normalizeLocationToken(c.city).includes(cityNorm)
+          ),
+          ...SERBIAN_LOCATIONS.filter(
+            (c) => !normalizeLocationToken(c.city).includes(cityNorm)
+          ),
+        ]
+      : SERBIAN_LOCATIONS;
+
+    for (const loc of orderedCities) {
+      for (const muni of loc.municipalities) {
+        const muniNorm = normalizeLocationToken(muni.name);
+        if (muniNorm && haystack.includes(muniNorm)) {
+          return muni.name;
+        }
+      }
+    }
+  }
+
+  const cityRaw = (params.city || "").trim();
+  if (cityRaw) {
+    const matchedCity = SERBIAN_LOCATIONS.find(
+      (c) => normalizeLocationToken(c.city) === cityNorm
+    );
+    if (matchedCity) {
+      return matchedCity.municipalities.length === 1
+        ? matchedCity.municipalities[0].name
+        : "";
+    }
+    return cityRaw;
+  }
+
+  return "";
+}
+
+const SERBIAN_CYR_DIGRAPHS: Array<[string, string]> = [
+  ["DŽ", "Џ"],
+  ["Dž", "Џ"],
+  ["dž", "џ"],
+  ["LJ", "Љ"],
+  ["Lj", "Љ"],
+  ["lj", "љ"],
+  ["NJ", "Њ"],
+  ["Nj", "Њ"],
+  ["nj", "њ"],
+];
+
+const SERBIAN_CYR_CHARS: Record<string, string> = {
+  A: "А", a: "а",
+  B: "Б", b: "б",
+  V: "В", v: "в",
+  G: "Г", g: "г",
+  D: "Д", d: "д",
+  Đ: "Ђ", đ: "ђ",
+  E: "Е", e: "е",
+  Ž: "Ж", ž: "ж",
+  Z: "З", z: "з",
+  I: "И", i: "и",
+  J: "Ј", j: "ј",
+  K: "К", k: "к",
+  L: "Л", l: "л",
+  M: "М", m: "м",
+  N: "Н", n: "н",
+  O: "О", o: "о",
+  P: "П", p: "п",
+  R: "Р", r: "р",
+  S: "С", s: "с",
+  T: "Т", t: "т",
+  Ć: "Ћ", ć: "ћ",
+  U: "У", u: "у",
+  F: "Ф", f: "ф",
+  H: "Х", h: "х",
+  C: "Ц", c: "ц",
+  Č: "Ч", č: "ч",
+  Š: "Ш", š: "ш",
+};
+
+const PRESERVE_LATIN_TOKEN_RE =
+  /^[("'„[]*(?:https?:\/\/\S+|\S+@\S+\.\S+|m²|EUR|RSD|USD|CHF|GBP|BAM)[.,;:!?)"'”\]]*$/i;
+
+/**
+ * Transliterates Serbian Latin text (Gaj's Latin alphabet) to Serbian Cyrillic,
+ * preserving emails, URLs, currency codes, and m² units.
+ */
+export function latinToSerbianCyrillic(input: string): string {
+  if (!input) return "";
+  return input
+    .split(/(\s+)/)
+    .map((segment) => {
+      if (!segment || /^\s+$/.test(segment)) return segment;
+      if (PRESERVE_LATIN_TOKEN_RE.test(segment)) return segment;
+      let out = segment;
+      for (const [lat, cyr] of SERBIAN_CYR_DIGRAPHS) {
+        if (out.includes(lat)) {
+          out = out.split(lat).join(cyr);
+        }
+      }
+      let result = "";
+      for (const ch of out) {
+        result += SERBIAN_CYR_CHARS[ch] ?? ch;
+      }
+      return result;
+    })
+    .join("");
+}
+
 
 

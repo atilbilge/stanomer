@@ -36,7 +36,7 @@ import {
 import { AgencyListingRow, AgencyManagedProperty, AgencyPanelTab, AgencyTask, AgencyTaskPrefill, EopPrefill, EopRecord } from "../types";
 import { findRejectedAmlForContext } from "../../../lib/amlRiskEngine";
 import { PORTAL_LIST } from "../constants";
-import { TRANSACTION_TYPES, PROPERTY_TYPES, getDictLabel } from "../../../lib/serbianRealEstateDict";
+import { TRANSACTION_TYPES, PROPERTY_TYPES, getDictLabel, resolveSerbianMunicipality } from "../../../lib/serbianRealEstateDict";
 import { validate4ZidaListing, validateHaloOglasiListing } from "../../../lib/portalValidators";
 
 export interface CloseAndHandoverParams {
@@ -801,6 +801,12 @@ export default function ListingsTab({
                                   client_role: item.transaction_type === "prodaja" ? "seller" : "landlord",
                                   property_type: item.property_type || "apartment",
                                   property_address: addr || item.title || "",
+                                  property_municipality: resolveSerbianMunicipality({
+                                    municipality: item.municipality,
+                                    address: item.address,
+                                    neighborhood: item.neighborhood,
+                                    city: item.city,
+                                  }),
                                   property_specs: specs,
                                   asking_price: item.price || null,
                                   currency: item.currency || "EUR",

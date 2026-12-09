@@ -929,6 +929,9 @@ Sırbistan Emlak Aracılık Yasası (*Zakon o posredovanju u prometu i zakupu ne
 | `client_email_snapshot` | `TEXT` | YES | `NULL` | - | Snapshot: Müşteri e-postası |
 | `property_type_snapshot` | `TEXT` | YES | `NULL` | - | Snapshot: Mülk tipi |
 | `property_address_snapshot` | `TEXT` | **NO** | - | - | Snapshot: Mülk adresi |
+| `property_municipality_snapshot` | `TEXT` | YES | `NULL` | - | Snapshot: Belediye adı (`Naziv opštine` — Pravilnik Md. 3/6) |
+| `property_cadastral_municipality_snapshot` | `TEXT` | YES | `NULL` | - | Snapshot: Kadastro belediyesi (`Katastarska opština` — Pravilnik Md. 3/7) |
+| `property_cadastral_parcel_snapshot` | `TEXT` | YES | `NULL` | - | Snapshot: Kadastro parsel numarası (`Katastarska parcela` — Pravilnik Md. 3/7) |
 | `property_specs_snapshot` | `TEXT` | YES | `NULL` | - | Snapshot: m², oda, kat özeti |
 | `asking_price` | `NUMERIC(12,2)` | YES | `NULL` | - | İstenen / ilan fiyatı |
 | `agreed_price` | `NUMERIC(12,2)` | YES | `NULL` | - | Gerçekleşen satış/kira bedeli |

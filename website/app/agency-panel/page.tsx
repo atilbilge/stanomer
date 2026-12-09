@@ -109,6 +109,7 @@ import {
   PROPERTY_CONDITIONS,
   FURNISHING_TYPES,
   getDictLabel,
+  resolveSerbianMunicipality,
 } from "../../lib/serbianRealEstateDict";
 import { validate4ZidaListing, validateHaloOglasiListing } from "../../lib/portalValidators";
 import {
@@ -4861,6 +4862,12 @@ export default function AgencyPanelPage() {
           client_role: isSale ? "seller" : "landlord",
           property_type: listing.property_type || "apartment",
           property_address: addr || listing.title || "",
+          property_municipality: resolveSerbianMunicipality({
+            municipality: listing.municipality,
+            address: listing.address,
+            neighborhood: listing.neighborhood,
+            city: listing.city,
+          }),
           property_specs: specs,
           asking_price: listing.price || null,
           agreed_price: closingPrice,

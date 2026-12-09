@@ -35,6 +35,12 @@ import {
   EopStatus,
 } from "../types";
 import { findMatchingAmlForEop, findRejectedAmlForContext, isAmlMandatoryForEop } from "../../../lib/amlRiskEngine";
+import {
+  PROPERTY_TYPES,
+  getDictLabel,
+  latinToSerbianCyrillic,
+  resolveSerbianMunicipality,
+} from "../../../lib/serbianRealEstateDict";
 
 export interface EopFormModalProps {
   isOpen: boolean;
@@ -104,6 +110,9 @@ export function EopFormModal({
 
   const [propertyType, setPropertyType] = useState("apartment");
   const [propertyAddress, setPropertyAddress] = useState("");
+  const [propertyMunicipality, setPropertyMunicipality] = useState("");
+  const [cadastralMunicipality, setCadastralMunicipality] = useState("");
+  const [cadastralParcel, setCadastralParcel] = useState("");
   const [propertySpecs, setPropertySpecs] = useState("");
   const [askingPrice, setAskingPrice] = useState("");
   const [agreedPrice, setAgreedPrice] = useState("");
@@ -143,6 +152,17 @@ export function EopFormModal({
       setLeaseContractId(prefill?.lease_contract_id ?? existing.lease_contract_id ?? "");
       setPropertyType(existing.property_type_snapshot || "apartment");
       setPropertyAddress(existing.property_address_snapshot || "");
+      setPropertyMunicipality(
+        existing.property_municipality_snapshot || prefill?.property_municipality || ""
+      );
+      setCadastralMunicipality(
+        existing.property_cadastral_municipality_snapshot ||
+          prefill?.property_cadastral_municipality ||
+          ""
+      );
+      setCadastralParcel(
+        existing.property_cadastral_parcel_snapshot || prefill?.property_cadastral_parcel || ""
+      );
       setPropertySpecs(existing.property_specs_snapshot || "");
       setAskingPrice(existing.asking_price != null ? String(existing.asking_price) : "");
       setAgreedPrice(
@@ -187,6 +207,9 @@ export function EopFormModal({
       setLeaseContractId(prefill?.lease_contract_id || "");
       setPropertyType(prefill?.property_type || "apartment");
       setPropertyAddress(prefill?.property_address || "");
+      setPropertyMunicipality(prefill?.property_municipality || "");
+      setCadastralMunicipality(prefill?.property_cadastral_municipality || "");
+      setCadastralParcel(prefill?.property_cadastral_parcel || "");
       setPropertySpecs(prefill?.property_specs || "");
       setAskingPrice(prefill?.asking_price != null ? String(prefill.asking_price) : "");
       setAgreedPrice(prefill?.agreed_price != null ? String(prefill.agreed_price) : "");
@@ -357,6 +380,15 @@ export function EopFormModal({
           client_email_snapshot: clientEmail.trim() || null,
           property_type_snapshot: propertyType || null,
           property_address_snapshot: propertyAddress.trim(),
+          property_municipality_snapshot: isClosedRecord
+            ? (existing?.property_municipality_snapshot ?? null)
+            : (propertyMunicipality.trim() || null),
+          property_cadastral_municipality_snapshot: isClosedRecord
+            ? (existing?.property_cadastral_municipality_snapshot ?? null)
+            : (cadastralMunicipality.trim() || null),
+          property_cadastral_parcel_snapshot: isClosedRecord
+            ? (existing?.property_cadastral_parcel_snapshot ?? null)
+            : (cadastralParcel.trim() || null),
           property_specs_snapshot: propertySpecs.trim() || null,
           asking_price: askingPrice ? Number(askingPrice) : null,
           agreed_price: agreedPrice ? Number(agreedPrice) : null,
@@ -390,6 +422,9 @@ export function EopFormModal({
           client_role: flippedRole,
           property_type: propertyType || "apartment",
           property_address: propertyAddress.trim(),
+          property_municipality: propertyMunicipality.trim() || null,
+          property_cadastral_municipality: cadastralMunicipality.trim() || null,
+          property_cadastral_parcel: cadastralParcel.trim() || null,
           property_specs: propertySpecs.trim(),
           asking_price: askingPrice ? Number(askingPrice) : null,
           agreed_price: agreedPrice ? Number(agreedPrice) : null,
@@ -710,6 +745,15 @@ export function EopFormModal({
                             .join(", ");
                           setPropertyAddress(addr || found.title || "");
                         }
+                        if (!propertyMunicipality.trim()) {
+                          const resolvedMuni = resolveSerbianMunicipality({
+                            municipality: found.municipality,
+                            address: found.address,
+                            neighborhood: found.neighborhood,
+                            city: found.city,
+                          });
+                          if (resolvedMuni) setPropertyMunicipality(resolvedMuni);
+                        }
                         if (!propertySpecs.trim()) {
                           const specs = [
                             found.area_sqm ? `${found.area_sqm} m²` : null,
@@ -760,6 +804,18 @@ export function EopFormModal({
                             .join(", ");
                           setPropertyAddress(addr || found.title || "");
                         }
+                        if (!propertyMunicipality.trim()) {
+                          const linkedListing = found.last_listing_id
+                            ? listings.find((l) => l.id === found.last_listing_id)
+                            : undefined;
+                          const resolvedMuni = resolveSerbianMunicipality({
+                            municipality: linkedListing?.municipality,
+                            address: found.address,
+                            neighborhood: linkedListing?.neighborhood,
+                            city: found.city,
+                          });
+                          if (resolvedMuni) setPropertyMunicipality(resolvedMuni);
+                        }
                         if (!propertySpecs.trim()) {
                           const specs = [
                             found.area_sqm ? `${found.area_sqm} m²` : null,
@@ -803,6 +859,47 @@ export function EopFormModal({
                 required
                 className="w-full px-3 py-2 text-sm border border-[#E5E3DF] rounded-xl disabled:bg-slate-100 disabled:text-[#666666]"
               />
+            </div>
+            <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#4A4A4A] mb-1">
+                  {t("eop_field_property_municipality")}
+                </label>
+                <input
+                  type="text"
+                  value={propertyMunicipality}
+                  onChange={(e) => setPropertyMunicipality(e.target.value)}
+                  disabled={isClosedRecord}
+                  placeholder={t("eop_placeholder_property_municipality")}
+                  className="w-full px-3 py-2 text-sm border border-[#E5E3DF] rounded-xl disabled:bg-slate-100 disabled:text-[#666666]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4A4A4A] mb-1">
+                  {t("eop_field_cadastral_municipality")}
+                </label>
+                <input
+                  type="text"
+                  value={cadastralMunicipality}
+                  onChange={(e) => setCadastralMunicipality(e.target.value)}
+                  disabled={isClosedRecord}
+                  placeholder={t("eop_placeholder_cadastral_municipality")}
+                  className="w-full px-3 py-2 text-sm border border-[#E5E3DF] rounded-xl disabled:bg-slate-100 disabled:text-[#666666]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4A4A4A] mb-1">
+                  {t("eop_field_cadastral_parcel")}
+                </label>
+                <input
+                  type="text"
+                  value={cadastralParcel}
+                  onChange={(e) => setCadastralParcel(e.target.value)}
+                  disabled={isClosedRecord}
+                  placeholder={t("eop_placeholder_cadastral_parcel")}
+                  className="w-full px-3 py-2 text-sm border border-[#E5E3DF] rounded-xl disabled:bg-slate-100 disabled:text-[#666666]"
+                />
+              </div>
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#4A4A4A] mb-1">
@@ -1119,7 +1216,10 @@ export default function EopTab({
         r.mediation_contract_no.toLowerCase().includes(q) ||
         r.client_name_snapshot.toLowerCase().includes(q) ||
         (r.client_jmbg_pib_snapshot || "").toLowerCase().includes(q) ||
-        r.property_address_snapshot.toLowerCase().includes(q)
+        r.property_address_snapshot.toLowerCase().includes(q) ||
+        (r.property_municipality_snapshot || "").toLowerCase().includes(q) ||
+        (r.property_cadastral_municipality_snapshot || "").toLowerCase().includes(q) ||
+        (r.property_cadastral_parcel_snapshot || "").toLowerCase().includes(q)
       );
     });
   }, [records, initialPropertyFilter, initialListingFilter, scopedProperty, yearFilter, statusFilter, roleFilter, txFilter, search]);
@@ -1142,6 +1242,20 @@ export default function EopTab({
     return `${r.commission_value} ${r.commission_currency || r.currency}`;
   };
 
+  const toPrintScript = (value: string | null | undefined): string => {
+    if (!value) return "";
+    return printScript === "SR_CYR" ? latinToSerbianCyrillic(value) : value;
+  };
+
+  const formatPrintPropertyType = (raw: string | null | undefined): string => {
+    if (!raw) return "";
+    const key = raw.trim().toLowerCase();
+    if (PROPERTY_TYPES[key]) {
+      return getDictLabel(PROPERTY_TYPES[key], printScript);
+    }
+    return toPrintScript(raw);
+  };
+
   const handleExportCsv = () => {
     const headers = [
       pt("eop_col_redni_broj"),
@@ -1152,7 +1266,10 @@ export default function EopTab({
       pt("eop_field_client_address"),
       pt("eop_field_client_role"),
       pt("eop_field_tx_type"),
+      pt("eop_field_property_municipality"),
       pt("eop_field_property_address"),
+      pt("eop_field_cadastral_municipality"),
+      pt("eop_field_cadastral_parcel"),
       pt("eop_field_property_specs"),
       pt("eop_field_asking_price"),
       pt("eop_field_agreed_price"),
@@ -1164,15 +1281,18 @@ export default function EopTab({
     const escapeCell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const rows = filtered.map((r) => [
       r.redni_broj,
-      r.mediation_contract_no,
+      toPrintScript(r.mediation_contract_no),
       r.mediation_contract_date,
-      r.client_name_snapshot,
+      toPrintScript(r.client_name_snapshot),
       r.client_jmbg_pib_snapshot || "",
-      r.client_address_snapshot || "",
+      toPrintScript(r.client_address_snapshot || ""),
       pt(`eop_role_${r.client_role}`),
       pt(`eop_tx_${r.transaction_type}`),
-      r.property_address_snapshot,
-      r.property_specs_snapshot || "",
+      toPrintScript(r.property_municipality_snapshot || ""),
+      toPrintScript(r.property_address_snapshot),
+      toPrintScript(r.property_cadastral_municipality_snapshot || ""),
+      toPrintScript(r.property_cadastral_parcel_snapshot || ""),
+      toPrintScript(r.property_specs_snapshot || ""),
       r.asking_price ?? "",
       r.agreed_price ?? "",
       r.currency,
@@ -1210,30 +1330,55 @@ export default function EopTab({
         const statusLines = [
           esc(pt(`eop_status_${r.status}`)),
           r.realized_at ? esc(r.realized_at) : "",
-          r.status === "cancelled" && r.cancellation_reason ? esc(r.cancellation_reason) : "",
+          r.status === "cancelled" && r.cancellation_reason
+            ? esc(toPrintScript(r.cancellation_reason))
+            : "",
         ]
           .filter(Boolean)
           .join("<br/>");
         const clientLines = [
-          `<strong>${esc(r.client_name_snapshot)}</strong>`,
+          `<strong>${esc(toPrintScript(r.client_name_snapshot))}</strong>`,
           r.client_jmbg_pib_snapshot ? esc(r.client_jmbg_pib_snapshot) : "",
-          r.client_address_snapshot ? esc(r.client_address_snapshot) : "",
+          r.client_address_snapshot ? esc(toPrintScript(r.client_address_snapshot)) : "",
         ]
           .filter(Boolean)
           .join("<br/>");
-        const propLines = [
-          esc(r.property_address_snapshot),
-          r.property_specs_snapshot ? esc(r.property_specs_snapshot) : "",
+        const roleLines = [
+          esc(pt(`eop_role_${r.client_role}`)),
+          esc(pt(`eop_tx_${r.transaction_type}`)),
+          r.property_type_snapshot ? esc(formatPrintPropertyType(r.property_type_snapshot)) : "",
+        ]
+          .filter(Boolean)
+          .join("<br/>");
+        const municipalityText = r.property_municipality_snapshot
+          ? esc(toPrintScript(r.property_municipality_snapshot))
+          : "—";
+        const propCadastralLines = [
+          `<strong>${esc(toPrintScript(r.property_address_snapshot))}</strong>`,
+          r.property_cadastral_parcel_snapshot
+            ? `${esc(pt("eop_print_label_cadastral_parcel"))}: ${esc(
+                toPrintScript(r.property_cadastral_parcel_snapshot)
+              )}`
+            : "",
+          r.property_cadastral_municipality_snapshot
+            ? `${esc(pt("eop_print_label_cadastral_muni"))}: ${esc(
+                toPrintScript(r.property_cadastral_municipality_snapshot)
+              )}`
+            : "",
+          r.property_specs_snapshot ? esc(toPrintScript(r.property_specs_snapshot)) : "",
         ]
           .filter(Boolean)
           .join("<br/>");
 
         return `<tr>
           <td style="font-weight:700;white-space:nowrap;">${esc(r.redni_broj)}</td>
-          <td>${esc(r.mediation_contract_no)}<br/>${esc(r.mediation_contract_date)}</td>
+          <td>${esc(toPrintScript(r.mediation_contract_no))}<br/>${esc(r.mediation_contract_date)}${
+            r.contract_valid_until ? `<br/>${esc(r.contract_valid_until)}` : ""
+          }</td>
           <td>${clientLines}</td>
-          <td>${esc(pt(`eop_role_${r.client_role}`))}<br/>${esc(pt(`eop_tx_${r.transaction_type}`))}</td>
-          <td>${propLines}</td>
+          <td>${roleLines}</td>
+          <td>${municipalityText}</td>
+          <td>${propCadastralLines}</td>
           <td style="white-space:nowrap;">${esc(priceText)}</td>
           <td style="white-space:nowrap;">${esc(formatCommission(r))}</td>
           <td>${statusLines}</td>
@@ -1245,20 +1390,21 @@ export default function EopTab({
     const todayIso = new Date().toISOString().split("T")[0];
 
     const html = `<!doctype html>
-<html lang="sr">
+<html lang="${printScript === "SR_CYR" ? "sr-Cyrl" : "sr"}">
 <head>
   <meta charset="utf-8" />
   <title>${esc(pt("eop_print_doc_title"))}</title>
   <style>
-    @page { size: A4 landscape; margin: 12mm; }
+    @page { size: A4 landscape; margin: 10mm; }
     * { box-sizing: border-box; }
     body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; margin: 0; padding: 0; font-size: 11px; }
     .header { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 14px; }
     .title { text-align: center; font-size: 15px; font-weight: 700; text-transform: uppercase; margin: 0; }
     .subtitle { text-align: center; font-size: 11px; margin: 3px 0 0; }
+    .pravilnik-ref { text-align: center; font-size: 10px; color: #334155; margin: 2px 0 0; }
     .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top: 10px; font-size: 11px; }
-    table { width: 100%; border-collapse: collapse; font-size: 10px; }
-    th, td { border: 1px solid #000; padding: 5px 6px; text-align: left; vertical-align: top; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+    th, td { border: 1px solid #000; padding: 4px 5px; text-align: left; vertical-align: top; }
     th { background: #f1f5f9; font-weight: 700; }
     .footer { margin-top: 36px; display: flex; justify-content: flex-end; }
     .sig { width: 240px; text-align: center; border-top: 1px solid #000; padding-top: 5px; font-size: 11px; }
@@ -1268,11 +1414,12 @@ export default function EopTab({
   <div class="header">
     <h1 class="title">${esc(pt("eop_print_doc_title"))}</h1>
     <p class="subtitle">${esc(pt("eop_print_doc_subtitle"))}</p>
+    <p class="pravilnik-ref">${esc(pt("eop_print_pravilnik_ref"))}</p>
     <div class="meta">
-      <div><strong>${esc(pt("eop_print_agency_name"))}:</strong> ${esc(agencyName || "—")}</div>
+      <div><strong>${esc(pt("eop_print_agency_name"))}:</strong> ${esc(toPrintScript(agencyName) || "—")}</div>
       <div><strong>${esc(pt("eop_print_registar_no"))}:</strong> ${esc(registryInfo.registar_posrednika_no || "—")}</div>
       <div><strong>${esc(pt("eop_print_pib"))}:</strong> ${esc(registryInfo.pib || "—")} | <strong>${esc(pt("eop_print_maticni"))}:</strong> ${esc(registryInfo.maticni_broj || "—")}</div>
-      <div><strong>${esc(pt("eop_print_address"))}:</strong> ${esc(registryInfo.official_address || "—")}</div>
+      <div><strong>${esc(pt("eop_print_address"))}:</strong> ${esc(toPrintScript(registryInfo.official_address) || "—")}</div>
       <div><strong>${esc(pt("eop_print_year"))}:</strong> ${esc(yearLabel)}</div>
       <div><strong>${esc(pt("eop_print_generated_at"))}:</strong> ${esc(todayIso)}</div>
     </div>
@@ -1284,7 +1431,8 @@ export default function EopTab({
         <th>${esc(pt("eop_col_contract"))}</th>
         <th>${esc(pt("eop_col_client"))}</th>
         <th>${esc(pt("eop_col_role"))}</th>
-        <th>${esc(pt("eop_col_property"))}</th>
+        <th>${esc(pt("eop_print_col_municipality"))}</th>
+        <th>${esc(pt("eop_print_col_property_cadastral"))}</th>
         <th>${esc(pt("eop_col_price"))}</th>
         <th>${esc(pt("eop_col_commission"))}</th>
         <th>${esc(pt("eop_col_status"))}</th>
@@ -1678,9 +1826,27 @@ export default function EopTab({
                       <div className="text-[11px] text-[#666666]">{t(`eop_tx_${r.transaction_type}`)}</div>
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="font-medium text-[#1A1A1A] max-w-[220px]">
+                      <div className="font-medium text-[#1A1A1A] max-w-[240px]">
                         {r.property_address_snapshot}
                       </div>
+                      {r.property_municipality_snapshot && (
+                        <div className="text-[11px] text-[#4A4A4A] font-medium">
+                          {t("eop_col_municipality_short")}: {r.property_municipality_snapshot}
+                        </div>
+                      )}
+                      {(r.property_cadastral_municipality_snapshot ||
+                        r.property_cadastral_parcel_snapshot) && (
+                        <div className="text-[11px] text-[#666666] font-mono">
+                          {[
+                            r.property_cadastral_municipality_snapshot,
+                            r.property_cadastral_parcel_snapshot
+                              ? `${t("eop_col_parcel_short")} ${r.property_cadastral_parcel_snapshot}`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </div>
+                      )}
                       {r.property_specs_snapshot && (
                         <div className="text-[11px] text-[#666666]">{r.property_specs_snapshot}</div>
                       )}
